@@ -89,7 +89,6 @@ function hooks() {
 const GANTT_BASE = "../src/features/home/views/TaskGantt/";
 const SHARED_ROOTS = [
   "../src/features/home/shared/task-form/",
-  "../src/features/home/shared/task-dialog/",
   "../src/features/home/shared/task-fields/",
   "../src/features/home/shared/task-status/TaskStatusConfiguration/",
   "../src/features/home/shared/",
@@ -133,7 +132,7 @@ async function load(file, dependencies = {}) {
     const lookup = { "react/jsx-runtime": runtime, ...dependencies };
     const normalizedName = name
       .replace(/^(\.\.\/)+(utils\/)?useTaskScheduleForm$/, "./useTaskScheduleForm")
-      .replace(/^(\.\.\/)+auth\/api$/, "../../auth/api")
+      .replace(/^(\.\.\/)+core\/api\/httpClient$/, "httpClient")
       .replace(/^(\.\.\/)+(utils\/)?useTaskSync$/, "../useTaskSync")
       .replace(
         /^(\.\.\/)+(shared\/)?CalendarEditFeedback$/,
@@ -222,7 +221,8 @@ async function formHarness(onSubmit, onCheckCreation) {
   const h = hooks();
   const dependencies = {
     react: h.react,
-    "../../auth/api": { errorText: (error) => error.message },
+    "httpClient": { errorText: (error) => error.message },
+    "../../../../hooks/useToast": { useToast: () => ({ addToast() {} }) },
     "../CalendarEditFeedback": { default: Empty },
     "../useTaskCalendarEdit": {
       calendarProblem: (error) => (error.status === 503 ? "ambiguous" : null),
@@ -382,7 +382,7 @@ test("shared state form cannot double-send an independent state change", async (
     calls = [];
   const { default: State } = await load("TaskStateForm/TaskStateForm.tsx", {
     react: h.react,
-    "../../auth/api": { errorText: String },
+    "httpClient": { errorText: String },
     "../ProjectForm/ProjectForm": { default: Empty },
     "../ProjectForm/formClasses": {
       fieldClass: "",
@@ -438,7 +438,7 @@ async function relationHarness() {
     },
     react: h.react,
     "../services": services,
-    "../../auth/api": { errorText: (error) => error.message },
+    "httpClient": { errorText: (error) => error.message },
     "../useTaskSync": { useTaskSync: () => sync },
     "./useTaskDetail": { useTaskPage() {} },
   });
@@ -536,7 +536,7 @@ test("opening dependencies uses the existing detail navigation and normal naviga
     "TaskDetail/useTaskDetail.ts",
     {
       react: h.react,
-      "../../auth/api": { errorText: String },
+      "httpClient": { errorText: String },
       "../services": {
         changeTaskState() {},
         getTaskActivity() {},
@@ -609,7 +609,7 @@ async function detailHarness() {
   };
   const { useTaskDetail } = await load("TaskDetail/useTaskDetail.ts", {
     react: h.react,
-    "../../auth/api": { errorText: (error) => error.message },
+    "httpClient": { errorText: (error) => error.message },
     "../services": services,
     "../useTaskSync": { useTaskSync: () => sync },
   });

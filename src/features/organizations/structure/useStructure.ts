@@ -36,13 +36,14 @@ export function useStructure() {
   const queryClient = useQueryClient();
   const { addToast } = useToast();
 
-  const { data: areas = [] } = useQuery<Area[]>({
+  const { data: areas = [], isLoading: areasLoading } = useQuery<Area[]>({
     queryKey: ["areas"],
     queryFn: listAreas,
     select: (data) => (Array.isArray(data) ? data : []),
   });
 
-  const { data: projects = [] } = useQuery<ProjectSummary[]>({
+  const { data: projects = [], isLoading: projectsLoading } =
+    useQuery<ProjectSummary[]>({
     queryKey: ["projects"],
     queryFn: getProjects,
     select: (data) => (Array.isArray(data) ? data : []),
@@ -93,8 +94,8 @@ export function useStructure() {
     onError: () => {
       addToast({
         icon: "error",
-        title: "Error",
-        message: "No se pudo guardar el área.",
+        title: "No se pudo guardar el área",
+        message: "Revisa los datos e inténtalo de nuevo.",
       });
     },
   });
@@ -112,8 +113,8 @@ export function useStructure() {
     onError: () => {
       addToast({
         icon: "error",
-        title: "Error",
-        message: "No se pudo crear la especialidad.",
+        title: "No se pudo crear la especialidad",
+        message: "Revisa los datos e inténtalo de nuevo.",
       });
     },
   });
@@ -139,8 +140,10 @@ export function useStructure() {
       })
       .sort((a, b) => {
         if (sort === "desc") return b.name.localeCompare(a.name);
-        if (sort === "recent") return (b.start_date || "").localeCompare(a.start_date || "");
-        if (sort === "oldest") return (a.start_date || "").localeCompare(b.start_date || "");
+        if (sort === "recent")
+          return (b.start_date || "").localeCompare(a.start_date || "");
+        if (sort === "oldest")
+          return (a.start_date || "").localeCompare(b.start_date || "");
         return a.name.localeCompare(b.name);
       });
   }, [projects, selectedAreaId, search, modeFilter, sort]);
@@ -163,6 +166,7 @@ export function useStructure() {
   };
 
   return {
+    isLoading: areasLoading || projectsLoading,
     areas,
     projects,
     filteredProjects,

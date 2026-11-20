@@ -34,7 +34,9 @@ export default function AreaProjectsToolbar({
           placeholder="Buscar proyectos..."
           style="small"
           className="!pl-8"
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => onSearchChange(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            onSearchChange(e.target.value)
+          }
         />
       </div>
 
@@ -42,7 +44,9 @@ export default function AreaProjectsToolbar({
         value={modeFilter}
         style="small"
         aria-label="Filtrar por modo"
-        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onModeFilterChange(e.target.value)}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+          onModeFilterChange(e.target.value)
+        }
       >
         <option value="">Todos los modos</option>
         <option value="available">Disponible</option>
@@ -71,7 +75,7 @@ export default function AreaProjectsToolbar({
             onModeFilterChange("");
             onSortChange("asc");
           }}
-          className="text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 px-2 py-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          className="text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
         >
           Limpiar
         </button>

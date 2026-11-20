@@ -3,14 +3,14 @@ import type { ProjectSummary } from "../../../core/interfaces/project.interface"
 import { getProjects } from "../../../core/services/projectService";
 import { useAuth } from "../../../hooks/useAuth";
 import { useToast } from "../../../hooks/useToast";
-import { checkSession, errorText, sessionVersion } from "../../auth/api";
+import { checkSession, errorText, sessionVersion } from "../../../core/api/httpClient";
 
 export function useProjects() {
   const { addToast } = useToast();
   const { isAuthenticated } = useAuth();
   const epoch = sessionVersion();
 
-  const { data: projects = [], refetch } = useQuery<ProjectSummary[]>({
+  const { data: projects = [], refetch, isLoading } = useQuery<ProjectSummary[]>({
     queryKey: ["projects"],
     enabled: isAuthenticated,
     queryFn: async () => {
@@ -32,5 +32,5 @@ export function useProjects() {
     staleTime: 1000 * 60 * 5,
   });
 
-  return { projects, refetch };
+  return { projects, refetch, isLoading };
 }

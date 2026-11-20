@@ -93,10 +93,12 @@ export interface CreateProjectPayload {
   worker_contribute: boolean;
 }
 
+export type ProjectMemberRole = "COLABORADOR" | "RESPONSABLE" | "REVISOR";
+
 export interface Project extends ProjectSummary {
   assignment_teams?: TeamOption[];
   is_favorite: boolean;
-  participants: { id: number; name: string }[];
+  participants: { id: number; name: string; role: ProjectMemberRole }[];
   requirements: ProjectRequirement[];
   task_states: ProjectTaskConfiguration;
 }
@@ -249,11 +251,7 @@ export interface TaskAssignee {
 }
 
 export type TaskGroupingMode =
-  | "state"
-  | "assignees"
-  | "priority"
-  | "labels"
-  | "due_date";
+  "state" | "assignees" | "priority" | "labels" | "due_date";
 
 export type TaskGroupOrder = "asc" | "desc";
 
@@ -300,12 +298,13 @@ export interface TaskStatePayload {
   reason?: string;
 }
 
+export type TaskMovePayload = TaskStatePayload & {
+  before_id: number | null;
+  expected_revision: string;
+} & ({ mode: "hierarchy"; parent_id: number | null } | { mode?: "board" });
+
 export type TaskActionKind =
-  | "edit"
-  | "state"
-  | "child"
-  | "dependencies"
-  | "detail";
+  "edit" | "state" | "child" | "dependencies" | "detail";
 
 export type TaskAction =
   | { kind: "create"; stateCode?: string }

@@ -23,7 +23,10 @@ export default function ResponsiblePicker({
 }) {
   const instance = useId();
   const id = compact ? `${instance}-responsible` : "task-responsible";
-  const selected = participants.filter((worker) => value.includes(worker.id));
+  const numericValues = value.map(Number);
+  const selected = participants.filter((worker) =>
+    numericValues.includes(Number(worker.id)),
+  );
 
   return (
     <TaskProperty
@@ -44,13 +47,13 @@ export default function ResponsiblePicker({
       {(close) => (
         <>
           <AssigneeSelector
-            project={{ id: projectId, participants, assignment_teams: teams }}
+            project={{ participants }}
             value={value}
             onChange={onChange}
           />
           <button
             type="button"
-            className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-lg bg-neutral-800 px-3 py-1.5 text-xs  text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-800 dark:hover:bg-neutral-200"
+            className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-md bg-neutral-800 px-3 py-1.5 text-xs  text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-800 dark:hover:bg-neutral-200"
             onClick={close}
           >
             Listo

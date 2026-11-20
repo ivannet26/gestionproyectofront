@@ -8,6 +8,7 @@ import type {
   TaskActivityGroup,
   TaskDetailData,
   TaskIdentity,
+  TaskMovePayload,
   TaskPage,
   TaskRelation,
   TaskStatePayload,
@@ -21,10 +22,7 @@ export async function getTasks(projectId: number): Promise<Task[]> {
 export async function moveTask(
   projectId: number,
   taskId: number,
-  payload: TaskStatePayload & {
-    before_id: number | null;
-    expected_revision: string;
-  },
+  payload: TaskMovePayload,
 ): Promise<Task[]> {
   const { data } = await httpClient.post<Task[]>(
     `projects/${projectId}/tasks/${taskId}/move/`,
@@ -69,11 +67,17 @@ export async function changeTaskState(
 }
 
 export async function changeDependency(
-  projectId: number, taskId: number, predecessorId: number, remove: boolean,
+  projectId: number,
+  taskId: number,
+  predecessorId: number,
+  remove: boolean,
   type?: import("../interfaces/task.interface").DependencyType,
 ): Promise<void> {
   const url = `projects/${projectId}/tasks/${taskId}/dependencies/`;
-  const data = { predecessor_id: predecessorId, ...(type ? { dependency_type: type } : {}) };
+  const data = {
+    predecessor_id: predecessorId,
+    ...(type ? { dependency_type: type } : {}),
+  };
   if (remove) await httpClient.delete<void>(url, { data });
   else await httpClient.post<void>(url, data);
 }

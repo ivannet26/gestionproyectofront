@@ -1,7 +1,7 @@
 const avatarColors = [
   "bg-red-500",
   "bg-orange-500",
-  "bg-amber-500",
+  "bg-yellow-500",
   "bg-yellow-500",
   "bg-lime-500",
   "bg-green-500",
@@ -32,8 +32,9 @@ function colorIndex(value: string): number {
     .charAt(0);
   const offset = initial ? initial.charCodeAt(0) - 97 : 0;
 
-  return ((offset % avatarColors.length) + avatarColors.length) %
-    avatarColors.length;
+  return (
+    ((offset % avatarColors.length) + avatarColors.length) % avatarColors.length
+  );
 }
 
 export function initialColor(value: string): string {

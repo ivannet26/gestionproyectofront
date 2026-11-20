@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router";
 import {
   createSpecialty,
   listSpecialties,
-  removeSpecialty,
   updateSpecialty,
 } from "../../../core/services/organizationService";
 import type {
@@ -13,9 +12,7 @@ import type {
 import { useToast } from "../../../hooks/useToast";
 
 export type SpecialtyModalState =
-  | { mode: "create" }
-  | { mode: "edit"; specialty: Specialty }
-  | null;
+  { mode: "create" } | { mode: "edit"; specialty: Specialty } | null;
 
 export const useSpecialties = () => {
   const [data, setData] = useState<Specialty[]>([]);
@@ -45,11 +42,13 @@ export const useSpecialties = () => {
     void Promise.resolve().then(() => {
       if (!active) return;
       setModal({ mode: "create" });
-    const next = new URLSearchParams(searchParams);
-    next.delete("nuevo");
-    setSearchParams(next, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      next.delete("nuevo");
+      setSearchParams(next, { replace: true });
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [searchParams, setSearchParams]);
 
   const filteredSpecialties = useMemo(() => {
@@ -95,29 +94,6 @@ export const useSpecialties = () => {
     }
   };
 
-  const deleteSpecialty = async (specialty: Specialty) => {
-    if (
-      !window.confirm(`¿Deseas eliminar la especialidad "${specialty.name}"?`)
-    ) {
-      return;
-    }
-    try {
-      await removeSpecialty(specialty.id);
-      addToast({
-        icon: "info",
-        title: "Especialidad eliminada",
-        message: `La especialidad "${specialty.name}" fue eliminada.`,
-      });
-      await fetch();
-    } catch {
-      addToast({
-        icon: "error",
-        title: "Error al eliminar",
-        message: "No fue posible eliminar la especialidad seleccionada.",
-      });
-    }
-  };
-
   const resetFilters = () => {
     setSearch("");
     setSort("asc");
@@ -136,7 +112,6 @@ export const useSpecialties = () => {
     setModal,
     submitting,
     saveSpecialty,
-    deleteSpecialty,
     refetch: fetch,
   };
 };

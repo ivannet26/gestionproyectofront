@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { ApiError, sessionVersion } from "../../auth/api";
+import { ApiError, sessionVersion } from "../../../core/api/httpClient";
 import { updateTask } from "../services";
 import { taskPatchSignature } from "./taskPatch";
 import { reconcileTask, reconcileTasks } from "./taskCollection";
@@ -100,7 +100,9 @@ export function createTaskSync(projectId: number, epoch: number) {
     const existing = key ? pending.get(key) : undefined;
     if (existing) {
       if (existing.fingerprint === fingerprint) return existing.operation;
-      const error = new ApiError("La intención pendiente tiene otro contenido.");
+      const error = new ApiError(
+        "La intención pendiente tiene otro contenido.",
+      );
       error.status = 409;
       error.payload = { code: "calendar_intent_reused" };
       return Promise.reject(error);

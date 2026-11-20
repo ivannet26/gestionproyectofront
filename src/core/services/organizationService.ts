@@ -10,8 +10,13 @@ import type {
   TeamWriteData,
 } from "../interfaces/organization.interface";
 
-export async function getActiveAreaOptions(signal?: AbortSignal): Promise<Pick<Area, "id" | "name">[]> {
-  const { data } = await httpClient.get<Pick<Area, "id" | "name">[]>("auth/admin/areas/", { signal });
+export async function getActiveAreaOptions(
+  signal?: AbortSignal,
+): Promise<Pick<Area, "id" | "name">[]> {
+  const { data } = await httpClient.get<Pick<Area, "id" | "name">[]>(
+    "auth/admin/areas/",
+    { signal },
+  );
   return data;
 }
 
@@ -39,10 +44,6 @@ export async function updateArea(
     payload,
   );
   return data;
-}
-
-export async function removeArea(id: number): Promise<void> {
-  await httpClient.delete(`organization/areas/${id}/`);
 }
 
 export async function listSpecialties(): Promise<Specialty[]> {
@@ -78,10 +79,6 @@ export async function updateSpecialty(
     payload,
   );
   return data;
-}
-
-export async function removeSpecialty(id: number): Promise<void> {
-  await httpClient.delete(`organization/specialties/${id}/`);
 }
 
 export async function listTeams(): Promise<Team[]> {

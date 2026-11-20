@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import PlusIcon from "../../../../shared/icons/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
-import TaskDialog from "../../shared/task-dialog/TaskDialog";
+import TaskDialog from "../../shared/task-form/TaskDialog";
 import TaskStatusConfiguration from "../../shared/task-status/TaskStatusConfiguration/TaskStatusConfiguration";
 import TaskStatusSettingsControl from "../../shared/task-status/TaskStatusSettingsControl";
 import type {
@@ -51,7 +51,6 @@ export default function BoardView({
     setConfiguringStates,
     configuredStates,
   } = useBoard(project, onProjectChange, initialCreate, onCreateHandled);
-
 
   const myTasks = useMyTasksFilter(tasks);
   const states = project.task_states?.states ?? [];
@@ -135,7 +134,7 @@ export default function BoardView({
                 type="button"
                 aria-label="Crear nueva tarea"
                 onClick={() => setAction({ kind: "create" })}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
               >
                 <PlusIcon className="size-4" />
                 Agregar tarea

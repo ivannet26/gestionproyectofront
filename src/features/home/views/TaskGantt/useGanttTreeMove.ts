@@ -1,118 +1,182 @@
-import { useEffect, useEffectEvent, useMemo } from "react";
-import type { RefObject } from "react";
+import {
+  PointerSensor,
+  useDndContext,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import type {
+  CollisionDetection,
+  DragEndEvent,
+  DragMoveEvent,
+  DragStartEvent,
+} from "@dnd-kit/core";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import type { IApi } from "@svar-ui/react-gantt";
-import type { TaskGanttProps } from "./types";
-
-import { ganttTreeDestination } from "./ganttTreeMove";
 import type { Task } from "../../types";
-import { useTaskMove } from "../../hooks/useTaskMove";
-import { useTaskPointerDrag } from "../../hooks/useTaskPointerDrag";
+import type { GanttRow, TaskGanttProps } from "./types";
+import { ganttTreeDestination } from "./ganttTreeMove";
+
+type Edge = Parameters<typeof ganttTreeDestination>[4];
+
+export function useGanttTreeRow(id: number, enabled: boolean) {
+  const { setNodeRef, listeners, isDragging } = useDraggable({
+    id,
+    disabled: !enabled,
+  });
+  const { setNodeRef: setDropNode } = useDroppable({ id });
+  const { collisions } = useDndContext();
+  const setNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      const row = node?.closest<HTMLElement>(".wx-row") ?? node;
+      setNodeRef(row);
+      setDropNode(row);
+    },
+    [setDropNode, setNodeRef],
+  );
+
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || !(event.target instanceof Element))
+      return;
+    const control = event.target.closest("button, input, select, [popover]");
+    if (!control || control.hasAttribute("data-gantt-tree-drag"))
+      listeners?.onPointerDown?.(event);
+  }
+
+  const collision = collisions?.[0];
+  return {
+    setNode,
+    onPointerDown,
+    isDragging,
+    edge: collision?.id === id ? (collision.data?.edge as Edge) : undefined,
+  };
+}
 
 export function useGanttTreeMove(
   props: TaskGanttProps,
-  api: IApi | null,
-  region: RefObject<HTMLDivElement | null>,
+  rows: GanttRow[],
+  byId: Map<number, Task>,
   filtered: boolean,
-  visible: Set<number>,
+  protectedView: boolean,
+  api: IApi | null,
+  step: (direction: number) => void,
 ) {
-  const movement = useTaskMove(
-    props.project,
-    props.onMoved,
-    region,
-    props.tasks,
-    true,
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
   );
-  const byId = useMemo(
-    () => new Map(props.tasks.map((task) => [task.id, task])),
-    [props.tasks],
-  );
-  function locate(x: number, y: number, source: Task) {
-    const node = region.current?.querySelector(".gm-task-gantt");
-    if (!api || !node) return null;
-    const state = api.getState(),
-      bounds = node.getBoundingClientRect(),
-      header = state._scales?.height ?? 56;
-    if (
-      x < bounds.left ||
-      x >= bounds.left + state.gridWidth ||
-      y < bounds.top + header ||
-      y >= bounds.bottom
-    )
-      return null;
-    const offset = y - bounds.top - header + state.scrollTop,
-      index = Math.floor(offset / 40);
-    const target = byId.get(Number(state._tasks[index]?.id));
-    if (!target) return null;
-    const fraction = (offset % 40) / 40;
-    const edge =
-      source.parent_id !== null &&
-      target.parent_id === null &&
-      fraction > 0.25 &&
-      fraction < 0.75
-        ? "inside"
-        : fraction < 0.5
-          ? "before"
-          : "after";
-    const destination = ganttTreeDestination(
-      props.tasks,
-      visible,
-      source,
-      target,
-      edge,
-      filtered,
+  const visible = useMemo(() => new Set(rows.map((row) => row.id)), [rows]);
+  const dragPoint = useRef<{ x: number; y: number } | undefined>(undefined);
+  const stop = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+
+  function canMove(id: number) {
+    const task = byId.get(id);
+    return Boolean(
+      !protectedView &&
+        !props.actionsDisabled &&
+        props.onMoveTask &&
+        task?.permissions.edit &&
+        task.move_revision,
     );
-    if (!destination) return null;
-    return {
-      ...destination,
-      state: source.state_code,
-      top:
-        bounds.top +
-        header +
-        (index + (edge === "before" ? 0 : 1)) * 40 -
-        state.scrollTop,
-      left: bounds.left,
-      width: state.gridWidth,
-    };
   }
-  const pointer = useTaskPointerDrag({ movement, locate, region });
-  const refreshDrop = useEffectEvent((x: number, y: number) => {
-    if (movement.dragging) movement.over(locate(x, y, movement.dragging));
-  });
-  useEffect(() => {
-    if (!movement.dragging || !api) return;
-    let frame = 0,
-      x = 0,
-      y = 0;
-    const point = (event: PointerEvent) => {
-      x = event.clientX;
-      y = event.clientY;
-    };
-    const scroll = () => {
-      const node = region.current?.querySelector(".gm-task-gantt");
-      if (node && y) {
-        const bounds = node.getBoundingClientRect(),
-          state = api.getState();
-        const delta =
-          y < bounds.top + (state._scales?.height ?? 56) + 30
-            ? -10
-            : y > bounds.bottom - 30
-              ? 10
-              : 0;
-        if (delta) {
-          void api.exec("scroll-chart", {
-            top: Math.max(0, state.scrollTop + delta),
-          });
-          refreshDrop(x, y);
-        }
-      }
-      frame = requestAnimationFrame(scroll);
-    };
-    document.addEventListener("pointermove", point, true);
-    frame = requestAnimationFrame(scroll);
-    return () => {
-      document.removeEventListener("pointermove", point, true);
-      cancelAnimationFrame(frame);
-    };
-  }, [movement.dragging, api, region]);
-  return { movement, pointer, byId };
+
+  const collisionDetection: CollisionDetection = ({
+    active,
+    droppableContainers,
+    pointerCoordinates: point,
+  }) => {
+    const source = byId.get(Number(active.id));
+    if (!source || !canMove(source.id) || !point) return [];
+
+    for (const container of droppableContainers) {
+      const target = byId.get(Number(container.id));
+      const node = container.node.current;
+      const box = node?.getBoundingClientRect();
+      if (
+        !target ||
+        !box?.height ||
+        point.x < box.left ||
+        point.x >= box.right ||
+        point.y < box.top ||
+        point.y >= box.bottom
+      )
+        continue;
+      const board = node?.closest(".gm-task-gantt")?.getBoundingClientRect();
+      const header = api?.getState()._scales?.height ?? 56;
+      if (!board || point.y < board.top + header || point.y >= board.bottom)
+        continue;
+      const fraction = (point.y - box.top) / box.height;
+      const edge =
+        source.parent_id !== null &&
+        target.parent_id === null &&
+        fraction > 0.25 &&
+        fraction < 0.75
+          ? "inside"
+          : fraction < 0.5
+            ? "before"
+            : "after";
+      const destination = ganttTreeDestination(
+        props.tasks,
+        visible,
+        source,
+        target,
+        edge,
+        filtered,
+      );
+      if (destination)
+        return [{ id: container.id, data: { edge, destination } }];
+    }
+    return [];
+  };
+
+  const stopScroll = useCallback(() => {
+    clearInterval(stop.current);
+    stop.current = undefined;
+    dragPoint.current = undefined;
+  }, []);
+  useEffect(() => stopScroll, [stopScroll]);
+
+  function start({ activatorEvent }: DragStartEvent) {
+    stopScroll();
+    if (!(activatorEvent.target instanceof Element) || !api) return;
+    const board = activatorEvent.target.closest(".gm-task-gantt");
+    if (!board) return;
+    stop.current = setInterval(() => {
+      const point = dragPoint.current;
+      const box = board.getBoundingClientRect();
+      const state = api.getState();
+      if (!point || point.x < box.left || point.x >= box.left + state.gridWidth)
+        return;
+      const top = box.top + (state._scales?.height ?? 56);
+      if (point.y >= top - 20 && point.y < top + 25) step(-1);
+      if (point.y <= box.bottom + 20 && point.y > box.bottom - 25) step(1);
+    }, 90);
+  }
+
+  function move({ activatorEvent, delta }: DragMoveEvent) {
+    if (activatorEvent instanceof PointerEvent)
+      dragPoint.current = {
+        x: activatorEvent.clientX + delta.x,
+        y: activatorEvent.clientY + delta.y,
+      };
+  }
+
+  function end({ active, collisions }: DragEndEvent) {
+    stopScroll();
+    const source = byId.get(Number(active.id));
+    const destination = collisions?.[0]?.data?.destination as
+      | NonNullable<ReturnType<typeof ganttTreeDestination>>
+      | undefined;
+    if (!source?.move_revision || !destination || !canMove(source.id)) return;
+    void props.onMoveTask?.(source.id, {
+      mode: "hierarchy",
+      parent_id: destination.parent,
+      before_id: destination.before,
+      expected_revision: source.move_revision,
+      state_code: source.state_code,
+    }).catch(props.onRetry);
+  }
+
+  return { sensors, canMove, collisionDetection, start, move, end, stopScroll };
 }

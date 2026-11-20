@@ -1,10 +1,7 @@
-import { useTaskScheduleForm } from "../../utils/useTaskScheduleForm";
-import { calendarProblem } from "../../utils/useTaskCalendarEdit";
-import type { FormEvent } from "react";
-import { useLayoutEffect, useRef, useState } from "react";
-import { errorText } from "../../../auth/api";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { errorText } from "../../../../core/api/httpClient";
+import { useToast } from "../../../../hooks/useToast";
 import type { FieldErrors } from "../../utils/formErrors";
-import { apiFieldErrors } from "../../utils/formErrors";
 import { labelSelection } from "../../utils/labelSelection";
 import { taskAssignees } from "../../utils/taskAssignees";
 import type {
@@ -45,7 +42,16 @@ const taskFields: Record<string, string> = {
   requirement_ids: "task-labels",
 };
 
-export function useTaskForm({ project, catalogs, task, parent, initialState, onSubmit, onConfigured, onCheckCreation }: UseTaskFormParams) {
+export function useTaskForm({
+  project,
+  catalogs,
+  task,
+  parent,
+  initialState,
+  onSubmit,
+  onConfigured,
+  onCheckCreation,
+}: UseTaskFormParams) {
   const [name, setName] = useState(task?.name ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
   const [stateCode, setStateCode] = useState(
@@ -72,19 +78,18 @@ export function useTaskForm({ project, catalogs, task, parent, initialState, onS
     task ? taskAssignees(task).map((person) => person.id) : [],
   );
   const [labels, setLabels] = useState<Label[]>(task?.labels ?? []);
-  const scheduleEditor = useTaskScheduleForm(task);
   const [configuring, setConfiguring] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uncertainCreation, setUncertainCreation] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
-
+  const { addToast } = useToast();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
   const pendingFocus = useRef(false),
     submitting = useRef(false);
   const canAssign =
-    project.permissions.manage && (!task || task.permissions.assign);
+    project.permissions.assign_tasks && (!task || task.permissions.assign);
   const canConfigure =
     project.permissions.manage && project.task_states.can_configure;
   const lastDate = parent?.due_date ?? project.end_date;
@@ -118,7 +123,7 @@ export function useTaskForm({ project, catalogs, task, parent, initialState, onS
     setError("");
     const invalid: FieldErrors = {};
     if (!name.trim()) invalid["task-name"] = "Indica el nombre de la tarea.";
-    if (!task && startDate < creationMin) {
+    if (!task && startDate && startDate < creationMin) {
       invalid["task-start"] = "Las tareas nuevas deben iniciar hoy o después.";
     }
     if (!task && dueDate && dueDate < creationMin) {
@@ -126,9 +131,9 @@ export function useTaskForm({ project, catalogs, task, parent, initialState, onS
         "La fecha límite de una tarea nueva no puede preceder a hoy.";
     }
     if (
-      !startDate ||
-      (project.start_date && startDate < project.start_date) ||
-      (lastDate && startDate > lastDate)
+      startDate &&
+      ((project.start_date && startDate < project.start_date) ||
+        (lastDate && startDate > lastDate))
     ) {
       invalid["task-start"] =
         "El inicio debe quedar dentro del periodo permitido.";
@@ -142,24 +147,34 @@ export function useTaskForm({ project, catalogs, task, parent, initialState, onS
     }
     if (
       priority !== null &&
-      !catalogs.priorities.some((item) => item.code === priority)
+      !catalogs.priorities.some((p) => p.code === priority)
     ) {
       invalid["task-priority"] = "Selecciona una prioridad del catálogo.";
     }
-    if (!task && ["BLOQUEADA", "CANCELADA"].includes(stateCode) && !reason.trim()) {
+    if (
+      !task &&
+      ["BLOQUEADA", "CANCELADA"].includes(stateCode) &&
+      !reason.trim()
+    ) {
       invalid["task-reason"] = "Indica un motivo para este estado.";
     }
     if (Object.keys(invalid).length > 0) {
       setFieldErrors(invalid);
       return;
     }
-    submitting.current = true;
-    setBusy(true);
-    setError("");
-    setFieldErrors({});
-    let schedule;
-    try { schedule = scheduleEditor.value(startDate, dueDate); }
-    catch (failure) { setError(errorText(failure)); submitting.current = false; setBusy(false); return; }
+    if (
+      !task &&
+      ["BLOQUEADA", "CANCELADA"].includes(stateCode) &&
+      !reason.trim()
+    ) {
+      addToast({
+        icon: "alert",
+        title: "Validación",
+        message: "Indica un motivo para este estado.",
+      });
+      return;
+    }
+
     const data: EditTaskPayload = {
       name: name.trim(),
       priority,
@@ -167,11 +182,14 @@ export function useTaskForm({ project, catalogs, task, parent, initialState, onS
       start_date: startDate,
       ...labelSelection(labels),
     };
-    if (schedule) { delete data.start_date; delete data.due_date; data.schedule = schedule; }
     if (!task || project.permissions.manage) {
       data.description = description.trim();
     }
-    if (canAssign) data.responsible_ids = responsible;
+    if (canAssign && responsible.length > 0) {
+      data.responsible_ids = responsible.map(Number);
+    }
+    setBusy(true);
+    submitting.current = true;
     try {
       await onSubmit(
         task
@@ -184,17 +202,15 @@ export function useTaskForm({ project, catalogs, task, parent, initialState, onS
             },
       );
     } catch (failure) {
-      const uncertain = !task && calendarProblem(failure) === "ambiguous";
-      if (uncertain) setUncertainCreation(true);
-      const fields = apiFieldErrors(failure, taskFields);
-      setFieldErrors(fields);
-      setError(
-        uncertain
-          ? "No se pudo confirmar la creación. Conserva este borrador y consulta las tareas antes de volver a crear; no se repetirá el envío."
-          : Object.keys(fields).length
-            ? ""
-            : errorText(failure),
-      );
+      const status = (failure as { status?: number } | null)?.status;
+      if (status === 503 || status === 0 || status === undefined) {
+        setUncertainCreation(true);
+      }
+      addToast({
+        icon: "error",
+        title: "No se pudo guardar la tarea",
+        message: errorText(failure) || "No se pudo guardar la tarea.",
+      });
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -224,5 +240,40 @@ export function useTaskForm({ project, catalogs, task, parent, initialState, onS
     }
   }
 
-  return { reason,setReason,name,setName,description,setDescription,stateCode,setStateCode,priority,setPriority,dueDate,setDueDate,startDate,setStartDate,responsible,setResponsible,labels,setLabels,scheduleEditor,configuring,setConfiguring,busy,uncertainCreation,checking,error,fieldErrors,formRef,canAssign,canConfigure,lastDate,creationMin,clearError,submit,configured,handleCheckCreation };
+  return {
+    reason,
+    setReason,
+    name,
+    setName,
+    description,
+    setDescription,
+    stateCode,
+    setStateCode,
+    priority,
+    setPriority,
+    dueDate,
+    setDueDate,
+    startDate,
+    setStartDate,
+    responsible,
+    setResponsible,
+    labels,
+    setLabels,
+    configuring,
+    setConfiguring,
+    busy,
+    uncertainCreation,
+    checking,
+    error,
+    fieldErrors,
+    formRef,
+    canAssign,
+    canConfigure,
+    lastDate,
+    creationMin,
+    clearError,
+    submit,
+    configured,
+    handleCheckCreation,
+  };
 }

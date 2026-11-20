@@ -119,9 +119,8 @@ async function setup(options = {}) {
   };
   const external = {
     react: React,
-    "../auth/api": auth,
-    "../../auth/api": auth,
-    "../../../auth/api": auth,
+    "../../../core/api/httpClient": auth,
+    "../../../../core/api/httpClient": auth,
     "./services": transport,
     "../services": transport,
     "../../services": transport,

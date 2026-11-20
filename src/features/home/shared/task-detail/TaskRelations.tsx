@@ -22,7 +22,7 @@ const labels: Record<RelationKind, string> = {
   custom: "Nueva relación personalizada",
 };
 const button =
-  "cursor-pointer rounded-lg px-3 py-2 text-left text-xs text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:bg-neutral-900";
+  "cursor-pointer rounded-md px-3 py-2 text-left text-xs text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:bg-neutral-900";
 
 function RelationPicker({
   target,
@@ -55,7 +55,13 @@ function RelationPicker({
       <p className="m-0 text-xs font-medium text-neutral-800 dark:text-neutral-100">
         {labels[kind]}
       </p>
-      {kind !== "custom" && <DependencyTypeSelect value={picker.dependencyType} onChange={picker.setDependencyType} disabled={busy} />}
+      {kind !== "custom" && (
+        <DependencyTypeSelect
+          value={picker.dependencyType}
+          onChange={picker.setDependencyType}
+          disabled={busy}
+        />
+      )}
       {kind === "custom" && (
         <>
           <label htmlFor={`${id}-name`}>Nombre de relación</label>
@@ -156,11 +162,21 @@ function RelationPicker({
               key={task.id}
               data-candidate
               type="button"
-              disabled={busy || (kind === "custom" ? !picker.name.trim() : !picker.dependencyType)}
+              disabled={
+                busy ||
+                (kind === "custom"
+                  ? !picker.name.trim()
+                  : !picker.dependencyType)
+              }
               aria-label={`Vincular ${task.name}`}
               className={`${button} flex w-full items-center gap-2 disabled:opacity-50`}
               onClick={() => {
-                void onLink(kind, task.id, picker.name, picker.dependencyType || undefined).then((saved) => {
+                void onLink(
+                  kind,
+                  task.id,
+                  picker.name,
+                  picker.dependencyType || undefined,
+                ).then((saved) => {
                   if (saved) close();
                 });
               }}
@@ -311,7 +327,7 @@ export default function TaskRelations({
         value=""
         disabled={!task.permissions.relations}
         content={
-          <span className="flex min-w-0 max-w-full! items-center gap-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-800 dark:text-neutral-100">
+          <span className="flex min-w-0 max-w-full! items-center gap-2 rounded-md bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-800 dark:text-neutral-100">
             <RelationIcon className="size-4" />
             <span className="truncate">
               Relacionar elementos o añadir dependencias
@@ -380,7 +396,7 @@ export default function TaskRelations({
             </span>
             <button
               type="button"
-              className="min-w-0 flex-1 cursor-pointer break-words rounded-lg px-1 py-1 text-left text-neutral-800 dark:text-neutral-100 hover:underline"
+              className="min-w-0 flex-1 cursor-pointer break-words rounded-md px-1 py-1 text-left text-neutral-800 dark:text-neutral-100 hover:underline"
               onClick={() =>
                 onNavigate({
                   projectId: target.projectId,
@@ -390,8 +406,16 @@ export default function TaskRelations({
             >
               {relation.target_name}
             </button>
-            {relation.kind !== "custom" && <span>{relation.dependency_type ?? "Legado informativo"}</span>}
-            {task.permissions.dependencies && relation.kind !== "custom" && <DependencyConversion relation={relation} busy={mutation.busy || mutation.uncertain} onConvert={mutation.convert} />}
+            {relation.kind !== "custom" && (
+              <span>{relation.dependency_type ?? "Legado informativo"}</span>
+            )}
+            {task.permissions.dependencies && relation.kind !== "custom" && (
+              <DependencyConversion
+                relation={relation}
+                busy={mutation.busy || mutation.uncertain}
+                onConvert={mutation.convert}
+              />
+            )}
             {task.permissions.relations &&
               (removing === relation.id ? (
                 <>

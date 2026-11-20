@@ -127,12 +127,12 @@ async function setup(options = {}) {
   const overrides = {
     react: options.react ?? React,
     "react/jsx-runtime": runtime,
-    "../auth/api": {
+    "../../../core/api/httpClient": {
       ApiError,
       sessionVersion: () => epoch,
       errorText: (error) => error.message,
     },
-    "../../auth/api": {
+    "../../../../core/api/httpClient": {
       ApiError,
       sessionVersion: () => epoch,
       errorText: (error) => error.message,

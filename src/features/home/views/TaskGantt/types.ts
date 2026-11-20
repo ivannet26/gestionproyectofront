@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TaskMovePayload } from "../../../../core/interfaces/task.interface";
 import type {
   Task,
   Project,
@@ -12,6 +13,7 @@ export interface TaskGanttProps {
   catalogs: ProjectCatalogs;
   onCreated: (task: Task) => void;
   onMoved?: (tasks: Task[]) => void;
+  onMoveTask?: (taskId: number, payload: TaskMovePayload) => Promise<Task[]>;
   tasks: Task[];
   loading: boolean;
   error: string;

@@ -4,7 +4,7 @@ import { scheduleLabel } from "../utils/taskSchedule";
 import { formatTaskDate } from "../utils/taskHierarchy";
 
 const button =
-  "cursor-pointer rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-800 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700";
+  "cursor-pointer rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-800 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700";
 
 export type CalendarFeedbackModel = Pick<
   ReturnType<typeof useTaskCalendarEdit>,
@@ -76,14 +76,16 @@ export default function CalendarEditFeedback({
       {editor.current && (
         <div className="grid gap-2">
           <p className="m-0">
-            {editor.current.schedule?.precision === "hour" ? scheduleLabel(editor.current) : `Inicio vigente: ${formatTaskDate(editor.current.start_date)}. Límite vigente: ${formatTaskDate(editor.current.due_date)}.`} Revisión{" "}
-            {editor.current.calendar_revision}.
+            {editor.current.schedule?.precision === "hour"
+              ? scheduleLabel(editor.current)
+              : `Inicio vigente: ${formatTaskDate(editor.current.start_date)}. Límite vigente: ${formatTaskDate(editor.current.due_date)}.`}{" "}
+            Revisión {editor.current.calendar_revision}.
           </p>
           {editor.problem !== "pending" && (
             <>
               <p className="m-0">
-                El borrador se conserva. Preparar una intención nueva no
-                guarda; revisa los campos y pulsa Guardar.
+                El borrador se conserva. Preparar una intención nueva no guarda;
+                revisa los campos y pulsa Guardar.
               </p>
               <button
                 type="button"

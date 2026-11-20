@@ -17,7 +17,7 @@ async function load(relative) {
   const module = new vm.SourceTextModule(ts.transpileModule(readFileSync(url, "utf8"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }).outputText, { context });
   modules.set(url.href, module);
   await module.link(async name => {
-    const external = name.endsWith("/httpClient") ? { httpClient: { async request(options) { requests.push(plain(options)); return { data: task() }; } } } : name.endsWith("/projectService") ? { getProjects() {}, getProjectAreas() {}, getProjectCatalogs() {} } : name === "react" ? React : name === "@svar-ui/gantt-store" ? store : name.endsWith("auth/api") ? { ApiError, errorText: String } : name.endsWith("/services") ? { getTaskDetail() {} } : name.endsWith("/useTaskSync") ? { StaleTaskResponse: Error, useTaskSync() {} } : null;
+    const external = name.endsWith("/httpClient") ? { ApiError, errorText: String, httpClient: { async request(options) { requests.push(plain(options)); return { data: task() }; } } } : name.endsWith("/projectService") ? { getProjects() {}, getProjectAreas() {}, getProjectCatalogs() {} } : name === "react" ? React : name === "@svar-ui/gantt-store" ? store : name.endsWith("/services") ? { getTaskDetail() {} } : name.endsWith("/useTaskSync") ? { StaleTaskResponse: Error, useTaskSync() {} } : null;
     if (external) return new vm.SyntheticModule(Object.keys(external), function () { for (const [key, value] of Object.entries(external)) this.setExport(key, value); }, { context });
     assert.ok(name.startsWith("."), name);
     return load(new URL(name + ".ts", url));

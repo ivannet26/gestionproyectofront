@@ -4,15 +4,21 @@ import {
   createTeam,
   listAreas,
   listTeams,
+  updateTeam,
 } from "../../core/services/organizationService";
 import { listWorkers, updateWorker } from "../../core/services/workerService";
-import type { Area, Team, TeamWriteData } from "../../core/interfaces/organization.interface";
+import type {
+  Area,
+  Team,
+  TeamWriteData,
+} from "../../core/interfaces/organization.interface";
 import type { TeamFilters, WorkerListFilters } from "./types";
 import type {
   Worker,
   WorkerUpdateData,
 } from "../../core/interfaces/worker.interface";
 import { useToast } from "../../hooks/useToast";
+import { errorText } from "../../core/api/httpClient";
 
 export function usePeople() {
   const [workerFilters, setWorkerFilters] = useState<WorkerListFilters>({
@@ -29,24 +35,25 @@ export function usePeople() {
   });
   const [editingWorker, setEditingWorker] = useState<Worker | null>(null);
   const [creatingTeam, setCreatingTeam] = useState(false);
+  const [editingTeam, setEditingTeam] = useState<Team | null>(null);
   const [memberTeam, setMemberTeam] = useState<Team | null>(null);
 
   const queryClient = useQueryClient();
   const { addToast } = useToast();
 
-  const { data: workers = [] } = useQuery<Worker[]>({
+  const { data: workers = [], isLoading: workersLoading } = useQuery<Worker[]>({
     queryKey: ["workers"],
     queryFn: () => listWorkers(),
     select: (data) => (Array.isArray(data) ? data : []),
   });
 
-  const { data: teams = [] } = useQuery<Team[]>({
+  const { data: teams = [], isLoading: teamsLoading } = useQuery<Team[]>({
     queryKey: ["teams"],
     queryFn: listTeams,
     select: (data) => (Array.isArray(data) ? data : []),
   });
 
-  const { data: areas = [] } = useQuery<Area[]>({
+  const { data: areas = [], isLoading: areasLoading } = useQuery<Area[]>({
     queryKey: ["areas"],
     queryFn: listAreas,
     select: (data) => (Array.isArray(data) ? data : []),
@@ -74,21 +81,27 @@ export function usePeople() {
   });
 
   const teamMutation = useMutation({
-    mutationFn: (data: TeamWriteData) => createTeam(data),
-    onSuccess: async () => {
+    mutationFn: ({ id, data }: { id?: number; data: TeamWriteData }) =>
+      id ? updateTeam(id, data) : createTeam(data),
+    onSuccess: async (_team, variables) => {
       await queryClient.invalidateQueries({ queryKey: ["teams"] });
       setCreatingTeam(false);
+      setEditingTeam(null);
       addToast({
         icon: "success",
-        title: "Equipo creado",
-        message: "El equipo se registró correctamente.",
+        title: variables.id ? "Equipo actualizado" : "Equipo creado",
+        message: variables.id
+          ? "Los datos del equipo se guardaron correctamente."
+          : "El equipo se registró correctamente.",
       });
     },
-    onError: () => {
+    onError: (error, variables) => {
       addToast({
         icon: "error",
-        title: "No se pudo crear el equipo",
-        message: "Revisa los datos e inténtalo de nuevo.",
+        title: variables.id
+          ? "No se pudo actualizar el equipo"
+          : "No se pudo crear el equipo",
+        message: errorText(error),
       });
     },
   });
@@ -129,8 +142,7 @@ export function usePeople() {
     return teams
       .filter(
         (team) =>
-          (teamFilters.area === "" ||
-            team.area === Number(teamFilters.area)) &&
+          (teamFilters.area === "" || team.area === Number(teamFilters.area)) &&
           (query === "" ||
             team.name.toLocaleLowerCase("es").includes(query) ||
             team.area_name.toLocaleLowerCase("es").includes(query)) &&
@@ -149,11 +161,16 @@ export function usePeople() {
     workerMutation.mutate({ id: editingWorker.id, data });
   };
 
+  const saveTeam = (data: TeamWriteData) => {
+    teamMutation.mutate({ id: editingTeam?.id, data });
+  };
+
   const refreshTeams = () => {
     void queryClient.invalidateQueries({ queryKey: ["teams"] });
   };
 
   return {
+    isLoading: workersLoading || teamsLoading || areasLoading,
     workers,
     visibleWorkers,
     areaNameById,
@@ -168,12 +185,14 @@ export function usePeople() {
     setEditingWorker,
     creatingTeam,
     setCreatingTeam,
+    editingTeam,
+    setEditingTeam,
     memberTeam,
     setMemberTeam,
     refreshTeams,
     savingWorker: workerMutation.isPending,
     savingTeam: teamMutation.isPending,
     saveWorker,
-    saveTeam: teamMutation.mutate,
+    saveTeam,
   };
 }

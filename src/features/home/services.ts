@@ -23,6 +23,7 @@ import type {
   WorkerCandidate,
   TaskStatusTemplate,
   TeamOption,
+  ProjectMemberRole,
 } from "./types";
 
 async function projectRequest<T>(
@@ -110,6 +111,17 @@ export function getProject(projectId: number): Promise<Project> {
   return projectRequest(`${projectId}/`);
 }
 
+export function setProjectMemberRole(
+  projectId: number,
+  workerId: number,
+  role: ProjectMemberRole,
+): Promise<Project["participants"]> {
+  return projectRequest(`${projectId}/members/${workerId}/role/`, {
+    method: "PUT",
+    data: { role },
+  });
+}
+
 export function setProjectFavorite(
   projectId: number,
   favorite: boolean,
@@ -186,22 +198,6 @@ export function getProjectAssignmentTeams(
   projectId: number,
 ): Promise<TeamOption[]> {
   return projectRequest<TeamOption[]>(`${projectId}/assignment-teams/`);
-}
-
-export function moveTask(
-  projectId: number,
-  taskId: number,
-  payload: TaskStatePayload & {
-    before_id: number | null;
-    expected_revision: string;
-    mode?: "hierarchy";
-    parent_id?: number | null;
-  },
-): Promise<Task[]> {
-  return projectRequest<Task[]>(`${projectId}/tasks/${taskId}/move/`, {
-    method: "POST",
-    data: payload,
-  });
 }
 
 export function createTask(

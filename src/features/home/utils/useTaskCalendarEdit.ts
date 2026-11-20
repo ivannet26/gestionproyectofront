@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ApiError, errorText } from "../../auth/api";
+import { ApiError, errorText } from "../../../core/api/httpClient";
 import { labelSelection } from "./labelSelection";
 import { taskAssignees } from "./taskAssignees";
 import { StaleTaskResponse, useTaskSync } from "./useTaskSync";
@@ -8,11 +8,7 @@ import { getTaskDetail } from "../services";
 import { taskPatchSignature } from "./taskPatch";
 
 export type CalendarProblem =
-  | "revision"
-  | "key"
-  | "expired"
-  | "pending"
-  | "ambiguous";
+  "revision" | "key" | "expired" | "pending" | "ambiguous";
 
 type CalendarBase = Pick<
   Task,

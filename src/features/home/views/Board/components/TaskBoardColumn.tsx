@@ -56,14 +56,16 @@ export default function TaskBoardColumn({
   return (
     <section
       ref={setNodeRef}
-      style={{ backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)` }}
+      style={{
+        backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
+      }}
       className={`flex max-h-full w-70 shrink-0 flex-col gap-2 rounded-xl p-2 ${isOver ? "ring-2 ring-inset ring-neutral-400" : ""}`}
     >
       <header className="flex min-w-0 shrink-0 items-center gap-3 px-1 py-1.5">
         {state ? (
           <span
             style={{ backgroundColor: color }}
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-white"
+            className="inline-flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-neutral-100"
           >
             {createElement(getIcon(themeIcon(state.tema?.icono)), {
               className: "size-3.5 shrink-0",
@@ -114,7 +116,7 @@ export default function TaskBoardColumn({
               view.onAction("create", 0, { stateCode: state.code })
             }
             style={{ color }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium hover:bg-current/15 dark:hover:bg-current/15"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium hover:bg-current/15 dark:hover:bg-current/15"
           >
             <PlusIcon className="size-4" />
             <span>Añadir tarea</span>

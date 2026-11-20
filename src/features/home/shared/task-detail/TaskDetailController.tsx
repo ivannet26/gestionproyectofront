@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Task, TaskDialogController, TaskIdentity } from "../../types";
-import TaskEditDialog from "../task-dialog/TaskEditDialog";
+import TaskEditDialog from "../task-form/TaskEditDialog";
 import TaskDetailModal from "./TaskDetailModal";
 import type { TaskDetailModel } from "./TaskDetailModal";
 import { useTaskDetail } from "./useTaskDetail";
@@ -33,6 +33,14 @@ export default function TaskDetailController({
     onClose: controller.close,
   };
 
-  if (editing && detail.task) return <TaskEditDialog controller={controller} task={detail.task} onUpdated={detail.acceptTask} onClose={() => setEditing(false)} />;
+  if (editing && detail.task)
+    return (
+      <TaskEditDialog
+        controller={controller}
+        task={detail.task}
+        onUpdated={detail.acceptTask}
+        onClose={() => setEditing(false)}
+      />
+    );
   return <TaskDetailModal model={model} />;
 }

@@ -1,4 +1,4 @@
-import { DynamicIcon } from "../../../../../shared/icons/icon-catalog";
+import { getIcon } from "../../../../../shared/icons/icon-catalog";
 import UserIcon from "../../../../../shared/icons/UserIcon";
 
 import type {
@@ -19,11 +19,12 @@ export default function TaskGroupLabel({
   mode,
   state,
 }: TaskGroupLabelProps) {
-  if (group.stateCode) {
+  const Icon = getIcon(state?.tema?.icono);
 
+  if (group.stateCode) {
     return (
-      <span className="inline-flex items-center gap-1.5  text-white">
-        <DynamicIcon name={state?.tema?.icono} className="size-3.5" fill />
+      <span className="inline-flex items-center gap-1.5  text-neutral-100">
+        <Icon className="size-3.5" fill />
         <span className="truncate">{group.name}</span>
       </span>
     );
@@ -45,7 +46,7 @@ export default function TaskGroupLabel({
             key={token.id}
             className={
               mode === "labels"
-                ? "max-w-48 truncate rounded-lg px-2 py-0.5 text-xs text-neutral-800 dark:text-neutral-100"
+                ? "max-w-48 truncate rounded-md px-2 py-0.5 text-xs text-neutral-800 dark:text-neutral-100"
                 : "max-w-56 truncate text-xs text-neutral-800 dark:text-neutral-100"
             }
           >

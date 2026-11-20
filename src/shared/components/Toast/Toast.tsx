@@ -15,7 +15,7 @@ const toastIcons: Record<
   ToastIcon,
   { Icon: ComponentType<IconProps>; color: string }
 > = {
-  alert: { Icon: AlertIcon, color: "text-amber-600" },
+  alert: { Icon: AlertIcon, color: "text-yellow-600" },
   error: { Icon: ErrorIcon, color: "text-red-600" },
   info: { Icon: InfoIcon, color: "text-blue-600" },
   success: { Icon: SuccessIcon, color: "text-green-500" },
@@ -59,7 +59,7 @@ function ToastItem({
           <XIcon className="size-4" />
         </button>
       </div>
-      <p className="m-0 mt-2 pl-6 text-xs text-neutral-600">{toast.message}</p>
+      <p className="m-0 mt-2 pl-6 text-xs text-neutral-500">{toast.message}</p>
     </div>
   );
 }

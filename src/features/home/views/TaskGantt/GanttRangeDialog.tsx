@@ -3,7 +3,7 @@ import Modal from "../../../../shared/components/Modal/Modal";
 
 import { useTaskCalendarEdit } from "../../utils/useTaskCalendarEdit";
 import { useTaskSync } from "../../utils/useTaskSync";
-import { errorText } from "../../../auth/api";
+import { errorText } from "../../../../core/api/httpClient";
 import { apiFieldErrors } from "../../utils/formErrors";
 import type { FieldErrors } from "../../utils/formErrors";
 import type { TaskGanttProps } from "./types";
@@ -12,8 +12,6 @@ import { taskCreationDay } from "../../shared/task-fields/taskDates";
 import { ganttControl } from "./GanttControl";
 import Calendar from "../../shared/task-fields/Calendar";
 import CalendarEditFeedback from "../../shared/CalendarEditFeedback";
-import { useTaskScheduleForm } from "../../utils/useTaskScheduleForm";
-import TaskScheduleFields from "../../shared/task-form/TaskScheduleFields";
 
 export default function GanttRangeDialog({
   task,
@@ -26,7 +24,6 @@ export default function GanttRangeDialog({
   props: TaskGanttProps;
   onClose: () => void;
 }) {
-  const schedule = useTaskScheduleForm(task);
   const [start, setStart] = useState(
       initial?.start_date ?? task.start_date ?? "",
     ),
@@ -58,7 +55,7 @@ export default function GanttRangeDialog({
   }, []);
   async function save() {
     if (pending.current || editor.blocked) return;
-    if (schedule.precision === "day" && (!start || (end && end < start))) {
+    if (!start || (end && end < start)) {
       setError("Indica un inicio y un límite igual o posterior.");
       return;
     }
@@ -67,11 +64,8 @@ export default function GanttRangeDialog({
     setError("");
     setErrors({});
     try {
-      const window = schedule.value(start, end);
       await editor.save(
-        window
-          ? { schedule: window }
-          : { start_date: start, due_date: end || null },
+        { start_date: start, due_date: end || null },
         async (payload) => {
           const saved = await sync.patch(task.id, payload);
           if (alive.current && sync.isCurrent()) props.onCreated(saved);
@@ -106,68 +100,59 @@ export default function GanttRangeDialog({
         <p className="m-0 truncate" title={task.name}>
           {task.name}
         </p>
-        <TaskScheduleFields editor={schedule} />
-        {schedule.precision === "day" && (
-          <>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="grid gap-1">
-                Fecha de inicio
-                <input
-                  data-initial-focus
-                  name="start_date"
-                  type="date"
-                  value={start}
-                  required
-                  min={minimum}
-                  max={end || maximum}
-                  onFocus={() => setField("start")}
-                  onChange={(event) => setStart(event.target.value)}
-                  disabled={busy}
-                  className={
-                    ganttControl + " min-w-0 border-neutral-300! px-1!"
-                  }
-                />
-              </label>
-              <label className="grid gap-1">
-                Fecha límite
-                <input
-                  name="due_date"
-                  type="date"
-                  value={end}
-                  min={start || minimum}
-                  max={maximum}
-                  onFocus={() => setField("end")}
-                  onChange={(event) => setEnd(event.target.value)}
-                  disabled={busy}
-                  className={
-                    ganttControl + " min-w-0 border-neutral-300! px-1!"
-                  }
-                />
-              </label>
-            </div>
-            <fieldset disabled={busy} className="min-w-0">
-              <Calendar
-                key={field}
-                warningBefore={taskCreationDay(task.created_at)}
-                label={field === "start" ? "Fecha de inicio" : "Fecha límite"}
-                value={field === "start" ? start : end}
-                optional={field === "end"}
-                min={field === "start" ? minimum : start || minimum}
-                max={field === "start" ? end || maximum : maximum}
-                onChange={(value) => {
-                  if (field === "start") {
-                    setStart(value);
-                    setField("end");
-                  } else setEnd(value);
-                }}
-                close={() => setField("end")}
-              />
-            </fieldset>
-          </>
-        )}
-        {(error || errors.start || errors.end || errors.schedule) && (
+        <div className="grid grid-cols-2 gap-2">
+          <label className="grid gap-1">
+            Fecha de inicio
+            <input
+              data-initial-focus
+              name="start_date"
+              type="date"
+              value={start}
+              required
+              min={minimum}
+              max={end || maximum}
+              onFocus={() => setField("start")}
+              onChange={(event) => setStart(event.target.value)}
+              disabled={busy}
+              className={ganttControl + " min-w-0 border-neutral-300! px-1!"}
+            />
+          </label>
+          <label className="grid gap-1">
+            Fecha límite
+            <input
+              name="due_date"
+              type="date"
+              value={end}
+              min={start || minimum}
+              max={maximum}
+              onFocus={() => setField("end")}
+              onChange={(event) => setEnd(event.target.value)}
+              disabled={busy}
+              className={ganttControl + " min-w-0 border-neutral-300! px-1!"}
+            />
+          </label>
+        </div>
+        <fieldset disabled={busy} className="min-w-0">
+          <Calendar
+            key={field}
+            warningBefore={taskCreationDay(task.created_at)}
+            label={field === "start" ? "Fecha de inicio" : "Fecha límite"}
+            value={field === "start" ? start : end}
+            optional={field === "end"}
+            min={field === "start" ? minimum : start || minimum}
+            max={field === "start" ? end || maximum : maximum}
+            onChange={(value) => {
+              if (field === "start") {
+                setStart(value);
+                setField("end");
+              } else setEnd(value);
+            }}
+            close={() => setField("end")}
+          />
+        </fieldset>
+        {(error || errors.start || errors.end) && (
           <p role="alert" className="m-0 text-red-700 dark:text-red-300">
-            {errors.start || errors.end || errors.schedule || error}
+            {errors.start || errors.end || error}{" "}
           </p>
         )}
         <CalendarEditFeedback

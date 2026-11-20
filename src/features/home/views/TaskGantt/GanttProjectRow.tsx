@@ -55,12 +55,14 @@ export default function GanttProjectRow({
               aria-label={`Avance de ${project.name}`}
             />
           )}
-          <span className="shrink-0 px-1 font-medium tabular-nums">{label}</span>
+          <span className="shrink-0 px-1 font-medium tabular-nums">
+            {label}
+          </span>
         </div>
         <GanttIconButton label="Siguiente" onClick={() => controls.page(1)}>
           <ChevronIcon className="size-4 -rotate-90" />
         </GanttIconButton>
-        <div className="flex shrink-0 items-center rounded-lg border border-neutral-200 dark:border-neutral-700">
+        <div className="flex shrink-0 items-center rounded-md border border-neutral-200 dark:border-neutral-700">
           <GanttIconButton
             label="Acercar cronograma"
             disabled={controls.viewport.zoomLevel === 9}

@@ -1,7 +1,7 @@
 import { themeColor } from "../../utils/themePresentation";
 import type { TaskStatePayload } from "../../types";
 import type { Project, Task } from "../../types";
-import { DynamicIcon } from "../../../../shared/icons/icon-catalog";
+import { getIcon } from "../../../../shared/icons/icon-catalog";
 import { usePopup } from "./usePopup";
 
 export default function StatePopup({
@@ -14,6 +14,8 @@ export default function StatePopup({
   onState: (task: Task, data: TaskStatePayload) => Promise<void>;
 }) {
   const { panel, trigger, open, setOpen } = usePopup();
+  const Icon = getIcon(task.state_tema?.icono);
+
   const state = project.task_states.states.find(
     (item) => item.code === task.state_code,
   );
@@ -37,13 +39,13 @@ export default function StatePopup({
         title="Estado"
         disabled={!task.permissions.state || task.transitions.length === 0}
         onClick={() => setOpen(!open)}
-        className="inline-flex min-w-0 cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 p-1 text-xs hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 dark:border-neutral-800 dark:hover:bg-neutral-800"
+        className="inline-flex min-w-0 cursor-pointer items-center gap-1 rounded-md border border-neutral-200 p-1 text-xs hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 dark:border-neutral-800 dark:hover:bg-neutral-800"
       >
         <span
           className="inline-flex shrink-0"
           style={color ? { color: themeColor(color) } : undefined}
         >
-          <DynamicIcon name={state?.tema?.icono ?? task.state_tema?.icono} className="size-4" fill />
+          <Icon className="size-4" fill />
         </span>
         {state && <span className="truncate">{state.name}</span>}
       </button>
@@ -51,7 +53,7 @@ export default function StatePopup({
       {open && (
         <div
           ref={panel}
-          className="fixed z-50 w-72 max-w-full overflow-y-auto rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+          className="fixed z-50 w-72 max-w-full overflow-y-auto rounded-md border border-neutral-200 bg-white p-2 text-xs text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
         >
           {task.transitions.length === 0 ? (
             <p className="m-0 p-2 text-neutral-500">
@@ -70,13 +72,17 @@ export default function StatePopup({
                     key={transition.target}
                     type="button"
                     onClick={() => void handleChange(transition.target)}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
                     <span
                       className="inline-flex shrink-0"
-                      style={targetColor ? { color: themeColor(targetColor) } : undefined}
+                      style={
+                        targetColor
+                          ? { color: themeColor(targetColor) }
+                          : undefined
+                      }
                     >
-                      <DynamicIcon name={targetState?.tema?.icono} className="size-4" fill />
+                      <Icon className="size-4" fill />
                     </span>
                     <span className="truncate">
                       {targetState?.name ?? transition.target}

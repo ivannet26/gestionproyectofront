@@ -4,16 +4,19 @@ import { listAreas } from "../../../../core/services/organizationService";
 import { useAuth } from "../../../../hooks/useAuth";
 import { useProjects } from "../../../home/hooks/useProjects";
 import type { Area } from "../../../../core/interfaces/organization.interface";
-import type { ProjectAreaGroup } from "../../../../core/interfaces/project.interface";
+import type {
+  ProjectAreaGroup,
+  ProjectSummary,
+} from "../../../../core/interfaces/project.interface";
 
 const NO_AREA_NAME = "Sin área";
 
 export function useProjectsByArea() {
   const { user, isAdmin } = useAuth();
-  const { projects } = useProjects();
+  const { projects, isLoading: projectsLoading } = useProjects();
   const showAllAreas = isAdmin || Boolean(user?.all_areas);
 
-  const { data: areas = [] } = useQuery<Area[]>({
+  const { data: areas = [], isLoading: areasLoading } = useQuery<Area[]>({
     queryKey: ["areas"],
     queryFn: listAreas,
     enabled: showAllAreas,
@@ -49,5 +52,15 @@ export function useProjectsByArea() {
     });
   }, [areas, projects, showAllAreas]);
 
-  return { groups };
+  const flat = useMemo<ProjectSummary[]>(
+    () => [...projects].sort((a, b) => a.name.localeCompare(b.name, "es")),
+    [projects],
+  );
+
+  return {
+    groups,
+    projects: flat,
+    grouped: showAllAreas,
+    isLoading: projectsLoading || (showAllAreas && areasLoading),
+  };
 }
