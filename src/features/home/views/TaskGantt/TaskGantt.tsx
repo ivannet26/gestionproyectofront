@@ -13,7 +13,7 @@ import { useGanttPan } from "./useGanttPan";
 import { useGanttTreeMove } from "./useGanttTreeMove";
 import EditIcon from "../../../../shared/icons/EditIcon";
 import PlusIcon from "../../../../shared/icons/PlusIcon";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, } from "react";
 import { Gantt, Willow } from "@svar-ui/react-gantt";
 import { Locale } from "@svar-ui/react-core";
@@ -251,8 +251,8 @@ export default function TaskGantt(props: TaskGanttProps) {
         if (controls.api)
             return bindGanttBarLayout(controls.api, calendar.gesture.layout, calendar.gesture.dragging);
     }, [controls.api, calendar.gesture]);
-    const layout = useGanttLayout(controls.api);
-    const { container, canvas: canvasRef, visible, gridWidth, minWidth, overlay, } = layout;
+    const layout = useGanttLayout();
+    const { container, canvas: canvasRef, visible, gridWidth, overlay, } = layout;
     const boundaryWidth = controls.actualGridWidth ?? gridWidth;
     const visibleColumns = useMemo(() => columns
         .filter((column) => column.id === "text" || visible.has(String(column.id)))
@@ -357,18 +357,17 @@ export default function TaskGantt(props: TaskGanttProps) {
                 Las tareas sin fecha límite conservan su inicio en la tabla y no
                 tienen barra temporal.
               </p>)}
-            <div ref={container} className="gm-gantt-body relative flex min-w-0 items-stretch">
+            <div ref={container} className="gm-gantt-body relative flex min-h-0 min-w-0 flex-1 items-stretch">
               <div ref={(node) => {
             canvasRef.current = node;
             captureSurface(node);
-        }} className="gm-gantt-canvas min-w-0 flex-1 overscroll-x-contain overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2" inert={fieldsOpen && overlay} tabIndex={0} role="region" aria-label="Calendario de tareas; tabla y línea de tiempo" onWheelCapture={(event) => {
+        }} className="gm-gantt-canvas flex min-h-0 min-w-0 flex-1 flex-col overscroll-x-contain overflow-hidden outline-none group/gantt-canvas" inert={fieldsOpen && overlay} tabIndex={0} role="region" aria-label="Calendario de tareas; tabla y línea de tiempo" onWheelCapture={(event) => {
             if (event.deltaX || event.shiftKey)
                 controls.manualNavigation();
         }}>
                 <GanttProjectRow project={props.project} tasks={tasks} width={boundaryWidth} controls={controls}/>
 
-                <div style={{ minWidth }}>
-                  <div className="gm-task-gantt relative" data-calendar-dragging={Boolean(calendar.preview) || undefined} data-protected={protectedView || undefined} data-panning={panning || undefined} data-gantt-scale={viewport.scale} data-gantt-zoom={viewport.zoomLevel} data-gantt-window-start={viewport.start.getTime()} data-gantt-window-end={viewport.end.getTime()} onPointerDownCapture={(event) => {
+                  <div className="gm-task-gantt relative min-h-0 min-w-0 flex-1" data-calendar-dragging={Boolean(calendar.preview) || undefined} data-protected={protectedView || undefined} data-panning={panning || undefined} data-gantt-scale={viewport.scale} data-gantt-zoom={viewport.zoomLevel} data-gantt-window-start={viewport.start.getTime()} data-gantt-window-end={viewport.end.getTime()} onPointerDownCapture={(event) => {
             if (!panDown(event) && !protectedView)
                 calendar.onPointerDownCapture(event);
         }} onPointerDown={rowDown} onClickCapture={pointer.onClickCapture} onDragStartCapture={pointer.onDragStart}>
@@ -378,7 +377,11 @@ export default function TaskGantt(props: TaskGanttProps) {
         }}>
                       <FieldsHeader />
                     </div>
-                    <div data-vertical-scroll={vertical.maximum > 0 || undefined} className="gm-gantt-native data-[vertical-scroll]:pr-6 [&_.wx-gantt]:overflow-clip!">
+                    <div
+                      data-vertical-scroll={vertical.maximum > 0 || undefined}
+                      className="gm-gantt-native data-[vertical-scroll]:pr-6 [&_.wx-gantt]:overflow-clip! [&_.wx-area]:h-(--gm-gantt-area-height)!"
+                      style={{ "--gm-gantt-area-height": vertical.height ? `${vertical.height + vertical.maximum}px` : undefined } as CSSProperties}
+                    >
                       <Locale words={localeWords}>
                         <Willow fonts={false}>
                           <Gantt tasks={rows} taskTypes={taskTypes} links={links} columns={visibleColumns} scales={scales} selected={selected} start={viewport.start} end={viewport.end} autoScale={false} durationUnit="day" lengthUnit="day" inclusiveEnd cellWidth={viewportCellWidth(viewport)} cellHeight={40} scaleHeight={28} gridWidth={gridWidth} highlightTime={weekends} displayMode={["grid", "chart"]} taskTemplate={TaskGanttBar} readonly ref={attach} onOpenTask={controls.onOpenTask} onSelectTask={controls.onSelectTask}/>
@@ -403,7 +406,6 @@ export default function TaskGantt(props: TaskGanttProps) {
                 setLinkOperation({ source, target });
         }}/>
                   </div>
-                </div>
               </div>
               {fieldsOpen && (<TaskGanttFields layout={layout} overlay={overlay} onClose={() => setFieldsOpen(false)}/>)}
             </div>

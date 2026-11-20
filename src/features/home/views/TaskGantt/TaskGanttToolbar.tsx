@@ -34,7 +34,7 @@ export default function TaskGanttToolbar({
     Number(Boolean(filters.due));
   return (
     <div
-      className="gm-gantt-controls flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-200 py-2 dark:border-neutral-700"
+      className="gm-gantt-controls flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-200 py-1 dark:border-neutral-700"
       role="group"
       aria-label="Consulta de Gantt"
     >

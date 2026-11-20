@@ -19,7 +19,10 @@ class Surface {
 async function fixture() {
   const frames = new Map(), root = new Surface(), chart = new Surface(), subscribers = new Set(), actions = [];
   root.querySelector = () => chart;
-  const context = vm.createContext({ Element: Surface, ResizeObserver: class { observe() {} disconnect() {} }, requestAnimationFrame: fn => { const id = Symbol(); frames.set(id, fn); return id; }, cancelAnimationFrame: id => frames.delete(id) });
+  const header = { offsetHeight: 56 };
+  chart.querySelector = () => header;
+  let resize;
+  const context = vm.createContext({ Element: Surface, ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} disconnect() {} }, requestAnimationFrame: fn => { const id = Symbol(); frames.set(id, fn); return id; }, cancelAnimationFrame: id => frames.delete(id) });
   const code = ts.transpileModule(readFileSync(new URL("../src/features/home/views/TaskGantt/ganttScroll.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.ES2022 } }).outputText;
   const module = new vm.SourceTextModule(code, { context }); await module.link(() => { throw Error("Scroll controller must stay independent of UI services"); }); await module.evaluate();
   const state = { _tasks: Array.from({ length: 10 }, (_, id) => ({ id })), cellHeight: 40, _scales: { height: 56 }, scrollTop: 0, scrollLeft: 0 };
@@ -29,7 +32,7 @@ async function fixture() {
   const views = [], binding = module.namespace.bindGanttScroll(api, root, view => views.push(view));
   const flush = () => { for (const [key, fn] of [...frames]) { frames.delete(key); fn(); } };
   flush();
-  return { root, chart, state, api, views, actions, binding, subscribers, flush, frames };
+  return { root, chart, header, resize, state, api, views, actions, binding, subscribers, flush, frames };
 }
 
 test("wheel on either panel, keyboard and indicators share one clamped position without data writes", async () => {
@@ -52,4 +55,29 @@ test("filtering clamps the offset and teardown removes every listener and schedu
   assert.equal(h.state.scrollTop, 0); assert.equal(h.chart.scrollTop, 0); assert.equal(h.views.at(-1).maximum, 0);
   h.binding.dispose(); assert.equal(h.frames.size, 0); assert.equal(h.subscribers.size, 0);
   const count = h.actions.length; h.root.emit("wheel", { deltaY: 80 }); h.chart.emit("scroll"); assert.equal(h.actions.length, count);
+});
+
+test("an exact fit uses the measured header and clears the offset as content or viewport changes", async () => {
+  const h = await fixture();
+  h.state._tasks = [{ id: 1 }, { id: -1, gmFooter: true }];
+  h.header.offsetHeight = 57;
+  h.chart.clientHeight = 137;
+  h.resize();
+  h.flush();
+  assert.equal(h.views.at(-1).height, 80);
+  assert.equal(h.views.at(-1).maximum, 0);
+  h.state._tasks.unshift({ id: 2 });
+  h.subscribers.forEach(fn => fn());
+  h.flush();
+  assert.equal(h.views.at(-1).maximum, 40);
+  h.binding.step(1);
+  h.flush();
+  assert.equal(h.chart.scrollTop, 40);
+  h.chart.clientHeight += 40;
+  h.resize();
+  h.flush();
+  assert.equal(h.views.at(-1).maximum, 0);
+  assert.equal(h.state.scrollTop, 0);
+  assert.equal(h.chart.scrollTop, 0);
+  h.binding.dispose();
 });

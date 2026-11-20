@@ -48,7 +48,7 @@ async function wheel(panel, delta) {
 }
 async function top() { await wheel(".wx-chart", -10000); }
 async function alignment(label) {
-    const result = await page.evaluate(() => {
+    const settled = await page.waitForFunction(() => {
         const root = globalThis.document.querySelector(".gm-task-gantt"), scene = root.querySelector(".gm-gantt-scene").getBoundingClientRect();
         const chart = root.querySelector(".wx-chart"), header = root.querySelector(".gm-gantt-time-header").getBoundingClientRect();
         const rows = [...root.querySelectorAll("[data-gantt-tree-id]")].flatMap(n => {
@@ -61,8 +61,12 @@ async function alignment(label) {
             return [{ id, y, bar: b ? b.y + b.height / 2 : null, ports, label: external ? external.y + external.height / 2 : null }];
         });
         const edges = [...root.querySelectorAll("[data-gantt-link]")].map(n => { const box = n.closest("svg").getBoundingClientRect(), first = n.getPointAtLength(0), last = n.getPointAtLength(n.getTotalLength()); return { id: n.dataset.ganttLink, from: box.y + first.y, to: box.y + last.y }; });
+        if (!rows.length || rows.some(row => [row.bar, row.label, ...row.ports].some(y => y !== null && Math.abs(y - row.y) > 1)))
+            return null;
         return { top: chart.scrollTop, gutter: root.querySelector(".wx-gantt").offsetWidth - root.querySelector(".wx-gantt").clientWidth, overflow: globalThis.getComputedStyle(root.querySelector(".wx-gantt")).overflow, rows, edges };
-    });
+    }, undefined, { timeout: 1500 });
+    const result = await settled.jsonValue();
+    await settled.dispose();
     for (const row of result.rows)
         for (const y of [row.bar, row.label, ...row.ports].filter(y => y !== null))
             assert.ok(Math.abs(y - row.y) <= 1, JSON.stringify({ label, row }));
@@ -162,7 +166,7 @@ async function deleteAt(part, undo = true) {
     await action.waitFor();
     assert.equal(await page.locator(`[data-gantt-link="${id}"]`).getAttribute('data-related'), 'true');
     const a = await action.boundingBox();
-    assert.ok(Math.hypot(a.x + a.width / 2 - p.x, a.y + a.height / 2 - p.y) <= 48);
+    assert.ok(Math.hypot(a.x + a.width / 2 - p.x, a.y + a.height / 2 - p.y) <= 1, `The remove button must sit on the ${part} segment`);
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2, { steps: 5 });
     await settle();
     const b = await action.boundingBox();

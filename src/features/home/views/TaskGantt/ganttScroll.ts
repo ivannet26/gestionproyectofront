@@ -1,7 +1,7 @@
 import type { IApi } from "@svar-ui/react-gantt";
 
-export function ganttVerticalMetrics(state: ReturnType<IApi["getState"]>, chartHeight: number) {
-  const height = Math.max(0, chartHeight - (state._scales?.height ?? 56));
+export function ganttVerticalMetrics(state: ReturnType<IApi["getState"]>, chartHeight: number, headerHeight = state._scales?.height ?? 56) {
+  const height = Math.max(0, chartHeight - headerHeight);
   const maximum = Math.max(0, state._tasks.length * (state.cellHeight ?? 40) - height);
   return { height, maximum, top: Math.max(0, Math.min(maximum, state.scrollTop ?? 0)) };
 }
@@ -11,7 +11,8 @@ export function bindGanttScroll(api: IApi, root: HTMLElement, changed: (value: R
   if (!chart) return;
   const tag = Symbol("gm-gantt-scroll");
   const keyboardRoot = root.closest<HTMLElement>(".gm-gantt-canvas") ?? root;
-  const metrics = () => ganttVerticalMetrics(api.getState(), chart.clientHeight);
+  const header = chart.querySelector<HTMLElement>(".wx-scale");
+  const metrics = () => ganttVerticalMetrics(api.getState(), chart.clientHeight, header?.offsetHeight);
   const scrollTo = (top: number) => {
     const { maximum } = metrics();
     void api.exec("scroll-chart", { top: Math.max(0, Math.min(maximum, top)) });
@@ -58,6 +59,7 @@ export function bindGanttScroll(api: IApi, root: HTMLElement, changed: (value: R
   const stops = [state._tasks, state._chartHeight, state._scales].map(store => store?.subscribe(update));
   const observer = new ResizeObserver(update);
   observer.observe(chart);
+  if (header) observer.observe(header);
   root.addEventListener("wheel", wheel, { passive: false, capture: true });
   keyboardRoot.addEventListener("keydown", key, true);
   chart.addEventListener("scroll", scroll);

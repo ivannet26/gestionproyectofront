@@ -211,9 +211,9 @@ export default function TaskGanttScene(props: Props) {
             left: chartLayout.left,
             top: 0,
             width,
-            height: height + header,
+            bottom: 0,
         }}>
-      <GanttTimeGrid state={state} host={chartLayout.grid}/>
+      <GanttTimeGrid state={state} host={chartLayout.grid} height={height}/>
       <GanttTimeHeader state={state}/>
       {todayVisible && (<div className="gm-gantt-today" style={{ left: todayX, top: header }} role="img" aria-label={"Hoy: " + today} title={"Hoy: " + today}>
           <span hidden>Hoy</span>
@@ -231,7 +231,7 @@ export default function TaskGanttScene(props: Props) {
                     x: connection.draft.side === "start" ? sourceBar?.startConnector ?? left - 12 : sourceBar?.endConnector ?? right + 12,
                     y: index * (state.cellHeight ?? 40) + (state.cellHeight ?? 40) / 2 - state.scrollTop,
                 } : null;
-                return (source && (<path className="gm-gantt-link gm-gantt-link-preview pointer-events-none! stroke-neutral-600! [stroke-dasharray:5_4]" d={`M${source.x},${source.y}L${connection.draft.x},${connection.draft.y - header}`}/>));
+                return (source && (<path className="gm-gantt-link-preview pointer-events-none fill-none stroke-neutral-600 stroke-[1.25] [stroke-dasharray:5_4] dark:stroke-neutral-400" d={`M${source.x},${source.y}L${connection.draft.x},${connection.draft.y - header}`}/>));
             })()}
       </GanttDependencyLayer>
       {rows.filter(row => row.task.id === (hovered ?? focused) && row.geometry.real).map(({ task, geometry }) => <div key={task.id} role="tooltip" className="pointer-events-none absolute z-30 truncate rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-700 dark:bg-neutral-700 dark:text-neutral-100" style={{ left: Math.max(2, Math.min(width - 220, geometry.displayLeft ?? 0)), top: Math.max(2, header + geometry.y - 42), maxWidth: Math.max(0, width - 4) }}>{task.schedule?.precision === "hour" ? scheduleLabel(task) : ganttRangeLabel(task.start_date, task.due_date)}</div>)}

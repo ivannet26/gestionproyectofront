@@ -31,7 +31,8 @@ test('partial header columns keep padding inside their clipped labels', async ()
 
 test('body grid shares header boundaries and translates physical scroll exactly once', async () => {
   const m = await load('GanttTimeGrid.tsx', { 'react/jsx-runtime': runtime, 'react-dom': { createPortal: (tree, host) => ({ tree, host }) }, './ganttGeometry': { headerGeometry: () => rows } });
-  const host = {}, result = m.default({ host, state: { scrollLeft: 23.75, scrollTop: 41, cellHeight: 40, _chartHeight: 200 } });
+  const host = {}, state = { scrollLeft: 23.75, scrollTop: 41, cellHeight: 40, _tasks: [{ id: 1 }, { id: 2 }] };
+  const result = m.default({ host, state, height: 200 });
   assert.equal(result.host, host);
   const columns = result.tree.props.children[0], horizontal = result.tree.props.children[1];
   for (let i = 0; i < cells.length; i++) {
@@ -39,7 +40,12 @@ test('body grid shares header boundaries and translates physical scroll exactly 
     assert.equal(columns[i].props.style.width, cells[i].width);
     assert.equal(columns[i].props['data-gantt-grid-start'], cells[i].start);
   }
-  assert.equal(horizontal[0].props.style.top, 80); assert.ok(horizontal.length <= 7);
+  assert.equal(horizontal[0].props.style.top, 79);
+  assert.equal(horizontal.length, 1);
+  const empty = m.default({ host, state: { ...state, scrollTop: 0, _tasks: [] }, height: 200 });
+  assert.equal(empty.tree.props.children[0].length, cells.length);
+  assert.equal(empty.tree.props.children[1].length, 0);
+  assert.equal(empty.tree.props["aria-hidden"], "true");
   assert.equal(m.default({ host: null, state: {} }), null);
 });
 

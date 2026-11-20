@@ -1,14 +1,7 @@
 .gm-task-gantt .gm-gantt-row-overlay[data-connection-visible] .gm-gantt-bar-control, .gm-task-gantt .gm-gantt-bar-control:is(:hover,:focus-visible) { opacity: 1; }
 @media (hover:none) { .gm-task-gantt .gm-gantt-bar-control { opacity: 1; } }
 
-.gm-task-gantt .gm-gantt-link:is(:hover, :focus-visible, [data-related]) { stroke: currentColor; stroke-width: 2; }
-
 .gm-task-gantt .gm-gantt-bar[data-gantt-hairline] { border-inline-width: 0; border-radius: 1px; }
-
-.gm-task-gantt {
-  block-size: var(--gm-gantt-height, 60vh);
-  min-inline-size: 0;
-}
 
 .gm-gantt-native {
   position: relative;
@@ -200,51 +193,6 @@
   z-index: 5;
 }
 
-.gm-gantt-links {
-  position: absolute;
-  overflow: hidden;
-  pointer-events: none;
-  color: var(--color-neutral-600);
-}
-
-.dark .gm-gantt-links {
-  color: var(--color-neutral-300);
-}
-
-.gm-gantt-link {
-  fill: none;
-  stroke: currentColor;
-  pointer-events: stroke;
-  cursor: pointer;
-}
-
-.gm-gantt-link:hover,
-.gm-gantt-link:focus-visible,
-.gm-gantt-link[data-related] {
-  stroke: var(--color-sky-700);
-  stroke-width: 2;
-}
-
-.dark .gm-gantt-link:hover,
-.dark .gm-gantt-link[data-related] {
-  stroke: var(--color-sky-300);
-}
-
-.gm-gantt-zoom {
-  position: absolute;
-  display: flex;
-  background: var(--color-white);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 8px;
-  pointer-events: auto;
-  z-index: 2;
-}
-
-.dark .gm-gantt-zoom {
-  background: var(--color-neutral-900);
-  border-color: var(--color-neutral-700);
-}
-
 .gm-gantt-today {
   position: absolute;
   bottom: 0;
@@ -320,26 +268,6 @@
   outline-color: var(--color-sky-300);
 }
 
-.gm-gantt-chart-top nav > span:first-child,
-.gm-gantt-chart-top nav > span:last-child {
-  position: sticky;
-  z-index: 1;
-  background: var(--color-white);
-}
-
-.gm-gantt-chart-top nav > span:first-child {
-  left: 0;
-}
-
-.gm-gantt-chart-top nav > span:last-child {
-  right: 0;
-}
-
-.dark .gm-gantt-chart-top nav > span:first-child,
-.dark .gm-gantt-chart-top nav > span:last-child {
-  background: var(--color-neutral-900);
-}
-
 .gm-gantt-controls [popover] input,
 .gm-gantt-controls [popover] select {
   color: var(--color-neutral-800);
@@ -360,9 +288,6 @@
 }
 
 @media (max-width: 640px) {
-  .gm-gantt-chart-top nav > .tabular-nums {
-    visibility: hidden;
-  }
   .gm-gantt-toolbar-time,
   .gm-gantt-toolbar-actions {
     flex-basis: 100%;
@@ -387,11 +312,6 @@
 .gm-task-gantt
   :is(.wx-gantt, .wx-chart, .wx-table, .wx-row, .wx-cell, .wx-content):focus {
   outline: 0 !important;
-}
-
-.gm-gantt-canvas:focus-visible {
-  outline: 2px solid var(--color-sky-600);
-  outline-offset: -2px;
 }
 
 .gm-task-gantt[data-protected] :is(.wx-chart, .wx-chart *, .gm-gantt-scene *) {
@@ -542,22 +462,6 @@
 
 .dark .gm-gantt-exterior {
   color: var(--color-neutral-200);
-}
-
-.gm-gantt-remove-link {
-  position: absolute;
-  padding: 2px 7px;
-  border-radius: 50%;
-  color: var(--color-white);
-  background: var(--color-red-700);
-  pointer-events: auto;
-  cursor: pointer;
-  z-index: 0;
-}
-
-.gm-task-gantt .gm-gantt-link:is(:focus, :focus-visible) {
-  outline: none !important;
-  stroke-width: 2;
 }
 
 .gm-gantt-range :is(button, input) {
@@ -761,12 +665,6 @@ body:has(.gm-task-list[data-moving="true"]) > [role="tooltip"] {
 
 .gm-task-gantt:has(.gm-gantt-program-preview) .wx-chart {
   cursor: crosshair;
-}
-
-.gm-gantt-link {
-  stroke-width: 1.25;
-  strokelinejoin: round;
-  stroke-linecap: round;
 }
 
 .gm-task-gantt .gm-gantt-connector[data-connection-endpoint] span {
@@ -1021,13 +919,6 @@ body:has(.gm-task-list[data-moving="true"]) > [role="tooltip"] {
 .gm-task-gantt .gm-gantt-connector,
 .gm-task-gantt .gm-gantt-bar-control {
   transition: opacity 120ms ease-out;
-}
-.gm-task-gantt .gm-gantt-link[data-related] {
-  stroke: var(--color-neutral-800);
-  stroke-width: 2;
-}
-.dark .gm-task-gantt .gm-gantt-link[data-related] {
-  stroke: var(--color-neutral-100);
 }
 @media (prefers-reduced-motion: reduce) {
   .gm-task-gantt .gm-gantt-connector,

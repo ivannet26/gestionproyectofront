@@ -27,11 +27,11 @@ export default function GanttProjectRow({
       : `${summary.percent.toLocaleString("es-PE", { maximumFractionDigits: 2 })}%`;
   return (
     <div
-      className="gm-gantt-project-row grid items-center border-b border-neutral-200 bg-neutral-50 text-xs dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-200"
+      className="gm-gantt-project-row grid shrink-0 items-center border-b border-neutral-200 bg-neutral-50 text-xs dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-200"
       style={{ gridTemplateColumns: `min(${width + 4}px, 42%) minmax(0, 1fr)` }}
       aria-label="Resumen del proyecto"
     >
-      <span className="truncate px-3 py-2 font-medium" title={project.name}>
+      <span className="truncate px-3 py-2 font-medium group-focus-visible/gantt-canvas:-outline-offset-2 group-focus-visible/gantt-canvas:outline-2 group-focus-visible/gantt-canvas:outline-sky-700 dark:group-focus-visible/gantt-canvas:outline-sky-300" title={project.name}>
         {project.name}
       </span>
       <nav
