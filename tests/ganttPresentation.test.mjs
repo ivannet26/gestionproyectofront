@@ -49,12 +49,16 @@ test('body grid shares header boundaries and translates physical scroll exactly 
   assert.equal(m.default({ host: null, state: {} }), null);
 });
 
-test('visual bar presentation only adjusts DOM dimensions and clears expansion when inactive', async () => {
-  const m = await load('ganttBarPresentation.ts'), values = new Map(), attributes = new Set();
-  const node = { dataset: { ganttCalendarTask: '7' }, toggleAttribute: (key, value) => value ? attributes.add(key) : attributes.delete(key), style: { setProperty: (key, value) => values.set(key, value) } };
-  const root = { querySelectorAll: () => [node] }, task = { id: 7, start_date: '2026-01-01', due_date: '2026-01-01' }, before = structuredClone(task);
-  m.applyGanttBarPresentation(root, [{ task, geometry: { expanded: true, left: 100, displayLeft: 65, displayRight: 137 } }]);
-  assert.equal(values.get('--gm-present-shift'), '-35px'); assert.equal(values.get('--gm-present-width'), '72px'); assert.ok(attributes.has('data-gantt-expanded'));
-  m.applyGanttBarPresentation(root, [{ task, geometry: { expanded: false } }]);
-  assert.equal(values.get('--gm-present-shift'), '0px'); assert.equal(values.get('--gm-present-width'), '100%'); assert.equal(attributes.size, 0); assert.deepEqual(task, before);
+test("visible bar stays on the scene's geometry in every interaction state", async () => {
+  const { default: Bar } = await load("TaskGanttBar.tsx", { "react/jsx-runtime": runtime });
+  const task = { id: 7, name: "Tarea QA", start_date: "2026-01-01", due_date: "2026-01-01" };
+  const row = { task, geometry: { left: 100, right: 103, y: 20, outside: null } };
+  const idle = Bar({ row, editable: true, active: false });
+  const busy = Bar({ row: { ...row, pending: true }, editable: false, active: true });
+  assert.deepEqual(idle.props.style, busy.props.style);
+  assert.equal(idle.props.style.left, 100);
+  assert.equal(idle.props.style.top, 20);
+  assert.equal(idle.props.style.width, 3);
+  assert.equal(busy.props["aria-busy"], true);
+  assert.equal(Bar({ row: { ...row, geometry: { ...row.geometry, outside: "after" } } }), null);
 });

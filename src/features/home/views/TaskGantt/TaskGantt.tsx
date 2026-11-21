@@ -27,7 +27,7 @@ import type { CSSProperties } from "react";
 import { Gantt, Willow } from "@svar-ui/react-gantt";
 import { Locale } from "@svar-ui/react-core";
 import type { IColumnConfig } from "@svar-ui/react-gantt";
-import type { GanttRow, TaskGanttProps } from "./types";
+import type { GanttDateAnchor, GanttRow, TaskGanttProps } from "./types";
 import TaskDateValue from "../../shared/task-fields/TaskDateValue";
 import { useGanttLayout } from "./useGanttLayout";
 import { useTaskGantt } from "./useTaskGantt";
@@ -37,13 +37,8 @@ import GanttSplitter from "./GanttSplitter";
 import GanttDependencyOperation from "./GanttDependencyOperation";
 import { viewportCellWidth, viewportUnit } from "./ganttViewport";
 import { useGanttCalendar } from "./useGanttCalendar";
-import TaskGanttBar from "./TaskGanttBar";
 import TaskGanttCalendarFeedback from "./TaskGanttCalendarFeedback";
 import TaskGanttFields from "./TaskGanttFields";
-import {
-  GanttCalendarContext,
-  GanttGestureContext,
-} from "./ganttCalendarContext";
 import { GanttIconButton } from "./GanttControl";
 import "@svar-ui/react-gantt/all.css";
 import "./taskGantt.css";
@@ -334,16 +329,10 @@ export default function TaskGantt(props: TaskGanttProps) {
     parent?: import("../../types").Task;
     start?: string;
   } | null>(null);
-  const [rangeTask, setRangeTask] = useState<import("../../types").Task | null>(
-    null,
-  );
-  const [rangeInitial, setRangeInitial] = useState<
-    | {
-        start_date: string;
-        due_date: string | null;
-      }
-    | undefined
-  >(undefined);
+  const [range, setRange] = useState<{
+    task: import("../../types").Task;
+    anchor: GanttDateAnchor;
+  } | null>(null);
   const [removedLinks, setRemovedLinks] = useState<RemovedGanttLink[]>([]);
   const [localProtected, setLocalProtected] = useState(false);
   const protectedView = props.protection?.active ?? localProtected;
@@ -516,290 +505,277 @@ export default function TaskGantt(props: TaskGanttProps) {
       onDragEnd={treeMove.end}
       onDragCancel={treeMove.stopScroll}
     >
-      <GanttCalendarContext.Provider value={calendar.snapshot}>
-        <GanttGestureContext.Provider value={calendar.preview?.id ?? null}>
-          <TaskActions.Provider value={actions}>
-            <FieldsActions.Provider value={fieldsActions}>
-              <div className="sr-only">
-                <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  Ventana de tareas
-                </h2>
-                <p className="m-0 text-xs text-neutral-600 dark:text-neutral-300">
-                  {tasks.some((task) => task.permissions.edit)
-                    ? "Arrastre y ajuste de fechas"
-                    : "Solo lectura"}
-                </p>
-              </div>
-              <TaskGanttToolbar
+      <TaskActions.Provider value={actions}>
+        <FieldsActions.Provider value={fieldsActions}>
+          <div className="sr-only">
+            <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
+              Ventana de tareas
+            </h2>
+            <p className="m-0 text-xs text-neutral-600 dark:text-neutral-300">
+              {tasks.some((task) => task.permissions.edit)
+                ? "Arrastre y ajuste de fechas"
+                : "Solo lectura"}
+            </p>
+          </div>
+          <TaskGanttToolbar
+            controls={controls}
+            onRefresh={props.onRetry}
+            loading={props.loading}
+            createAction={props.createAction}
+            protectedView={protectedView}
+            onProtect={() => {
+              calendar.gesture.cancel();
+              if (!linkBusy) setLinkOperation(null);
+              setProtectedView(!protectedView);
+            }}
+          />
+          {controls.rows.length === 0 &&
+            tasks.length > 0 &&
+            !props.loading && (
+              <p
+                role="status"
+                className="py-3 text-xs text-neutral-800 dark:text-neutral-200"
+              >
+                No hay tareas que coincidan con los filtros.
+              </p>
+            )}
+          {tasks.some((task) => task.due_date === null) && (
+            <p className="sr-only">
+              Las tareas sin fecha límite conservan su inicio en la tabla y
+              no tienen barra temporal.
+            </p>
+          )}
+          <div
+            ref={container}
+            className="gm-gantt-body relative flex min-h-0 min-w-0 flex-1 items-stretch"
+          >
+            <div
+              ref={(node) => {
+                canvasRef.current = node;
+                captureSurface(node);
+              }}
+              className="gm-gantt-canvas flex min-h-0 min-w-0 flex-1 flex-col overscroll-x-contain overflow-hidden outline-none group/gantt-canvas"
+              inert={fieldsOpen && overlay}
+              tabIndex={0}
+              role="region"
+              aria-label="Calendario de tareas; tabla y línea de tiempo"
+              onWheelCapture={(event) => {
+                if (event.deltaX || event.shiftKey)
+                  controls.manualNavigation();
+              }}
+            >
+              <GanttProjectRow
+                project={props.project}
+                tasks={tasks}
+                width={boundaryWidth}
                 controls={controls}
-                onRefresh={props.onRetry}
-                loading={props.loading}
-                createAction={props.createAction}
-                protectedView={protectedView}
-                onProtect={() => {
-                  calendar.gesture.cancel();
-                  if (!linkBusy) setLinkOperation(null);
-                  setProtectedView(!protectedView);
-                }}
+                verticalNavigation={<GanttVerticalNavigation model={vertical} />}
               />
-              {controls.rows.length === 0 &&
-                tasks.length > 0 &&
-                !props.loading && (
-                  <p
-                    role="status"
-                    className="py-3 text-xs text-neutral-800 dark:text-neutral-200"
-                  >
-                    No hay tareas que coincidan con los filtros.
-                  </p>
-                )}
-              {tasks.some((task) => task.due_date === null) && (
-                <p className="sr-only">
-                  Las tareas sin fecha límite conservan su inicio en la tabla y
-                  no tienen barra temporal.
-                </p>
-              )}
+
               <div
-                ref={container}
-                className="gm-gantt-body relative flex min-h-0 min-w-0 flex-1 items-stretch"
+                className="gm-task-gantt relative min-h-0 min-w-0 flex-1"
+                data-calendar-dragging={
+                  Boolean(calendar.preview) || undefined
+                }
+                data-protected={protectedView || undefined}
+                data-panning={panning || undefined}
+                data-gantt-scale={viewport.scale}
+                data-gantt-zoom={viewport.zoomLevel}
+                data-gantt-window-start={viewport.start.getTime()}
+                data-gantt-window-end={viewport.end.getTime()}
+                onPointerDownCapture={(event) => {
+                  if (!panDown(event) && !protectedView)
+                    calendar.onPointerDownCapture(event);
+                }}
               >
                 <div
-                  ref={(node) => {
-                    canvasRef.current = node;
-                    captureSurface(node);
-                  }}
-                  className="gm-gantt-canvas flex min-h-0 min-w-0 flex-1 flex-col overscroll-x-contain overflow-hidden outline-none group/gantt-canvas"
-                  inert={fieldsOpen && overlay}
-                  tabIndex={0}
-                  role="region"
-                  aria-label="Calendario de tareas; tabla y línea de tiempo"
-                  onWheelCapture={(event) => {
-                    if (event.deltaX || event.shiftKey)
-                      controls.manualNavigation();
+                  className="gm-gantt-header-tools absolute z-10 rounded-md bg-white dark:bg-neutral-900"
+                  style={{
+                    left: boundaryWidth - 34,
+                    top: Math.max(0, (scales.length * 28 - 28) / 2),
                   }}
                 >
-                  <GanttProjectRow
-                    project={props.project}
-                    tasks={tasks}
-                    width={boundaryWidth}
-                    controls={controls}
-                  />
-
-                  <div
-                    className="gm-task-gantt relative min-h-0 min-w-0 flex-1"
-                    data-calendar-dragging={
-                      Boolean(calendar.preview) || undefined
-                    }
-                    data-protected={protectedView || undefined}
-                    data-panning={panning || undefined}
-                    data-gantt-scale={viewport.scale}
-                    data-gantt-zoom={viewport.zoomLevel}
-                    data-gantt-window-start={viewport.start.getTime()}
-                    data-gantt-window-end={viewport.end.getTime()}
-                    onPointerDownCapture={(event) => {
-                      if (!panDown(event) && !protectedView)
-                        calendar.onPointerDownCapture(event);
-                    }}
-                  >
-                    <div
-                      className="gm-gantt-header-tools absolute z-10 rounded-md bg-white dark:bg-neutral-900"
-                      style={{
-                        left: boundaryWidth - 34,
-                        top: Math.max(0, (scales.length * 28 - 28) / 2),
-                      }}
-                    >
-                      <FieldsHeader />
-                    </div>
-                    <div
-                      data-vertical-scroll={vertical.maximum > 0 || undefined}
-                      className="gm-gantt-native data-[vertical-scroll]:pr-6 [&_.wx-gantt]:overflow-clip! [&_.wx-area]:h-(--gm-gantt-area-height)!"
-                      style={{
-                        "--gm-gantt-area-height": vertical.height ? `${vertical.height + vertical.maximum}px` : undefined,
-                      } as CSSProperties}
-                    >
-                      <Locale words={localeWords}>
-                        <Willow fonts={false}>
-                          <Gantt
-                            tasks={rows}
-                            taskTypes={taskTypes}
-                            links={links}
-                            columns={visibleColumns}
-                            scales={scales}
-                            selected={selected}
-                            start={viewport.start}
-                            end={viewport.end}
-                            autoScale={false}
-                            durationUnit="day"
-                            lengthUnit="day"
-                            inclusiveEnd
-                            cellWidth={viewportCellWidth(viewport)}
-                            cellHeight={40}
-                            scaleHeight={28}
-                            gridWidth={gridWidth}
-                            highlightTime={weekends}
-                            displayMode={["grid", "chart"]}
-                            taskTemplate={TaskGanttBar}
-                            readonly
-                            ref={attach}
-                            onOpenTask={controls.onOpenTask}
-                            onSelectTask={controls.onSelectTask}
-                          />
-                        </Willow>
-                      </Locale>
-                    </div>
-                    <GanttVerticalNavigation model={vertical} />
-                    <GanttSplitter
-                      width={boundaryWidth}
-                      available={layout.available}
-                      onResize={resizeGrid}
-                      onCommit={layout.setPreferredWidth}
-                    />
-                    <TaskGanttScene
-                      project={props.project}
-                      vertical={vertical}
-                      api={controls.api}
-                      tasks={tasks}
-                      dependencies={controls.dependencies}
-                      today={controls.today}
-                      unit={viewportUnit(viewport)}
-                      navigationKey={`${viewport.scale}:${viewport.zoomLevel}:${JSON.stringify(controls.filters)}`}
-                      calendar={calendar}
-                      canCreate={
-                        !props.actionsDisabled &&
-                        props.project.permissions.create_tasks
-                      }
-                      onCreateAt={(start) => setDialog({ start })}
-                      protectedView={protectedView}
-                      onDates={(task, initial) => {
-                        setRangeInitial(initial);
-                        setRangeTask(task);
-                      }}
-                      onOpen={onOpenTask}
-                      onNavigate={controls.manualNavigation}
-                      navigation={controls.navigation}
-                      onLocate={controls.locate}
-                      canLink={
-                        !protectedView && !props.actionsDisabled && !linkBusy
-                      }
-                      onLink={(source, target, type) => {
-                        if (!protectedView && !linkBusy && type) {
-                          setCreatingLink(true);
-                          setLinkCreate({ source, target, type });
-                        }
-                      }}
-                      onRemove={(source, target) => {
-                        if (!protectedView && !linkBusy)
-                          setLinkOperation({
-                            source,
-                            target,
-                            autoRemove: true,
-                          });
-                      }}
-                      onInspect={(source, target) => {
-                        if (!linkBusy) setLinkOperation({ source, target });
-                      }}
-                    />
-                  </div>
+                  <FieldsHeader />
                 </div>
-                {fieldsOpen && (
-                  <TaskGanttFields
-                    layout={layout}
-                    overlay={overlay}
-                    onClose={() => setFieldsOpen(false)}
-                  />
-                )}
-              </div>
-              <TaskGanttCalendarFeedback calendar={calendar} />
-              {linkCreate && (
-                <GanttDependencyCreate
-                  key={`${props.project.id}:${linkCreate.source}:${linkCreate.target}`}
-                  props={props}
-                  operation={linkCreate}
-                  onBusyChange={setCreatingLink}
-                  onClose={() => {
-                    setLinkCreate(null);
-                    setCreatingLink(false);
-                  }}
+                <div
+                  className="gm-gantt-native [&_.wx-gantt]:overflow-clip! [&_.wx-area]:h-(--gm-gantt-area-height)!"
+                  style={{
+                    "--gm-gantt-area-height": vertical.height ? `${vertical.height + vertical.maximum}px` : undefined,
+                  } as CSSProperties}
+                >
+                  <Locale words={localeWords}>
+                    <Willow fonts={false}>
+                      <Gantt
+                        tasks={rows}
+                        taskTypes={taskTypes}
+                        links={links}
+                        columns={visibleColumns}
+                        scales={scales}
+                        selected={selected}
+                        start={viewport.start}
+                        end={viewport.end}
+                        autoScale={false}
+                        durationUnit="day"
+                        lengthUnit="day"
+                        inclusiveEnd
+                        cellWidth={viewportCellWidth(viewport)}
+                        cellHeight={40}
+                        scaleHeight={28}
+                        gridWidth={gridWidth}
+                        highlightTime={weekends}
+                        displayMode={["grid", "chart"]}
+                        readonly
+                        ref={attach}
+                        onOpenTask={controls.onOpenTask}
+                        onSelectTask={controls.onSelectTask}
+                      />
+                    </Willow>
+                  </Locale>
+                </div>
+
+                <GanttSplitter
+                  width={boundaryWidth}
+                  available={layout.available}
+                  onResize={resizeGrid}
+                  onCommit={layout.setPreferredWidth}
                 />
-              )}
-              {dialog && (
-                <GanttTaskNameDialog
-                  key={
-                    String(dialog.task?.id) + ":" + String(dialog.parent?.id)
-                  }
+                <TaskGanttScene
                   project={props.project}
-                  task={dialog.task}
-                  parent={dialog.parent}
-                  initialStart={dialog.start}
-                  onConsult={props.onMoved}
-                  onSaved={(saved) => {
-                    props.onCreated(saved);
-                    if (saved.parent_id !== null)
-                      controls.toggleBranch(saved.parent_id, true);
+                  vertical={vertical}
+                  api={controls.api}
+                  tasks={tasks}
+                  dependencies={controls.dependencies}
+                  today={controls.today}
+                  unit={viewportUnit(viewport)}
+                  navigationKey={`${viewport.scale}:${viewport.zoomLevel}:${JSON.stringify(controls.filters)}`}
+                  calendar={calendar}
+                  protectedView={protectedView}
+                  onDates={(task, anchor) => setRange({ task, anchor })}
+                  onOpen={onOpenTask}
+                  onNavigate={controls.manualNavigation}
+                  navigation={controls.navigation}
+                  onLocate={controls.locate}
+                  canLink={
+                    !protectedView && !props.actionsDisabled && !linkBusy
+                  }
+                  onLink={(source, target, type) => {
+                    if (!protectedView && !linkBusy && type) {
+                      setCreatingLink(true);
+                      setLinkCreate({ source, target, type });
+                    }
                   }}
-                  onClose={() => setDialog(null)}
-                />
-              )}
-              {rangeTask && (
-                <GanttRangeDialog
-                  key={rangeTask.id}
-                  task={rangeTask}
-                  initial={rangeInitial}
-                  props={props}
-                  onClose={() => setRangeTask(null)}
-                />
-              )}
-              <div className="pointer-events-none fixed bottom-14 left-4 z-60 grid max-h-[70vh] gap-2 overflow-y-auto">
-                {removedLinks.map((removed) => (
-                  <GanttDependencyUndo
-                    key={
-                      removed.source +
-                      ":" +
-                      removed.target +
-                      ":" +
-                      removed.expires
-                    }
-                    props={props}
-                    removed={removed}
-                    readOnly={protectedView || props.actionsDisabled}
-                    onClose={() =>
-                      setRemovedLinks((current) =>
-                        current.filter((item) => item !== removed),
-                      )
-                    }
-                  />
-                ))}
-              </div>
-              {linkOperation && (
-                <GanttDependencyOperation
-                  key={`${linkOperation.source}:${linkOperation.target}`}
-                  props={props}
-                  autoRemove={linkOperation.autoRemove}
-                  onRemoved={(source, target, type, receipt) =>
-                    setRemovedLinks(() => [
-                      {
+                  onRemove={(source, target) => {
+                    if (!protectedView && !linkBusy)
+                      setLinkOperation({
                         source,
                         target,
-                        type,
-                        token: receipt?.token,
-                        expires: receipt?.expires ?? Date.now() + 10000,
-                      },
-                    ])
-                  }
-                  readOnly={protectedView || props.actionsDisabled}
-                  initialType={linkOperation.type}
-                  sourceId={linkOperation.source}
-                  targetId={linkOperation.target}
-                  onBusyChange={setChangingLink}
-                  onClose={() => {
-                    setLinkOperation(null);
-                    setChangingLink(false);
+                        autoRemove: true,
+                      });
+                  }}
+                  onInspect={(source, target) => {
+                    if (!linkBusy) setLinkOperation({ source, target });
                   }}
                 />
-              )}
-            </FieldsActions.Provider>
-          </TaskActions.Provider>
-        </GanttGestureContext.Provider>
-      </GanttCalendarContext.Provider>
+              </div>
+            </div>
+            {fieldsOpen && (
+              <TaskGanttFields
+                layout={layout}
+                overlay={overlay}
+                onClose={() => setFieldsOpen(false)}
+              />
+            )}
+          </div>
+          <TaskGanttCalendarFeedback calendar={calendar} />
+          {linkCreate && (
+            <GanttDependencyCreate
+              key={`${props.project.id}:${linkCreate.source}:${linkCreate.target}`}
+              props={props}
+              operation={linkCreate}
+              onBusyChange={setCreatingLink}
+              onClose={() => {
+                setLinkCreate(null);
+                setCreatingLink(false);
+              }}
+            />
+          )}
+          {dialog && (
+            <GanttTaskNameDialog
+              key={
+                String(dialog.task?.id) + ":" + String(dialog.parent?.id)
+              }
+              project={props.project}
+              task={dialog.task}
+              parent={dialog.parent}
+              initialStart={dialog.start}
+              onConsult={props.onMoved}
+              onSaved={(saved) => {
+                props.onCreated(saved);
+                if (saved.parent_id !== null)
+                  controls.toggleBranch(saved.parent_id, true);
+              }}
+              onClose={() => setDialog(null)}
+            />
+          )}
+          {range && (
+            <GanttRangeDialog
+              key={range.task.id}
+              task={range.task}
+              anchor={range.anchor}
+              props={props}
+              onClose={() => setRange(null)}
+            />
+          )}
+          <div className="pointer-events-none fixed bottom-14 left-4 z-60 grid max-h-[70vh] gap-2 overflow-y-auto">
+            {removedLinks.map((removed) => (
+              <GanttDependencyUndo
+                key={
+                  removed.source +
+                  ":" +
+                  removed.target +
+                  ":" +
+                  removed.expires
+                }
+                props={props}
+                removed={removed}
+                readOnly={protectedView || props.actionsDisabled}
+                onClose={() =>
+                  setRemovedLinks((current) =>
+                    current.filter((item) => item !== removed),
+                  )
+                }
+              />
+            ))}
+          </div>
+          {linkOperation && (
+            <GanttDependencyOperation
+              key={`${linkOperation.source}:${linkOperation.target}`}
+              props={props}
+              autoRemove={linkOperation.autoRemove}
+              onRemoved={(source, target, type, receipt) =>
+                setRemovedLinks(() => [
+                  {
+                    source,
+                    target,
+                    type,
+                    token: receipt?.token,
+                    expires: receipt?.expires ?? Date.now() + 10000,
+                  },
+                ])
+              }
+              readOnly={protectedView || props.actionsDisabled}
+              initialType={linkOperation.type}
+              sourceId={linkOperation.source}
+              targetId={linkOperation.target}
+              onBusyChange={setChangingLink}
+              onClose={() => {
+                setLinkOperation(null);
+                setChangingLink(false);
+              }}
+            />
+          )}
+        </FieldsActions.Provider>
+      </TaskActions.Provider>
     </DndContext>
   );
 }

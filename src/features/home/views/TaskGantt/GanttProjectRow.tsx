@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import type { ReactNode } from "react";
 import type { Project, Task } from "../../types";
 import type { useTaskGantt } from "./useTaskGantt";
 import { ganttProjectSummary } from "./ganttProjectSummary";
@@ -11,11 +12,13 @@ export default function GanttProjectRow({
   tasks,
   width,
   controls,
+  verticalNavigation,
 }: {
   project: Project;
   tasks: Task[];
   width: number;
   controls: ReturnType<typeof useTaskGantt>;
+  verticalNavigation: ReactNode;
 }) {
   const summary = useMemo(
     () => ganttProjectSummary(project, tasks),
@@ -34,53 +37,56 @@ export default function GanttProjectRow({
       <span className="truncate px-3 py-2 font-medium group-focus-visible/gantt-canvas:-outline-offset-2 group-focus-visible/gantt-canvas:outline-2 group-focus-visible/gantt-canvas:outline-sky-700 dark:group-focus-visible/gantt-canvas:outline-sky-300" title={project.name}>
         {project.name}
       </span>
-      <nav
-        aria-label="Navegación temporal de Gantt"
-        data-zoom-level={controls.viewport.zoomLevel}
-        className="flex min-w-0 items-center gap-1 py-1 pr-1 sm:gap-2"
-        title={summary.tooltip}
-      >
-        <span className="sr-only" aria-live="polite">
-          Zoom {controls.viewport.zoomLevel} de 9
-        </span>
-        <GanttIconButton label="Anterior" onClick={() => controls.page(-1)}>
-          <ChevronIcon className="size-4 rotate-90" />
-        </GanttIconButton>
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {summary.percent !== null && (
-            <progress
-              className="gm-gantt-project-progress min-w-0 flex-1"
-              max={100}
-              value={summary.percent}
-              aria-label={`Avance de ${project.name}`}
-            />
-          )}
-          <span className="shrink-0 px-1 font-medium tabular-nums">
-            {label}
+      <div className="flex min-w-0 items-center max-sm:flex-wrap">
+        <nav
+          aria-label="Navegación temporal de Gantt"
+          data-zoom-level={controls.viewport.zoomLevel}
+          className="flex min-w-0 flex-1 items-center gap-1 py-1 pr-1 sm:gap-2"
+          title={summary.tooltip}
+        >
+          <span className="sr-only" aria-live="polite">
+            Zoom {controls.viewport.zoomLevel} de 9
           </span>
-        </div>
-        <GanttIconButton label="Siguiente" onClick={() => controls.page(1)}>
-          <ChevronIcon className="size-4 -rotate-90" />
-        </GanttIconButton>
-        <div className="flex shrink-0 items-center rounded-md border border-neutral-200 dark:border-neutral-700">
-          <GanttIconButton
-            label="Acercar cronograma"
-            disabled={controls.viewport.zoomLevel === 9}
-            onClick={() => controls.zoom(1)}
-          >
-            <PlusIcon className="size-4" />
+          <GanttIconButton label="Anterior" onClick={() => controls.page(-1)}>
+            <ChevronIcon className="size-4 rotate-90" />
           </GanttIconButton>
-          <GanttIconButton
-            label="Alejar cronograma"
-            disabled={controls.viewport.zoomLevel === 1}
-            onClick={() => controls.zoom(-1)}
-          >
-            <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14" stroke="currentColor" />
-            </svg>
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            {summary.percent !== null && (
+              <progress
+                className="gm-gantt-project-progress min-w-0 flex-1"
+                max={100}
+                value={summary.percent}
+                aria-label={`Avance de ${project.name}`}
+              />
+            )}
+            <span className="shrink-0 px-1 font-medium tabular-nums">
+              {label}
+            </span>
+          </div>
+          <GanttIconButton label="Siguiente" onClick={() => controls.page(1)}>
+            <ChevronIcon className="size-4 -rotate-90" />
           </GanttIconButton>
-        </div>
-      </nav>
+          <div className="flex shrink-0 items-center rounded-md border border-neutral-200 dark:border-neutral-700">
+            <GanttIconButton
+              label="Acercar cronograma"
+              disabled={controls.viewport.zoomLevel === 9}
+              onClick={() => controls.zoom(1)}
+            >
+              <PlusIcon className="size-4" />
+            </GanttIconButton>
+            <GanttIconButton
+              label="Alejar cronograma"
+              disabled={controls.viewport.zoomLevel === 1}
+              onClick={() => controls.zoom(-1)}
+            >
+              <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14" stroke="currentColor" />
+              </svg>
+            </GanttIconButton>
+          </div>
+        </nav>
+        {verticalNavigation}
+      </div>
     </div>
   );
 }

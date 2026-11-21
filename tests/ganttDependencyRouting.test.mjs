@@ -99,7 +99,7 @@ test("a label placed before a right-edge bar leaves the incoming endpoint reacha
     assert.equal(result.routes[0].points[0].x, rows[0].geometry.right);
     assert.equal(result.routes[0].points.at(-1).x, rows[1].geometry.left);
     assert.equal(JSON.stringify(relation), before);
-    assert.ok(result.obstacles.some(obstacle => obstacle.left === 293 && obstacle.right === 623));
+    assert.ok(result.obstacles.some(obstacle => obstacle.left === 298 && obstacle.right === 618));
 });
 
 test("compact labels leave room for every port in a fan-out without hiding confirmed links", () => {
@@ -108,4 +108,46 @@ test("compact labels leave room for every port in a fan-out without hiding confi
     const result = routeGanttDependencies(rows, relations, 900, 360);
     inspect(result, relations.length);
     assert.equal(new Set(result.routes.map(route => route.edge.id)).size, relations.length);
+});
+
+test("a feasible visible lane keeps the route connected between visible bars", () => {
+    const rows = [
+        row(1, 150, 460, 20, 468),
+        row(3, 150, 400, 60, 408),
+        row(4, 150, 400, 100, 408),
+        row(2, 460, 610, 140, 618),
+    ];
+    const result = routeGanttDependencies(rows, [edge(1, 2, "FS")], 900, 160);
+    inspect(result, 1);
+    assert.ok(result.routes[0].points.every(({ x }) => x >= 0 && x <= 900));
+});
+
+test("an active dependency reaches its centred circles without moving the bar ends", () => {
+    const view = { scrollLeft: 0, scrollTop: 0, width: 600, height: 160, cellHeight: 40 };
+    const tasks = [1, 2].map(id => ({
+        id, name: "Tarea " + id, start_date: "2026-11-01", due_date: "2026-11-02",
+        permissions: { dependencies: true },
+    }));
+    const result = routeGanttDependencies(tasks.map((task, i) => ({
+        task, geometry: ganttBarGeometry(task, { $x: 100 + 160 * i, $w: 140, $y: 40 * i }, view, true),
+    })), [edge(1, 2, "FS")], view.width, view.height);
+    inspect(result, 1);
+    const { points, path } = result.routes[0];
+    assert.equal(points[0].x, 240);
+    assert.equal(points.at(-1).x, 260);
+    assert.ok(points[1].x >= 258);
+    assert.ok(points.at(-2).x <= 242);
+    assert.ok(path.startsWith("M240,20L"));
+});
+
+test("a longer active lead can keep the shorter resting lane around intervening labels", () => {
+    const window = { start_date: "2026-11-01", due_date: "2026-11-02", permissions: { dependencies: true } };
+    const view = { scrollLeft: 0, scrollTop: 0, width: 900, height: 160, cellHeight: 40 };
+    const rows = [[1, 193, 479], [3, 193, 479], [4, 193, 479], [2, 536, 733]];
+    const result = routeGanttDependencies(rows.map(([id, left, right], index) => {
+        const task = { ...window, id, name: "Tarea " + id };
+        return { task, geometry: ganttBarGeometry(task, { $x: left, $w: right - left, $y: 40 * index }, view, id === 1) };
+    }), [edge(1, 2, "FS")], view.width, view.height);
+    inspect(result, 1);
+    assert.ok(result.routes[0].points.every(({ x }) => x >= 470 && x <= 536));
 });

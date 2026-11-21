@@ -23,7 +23,6 @@ interface Options {
   canStart: () => boolean;
   preview: (value: ProgrammingPreview | null) => void;
   commit: (value: ReturnType<typeof programRange>) => void;
-  open: () => void;
   navigate: (pixels: number) => void;
   suppress: (clear: () => void) => void;
 }
@@ -126,10 +125,8 @@ export function startGanttProgramming(event: PointerEvent, o: Options) {
     }
     if (!active) return;
     const final = proposal;
-    o.suppress(suppressGanttClick(id));
     stop();
     if (moved && final) o.commit(final);
-    else o.open();
   };
   const lost = (next: PointerEvent) => {
     if (next.pointerId === id) stop();

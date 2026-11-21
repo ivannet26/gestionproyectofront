@@ -1,48 +1,40 @@
-import { TaskActions } from "./ganttActionsContext";
-import { useContext } from "react";
 import type { CSSProperties } from "react";
-import type { ITask } from "@svar-ui/react-gantt";
-import {
-  GanttCalendarContext,
-  GanttGestureContext,
-} from "./ganttCalendarContext";
-export default function TaskGanttBar({ data }: { data: ITask }) {
-  const { openTask: open } = useContext(TaskActions);
-  const operations = useContext(GanttCalendarContext);
-  const activeId = useContext(GanttGestureContext);
-  const operation = operations.get(Number(data.id));
-  const busy =
-    operation?.status === "pending" || Boolean(data.gmCalendarPending);
-  const blocked =
-    operation &&
-    operation.status !== "success" &&
-    !(operation.status === "error" && operation.problem === null);
-  const editable = Boolean(
-    data.gmEditable && data.gmDueDate !== null && !blocked && !busy,
-  );
-  const stateColor = data.gmState?.color ?? "#737373";
+import type { ConnectionRow } from "./useGanttConnection";
+
+export default function TaskGanttBar({
+  row,
+  editable,
+  active,
+  onOpen,
+}: {
+  row: ConnectionRow;
+  editable: boolean;
+  active: boolean;
+  onOpen: (id: number) => void;
+}) {
+  const { task, geometry: bar } = row;
+  if (bar.left === null || bar.right === null || bar.outside) return null;
+  const width = bar.right - bar.left;
+
   return (
     <button
       type="button"
-      onClick={(event) => {
-        event.stopPropagation();
-        open(Number(data.id));
-      }}
-      aria-label={"Abrir barra de " + data.text}
-      data-gantt-calendar-task={data.id}
-      data-gantt-hairline={(data.$w !== undefined && data.$w < 2) || undefined}
+      aria-label={"Abrir barra de " + task.name}
+      aria-busy={row.pending || undefined}
+      data-gantt-calendar-task={task.id}
+      data-gantt-hairline={width < 2 || undefined}
       data-calendar-editable={editable || undefined}
-      data-calendar-active={activeId === Number(data.id) || undefined}
-      data-calendar-pending={busy || undefined}
-      data-gantt-parent={data.gmHasChildren || undefined}
-      style={{ "--gm-state-color": stateColor } as CSSProperties}
-      className="gm-gantt-bar cursor-pointer"
-      aria-busy={busy || undefined}
-    >
-      <span className="gm-gantt-bar-text sr-only">
-        {data.text}
-        {busy ? " · Guardando…" : blocked ? " · Revisar" : ""}
-      </span>
-    </button>
+      data-calendar-active={active || undefined}
+      data-calendar-pending={row.pending || undefined}
+      data-gantt-parent={row.hasChildren || undefined}
+      style={{
+        "--gm-state-color": row.color ?? "#737373",
+        left: bar.left,
+        top: bar.y,
+        width,
+      } as CSSProperties}
+      className="gm-gantt-bar pointer-events-auto absolute h-6 -translate-y-1/2 select-none overflow-hidden rounded-md p-0 focus-visible:outline-2 focus-visible:outline-offset-1"
+      onClick={() => onOpen(task.id)}
+    />
   );
 }

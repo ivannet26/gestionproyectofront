@@ -134,10 +134,11 @@ export function routeGanttDependencies(
       top: b.y - 12 - margin,
       bottom: b.y + 12 + margin,
     });
-    if (b.labelLeft !== null && b.labelLeft < width)
+    const labelLeft = b.labelLeft;
+    if (labelLeft !== null && labelLeft < width)
       obstacles.push({
-        left: b.labelLeft - margin,
-        right: (b.labelSide === "before" ? b.labelRight : width) + margin,
+        left: labelLeft,
+        right: b.labelSide === "before" ? b.labelRight : width,
         top: b.y - 12 - margin,
         bottom: b.y + 12 + margin,
       });
@@ -213,15 +214,24 @@ export function routeGanttDependencies(
     }
     return total;
   }
-  function portDistance(id: number, end: boolean, slot: number) {
+  function portDistance(id: number, end: boolean, slot: number, active: boolean) {
     const bar = positions.get(id)!;
-    const gap =
-      end && bar.labelSide !== "before" && bar.labelLeft !== null
-        ? bar.labelLeft - (bar.displayRight ?? bar.right!)
+    const labelLeft = bar.labelLeft;
+    const labelGap =
+      end && bar.labelSide !== "before" && labelLeft !== null
+        ? labelLeft - (bar.displayRight ?? bar.right!)
         : !end && bar.labelSide === "before"
           ? (bar.displayLeft ?? bar.left!) - bar.labelRight
           : Infinity;
-    return Math.min(exit + slot * 2, Math.max(1, gap - margin - 1));
+    const showConnector = active && bar.showConnectors;
+    const gap = !active && bar.showConnectors && Number.isFinite(labelGap)
+      ? bar.restingLabelGap
+      : labelGap;
+    const connector = end ? bar.endConnector : bar.startConnector;
+    const edgeX = end ? (bar.displayRight ?? bar.right!) : (bar.displayLeft ?? bar.left!);
+    // Keep the rounded turn beyond the visible circle while leaving the arrow at the task.
+    const lead = showConnector && connector != null ? Math.abs(connector - edgeX) + 6 : 0;
+    return Math.min(Math.max(exit + slot * 2, lead), Math.max(1, gap - 1));
   }
   for (const edge of visible) {
     const a = port(edge, true),
@@ -229,25 +239,23 @@ export function routeGanttDependencies(
     const sourceEnd = edge.type?.[0] !== "S",
       targetEnd = edge.type?.[1] === "F";
     const slot = routes.length % 7;
-    const aOut = {
-      x:
-        a.x +
-        (sourceEnd ? 1 : -1) *
-          portDistance(edge.predecessor.id, sourceEnd, slot),
-      y: a.y,
-    };
-    const bOut = {
-      x:
-        b.x +
-        (targetEnd ? 1 : -1) * portDistance(edge.successor.id, targetEnd, slot),
-      y: b.y,
-    };
+    const sourceDirection = sourceEnd ? 1 : -1;
+    const targetDirection = targetEnd ? 1 : -1;
+    const sourceLead = (active: boolean) => a.x + sourceDirection *
+      portDistance(edge.predecessor.id, sourceEnd, slot, active);
+    const targetLead = (active: boolean) => b.x + targetDirection *
+      portDistance(edge.successor.id, targetEnd, slot, active);
+    const aOut = { x: sourceLead(true), y: a.y };
+    const bOut = { x: targetLead(true), y: b.y };
     const sourceCenter = positions.get(edge.predecessor.id)!.y,
       targetCenter = positions.get(edge.successor.id)!.y;
     const direction = sourceCenter < targetCenter ? 1 : -1;
     const gapOffset = ((slot % 3) - 1) * 1.5;
     const sourceGap = sourceCenter + (direction * rowHeight) / 2 + gapOffset;
     const targetGap = targetCenter - (direction * rowHeight) / 2 + gapOffset;
+    const insideViewport = (x: number) => x >= 0 && x <= width;
+    const visibleEndpoints = insideViewport(a.x) && insideViewport(b.x);
+    const inset = Math.min(12, width / 2);
     const candidates = [
       ...new Set([
         aOut.x,
@@ -257,8 +265,12 @@ export function routeGanttDependencies(
         aOut.x + 6,
         bOut.x - 6,
         bOut.x + 6,
+        // An extended lead can still turn into the row's resting lane.
+        sourceLead(false),
+        targetLead(false),
         leftLane - slot * 3,
         rightLane + slot * 3,
+        ...(visibleEndpoints ? [inset, width - inset] : []),
       ]),
     ];
     let best: RoutePoint[] | null = null,
@@ -276,7 +288,8 @@ export function routeGanttDependencies(
         b,
       ];
       if (!usable(points)) continue;
-      const score = cost(points);
+      const clipped = visibleEndpoints && points.some((p) => !insideViewport(p.x));
+      const score = cost(points) + (clipped ? width * 3 : 0);
       if (score < bestCost) {
         bestCost = score;
         best = points;

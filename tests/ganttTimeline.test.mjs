@@ -27,10 +27,8 @@ test("missing windows and denied permissions never become connectors; completed 
   assert.notEqual(child.startConnector, null);
   const short = ganttBarGeometry(task, { ...row, $w: 4 }, view, true);
   assert.ok(short.endConnector !== null);
-  assert.ok(short.startConnector + 12 <= short.resizeStart - 12);
-  assert.equal(short.moveControl, undefined);
-  assert.ok(short.resizeStart + 12 <= short.resizeEnd - 12);
-  assert.ok(short.resizeEnd + 12 <= short.endConnector - 12);
+  assert.ok(short.startConnector + 10 <= short.resizeStart);
+  assert.ok(short.resizeEnd <= short.endConnector - 10);
   assert.equal(ganttBarGeometry(task, row, { ...view, scrollTop: 300 }), null);
 });
 test("missing date labels distinguish all missing endpoints without inventing one", () => {
@@ -41,19 +39,22 @@ test("missing date labels distinguish all missing endpoints without inventing on
   assert.equal(hasGanttInterval({ ...task, start_date: "2027-01-01" }), false);
 });
 
-test("visual expansion preserves logical dates, keeps reachable controls inside the viewport and flips labels near the right edge", () => {
+test("hover reserves label space and keeps both connection axes and short bars fixed", () => {
   for (const x of [0, 2, 150, 490]) {
-    const logical = { $x: x, $w: 3, $y: 40 }, active = ganttBarGeometry(task, logical, view, true);
-    assert.equal(active.left, x); assert.equal(active.right, x + 3);
-    assert.equal(active.expanded, true); assert.ok(active.displayLeft <= x); assert.ok(active.displayRight >= x + 3);
-    if (active.startConnector !== null) assert.ok(active.startConnector >= 12);
-    if (active.endConnector !== null) assert.ok(active.endConnector <= view.width - 12);
-    if (active.resizeStart !== null && active.resizeEnd !== null) assert.ok(active.resizeStart + 24 <= active.resizeEnd);
-    assert.ok(active.resizeStart !== null || active.resizeEnd !== null);
-    if (x > 400) { assert.equal(active.labelSide, "before"); assert.ok(active.labelRight <= active.displayLeft - 24); }
+    const logical = { $x: x, $w: 3, $y: 40 };
+    const idle = ganttBarGeometry(task, logical, view);
+    const active = ganttBarGeometry(task, logical, view, true);
+    assert.equal(active.displayLeft, x);
+    assert.equal(active.displayRight, x + 3);
+    assert.equal(active.resizeStart, x);
+    assert.equal(active.resizeEnd, x + 3);
+    assert.equal(active.startConnector, idle.startConnector);
+    assert.equal(active.endConnector, idle.endConnector);
+    assert.equal(active.y, idle.y);
+    if (x === 150) {
+      assert.equal(active.labelLeft - active.right, 26);
+      assert.equal(idle.labelLeft - idle.right, 8);
+    }
+    if (x > 400) assert.equal(active.labelSide, "before");
   }
-  const wide = ganttBarGeometry(task, row, view, true);
-  assert.equal(wide.expanded, false); assert.equal(wide.displayLeft, row.$x); assert.equal(wide.displayRight, row.$x + row.$w);
-  const clipped = ganttBarGeometry(task, { ...row, $x: -10, $w: 15 }, view, true);
-  assert.equal(clipped.expanded, false); assert.equal(clipped.startConnector, null);
 });

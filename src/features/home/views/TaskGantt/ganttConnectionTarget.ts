@@ -35,15 +35,15 @@ export function ganttConnectionTarget(
   if (
     id === source ||
     (scope && !scope.allowed.has(id)) ||
-    !row?.geometry.connectable ||
-    Math.abs(y - row.geometry.y) > 16
+    !row?.geometry.connectable
   )
     return null;
   const bar = row.geometry;
   if (connector) {
     const side = connector.dataset.connectorSide as ConnectionSide;
     const center = side === "start" ? bar.startConnector : bar.endConnector;
-    if (center === null || Math.abs(x - center) > 12) return null;
+    if (center === null || Math.abs(x - center) > 11 || Math.abs(y - bar.y) > 11)
+      return null;
     const origin =
       scope?.tasks.find((item) => item.id === source) ??
       rows.find((item) => item.task.id === source)?.task;
@@ -57,6 +57,7 @@ export function ganttConnectionTarget(
     };
   }
   if (
+    Math.abs(y - bar.y) > 16 ||
     bar.left === null ||
     bar.right === null ||
     x < (bar.displayLeft ?? bar.left) - 1 ||

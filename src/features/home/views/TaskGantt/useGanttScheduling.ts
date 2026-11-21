@@ -18,14 +18,8 @@ interface Model {
   unit: GanttUnit;
   enabled: boolean;
   navigationKey: string;
-  canCreate: boolean;
   calendar: ReturnType<typeof useGanttCalendar>;
   navigation: GanttNavigation;
-  onDates: (
-    task: Task,
-    initial?: { start_date: string; due_date: string },
-  ) => void;
-  onCreateAt: (start: string) => void;
 }
 export function useGanttScheduling(
   region: RefObject<HTMLDivElement | null>,
@@ -118,7 +112,6 @@ export function useGanttScheduling(
         commit: (value) => {
           latest.current.calendar.operations.commit(task, value);
         },
-        open: () => latest.current.onDates(task),
         navigate: latest.current.navigation.scrollBy,
         suppress: (clear) => {
           clearClick?.();

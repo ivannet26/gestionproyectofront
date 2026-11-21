@@ -57,6 +57,7 @@ export function Calendar({
   max,
   label = "Fecha de fin estimada",
   optional = true,
+  showOptionalActions = true,
   warningBefore,
   onChange,
   close,
@@ -65,6 +66,7 @@ export function Calendar({
   max?: string;
   label?: string;
   optional?: boolean;
+  showOptionalActions?: boolean;
   warningBefore?: string | null;
 }) {
   const today = projectToday();
@@ -273,7 +275,7 @@ export function Calendar({
           </div>
         ))}
       </div>
-      {optional && (
+      {optional && showOptionalActions && (
         <div className={styles.actions}>
           <button
             type="button"

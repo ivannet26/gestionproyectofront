@@ -27,7 +27,7 @@ export default function GanttSchedulingPreview({
                 preview.proposal.start_date,
                 preview.proposal.due_date,
               )
-          : "Arrastra para programar; clic para completar fechas"}
+          : "Arrastra para programar un intervalo"}
       </span>
     </div>
   );

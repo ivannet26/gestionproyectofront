@@ -8,6 +8,11 @@ import type {
   ProjectTaskState,
 } from "../../types";
 
+export interface GanttDateAnchor {
+  node: HTMLButtonElement;
+  field: "start" | "end";
+}
+
 export interface TaskGanttProps {
   project: Project;
   catalogs: ProjectCatalogs;

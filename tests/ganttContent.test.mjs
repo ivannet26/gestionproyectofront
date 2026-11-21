@@ -372,7 +372,6 @@ test("diagram subscriptions coalesce public geometry changes and fully detach on
       "./GanttTimeGrid": { default: () => null },
       "./GanttDependencyLayer": { default: () => null },
       "./useGanttChartLayout": { useGanttChartLayout: () => ({ left: 404, width: 800, grid: null }) },
-      "./ganttBarPresentation": { applyGanttBarPresentation() {} },
       "./ganttRangeLabel": { ganttRangeLabel: () => "" },
       "../../utils/taskSchedule": { scheduleLabel: () => "" },
       "./ganttGeometry": { datePosition: () => NaN, dependencyPath },

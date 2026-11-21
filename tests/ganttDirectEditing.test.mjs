@@ -54,11 +54,18 @@ for (const scale of Object.keys(zoom.ganttZoom)) for (let level = 1; level <= 9;
 test("short, clipped, missing and offscreen bars retain distinct accessible geometry", () => {
   const task = { start_date: "2026-11-10", due_date: "2026-11-10", parent_id: null, permissions: { dependencies: true } }, view = { scrollLeft: 0, scrollTop: 0, width: 800, height: 200, cellHeight: 40 };
   const short = scene.ganttBarGeometry(task, { $x: 100, $w: 2, $y: 0 }, view);
-  assert.equal(short.real, true); assert.equal(short.resizeStart, null); assert.equal(short.resizeEnd, null); assert.equal(short.moveControl, undefined); assert.ok(short.labelLeft > short.right);
+  assert.equal(short.real, true);
+  assert.equal(short.small, true);
+  assert.equal(short.resizeStart, short.left);
+  assert.equal(short.resizeEnd, short.right);
+  assert.equal(short.labelLeft - short.right, 8);
   const active = scene.ganttBarGeometry(task, { $x: 100, $w: 2, $y: 0 }, view, true);
-  assert.equal(active.left, short.left); assert.equal(active.right, short.right); assert.equal(active.displayRight - active.displayLeft, 72);
-  assert.equal(active.resizeStart, active.displayLeft + 12); assert.equal(active.resizeEnd, active.displayRight - 12);
-  assert.ok(active.labelLeft >= active.endConnector + 12);
+  assert.equal(active.left, short.left);
+  assert.equal(active.right, short.right);
+  assert.equal(active.displayRight - active.displayLeft, 2);
+  assert.equal(active.resizeStart, short.resizeStart);
+  assert.equal(active.resizeEnd, short.resizeEnd);
+  assert.ok(active.labelLeft >= active.endConnector + 10);
   const clipped = scene.ganttBarGeometry(task, { $x: -100, $w: 950, $y: 0 }, view);
   assert.equal(clipped.resizeStart, null); assert.equal(clipped.resizeEnd, null); assert.equal(clipped.startConnector, null); assert.equal(clipped.endConnector, null);
   for (const [x, direction] of [[-40, "before"], [810, "after"]]) { const result = scene.ganttBarGeometry(task, { $x: x, $w: 10, $y: 0 }, view); assert.equal(result.real, true); assert.equal(result.outside, direction); }
@@ -67,15 +74,15 @@ test("short, clipped, missing and offscreen bars retain distinct accessible geom
 });
 function event(target, type, properties = {}) { const e = Object.assign(new Event(type, { cancelable: true }), { pointerId: 2, buttons: 1, clientX: 300, clientY: 100, detail: 1, ...properties }); target.dispatchEvent(e); return e; }
 function gestureEnv() {
-  let state = setup(), previews = [], writes = [], opens = 0, clear;
+  let state = setup(), previews = [], writes = [], clear;
   const node = new Surface(), task = { id: 1, name: "Parcial", start_date: "2024-02-29", due_date: null, calendar_revision: "9007199254740999" };
   state = { ...state, scrollLeft: 0, scrollTop: 0, _tasks: [{ id: 1 }] };
-  const start = () => programming.startGanttProgramming({ pointerId: 2, clientX: 300, clientY: 100 }, { node, task, api: { getState: () => state }, canStart: () => true, preview: v => previews.push(v), commit: v => writes.push(v), open: () => opens++, navigate: px => { state.scrollLeft += px; }, suppress: fn => { clear?.(); clear = fn; } });
-  return { node, start, previews, writes, state: () => state, replace: s => { state = s; }, opens: () => opens, dispose: () => clear?.() };
+  const start = () => programming.startGanttProgramming({ pointerId: 2, clientX: 300, clientY: 100 }, { node, task, api: { getState: () => state }, canStart: () => true, preview: v => previews.push(v), commit: v => writes.push(v), navigate: px => { state.scrollLeft += px; }, suppress: fn => { clear?.(); clear = fn; } });
+  return { node, start, previews, writes, state: () => state, replace: s => { state = s; }, dispose: () => clear?.() };
 }
 test("programming requires movement, commits once and cancels or restarts without a cooldown", () => {
   const h = gestureEnv();
-  let cancel = h.start(); event(document, "pointerup"); assert.equal(h.opens(), 1); assert.equal(h.writes.length, 0);
+  let cancel = h.start(); event(document, "pointerup"); assert.equal(h.writes.length, 0); assert.equal(h.previews.some(Boolean), false);
   for (const mode of ["Escape", "pointercancel", "lostpointercapture", "dispose"]) {
     cancel = h.start(); event(document, "pointermove", { clientX: 330 }); assert.equal(h.node.captures.size, 1);
     if (mode === "Escape") event(document, "keydown", { key: "Escape" }); else if (mode === "dispose") cancel(); else event(mode === "lostpointercapture" ? h.node : document, mode);
