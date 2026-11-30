@@ -1,9 +1,9 @@
-import Avatar from "../../../../../shared/Avatar";
+import Avatar from "../../../../../shared/components/Avatar/Avatar";
 import ActivityIcon from "../../../../../shared/icons/ActivityIcon";
 import CalendarIcon from "../../../../../shared/icons/CalendarIcon";
-import CheckIcon from "../../../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../../../shared/icons/states/CheckIcon";
 import ClockIcon from "../../../../../shared/icons/ClockIcon";
-import UserIcon from "../../../../../shared/icons/UserIcon";
+import UserIcon from "../../../../../shared/icons/user/UserIcon";
 import type { ProjectPerson } from "../../../../../core/interfaces/projectOverview.interface";
 
 interface Props {
@@ -71,7 +71,8 @@ export default function ProjectTeamTable({ people }: Props) {
                       <div className="flex items-center gap-2">
                         <Avatar
                           name={person.name}
-                          className="size-6 rounded-full text-xs"
+                          size="sm"
+                          className="rounded-full"
                         />
                         <p className="truncate  text-neutral-700 dark:text-neutral-200">
                           {person.name}

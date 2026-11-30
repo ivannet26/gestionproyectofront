@@ -2,7 +2,7 @@ import { useId } from "react";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import FlagIcon from "../../../../shared/icons/FlagIcon";
 import HashIcon from "../../../../shared/icons/HashIcon";
-import UserIcon from "../../../../shared/icons/UserIcon";
+import UserIcon from "../../../../shared/icons/user/UserIcon";
 import type {
   Label,
   Project,

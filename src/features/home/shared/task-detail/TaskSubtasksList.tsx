@@ -1,8 +1,8 @@
-import { themeColor } from "../../utils/themePresentation";
+﻿import { themeColor } from "../../utils/themePresentation";
 import { useState } from "react";
-import ChevronIcon from "../../../../shared/icons/ChevronIcon";
+import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
 import FlagIcon from "../../../../shared/icons/FlagIcon";
-import PlusIcon from "../../../../shared/icons/PlusIcon";
+import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import { getIcon } from "../../../../shared/icons/icon-catalog";
 import { getPriority } from "../../../../shared/priorities";
 import { priorityTones } from "../../../../shared/priorityTones";

@@ -1,14 +1,14 @@
-import { useEffect, type ComponentType } from "react";
+﻿import { useEffect, type ComponentType } from "react";
 import type {
   Toast as ToastData,
   ToastIcon,
 } from "../../../context/toastState";
 import { useToast } from "../../../hooks/useToast";
-import AlertIcon from "../../icons/AlertIcon";
-import ErrorIcon from "../../icons/ErrorIcon";
-import InfoIcon from "../../icons/InfoIcon";
-import SuccessIcon from "../../icons/SuccessIcon";
-import XIcon from "../../icons/XIcon";
+import AlertIcon from "../../icons/states/AlertIcon";
+import ErrorIcon from "../../icons/feedback/ErrorIcon";
+import InfoIcon from "../../icons/feedback/InfoIcon";
+import SuccessIcon from "../../icons/feedback/SuccessIcon";
+import XIcon from "../../icons/actions/XIcon";
 import type { IconProps } from "../../icons/types";
 
 const toastIcons: Record<

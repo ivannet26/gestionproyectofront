@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import Avatar from "../../../../../../../shared/Avatar";
-import UserIcon from "../../../../../../../shared/icons/UserIcon";
+import Avatar from "../../../../../../../shared/components/Avatar/Avatar";
+import UserIcon from "../../../../../../../shared/icons/user/UserIcon";
 import AssigneeSelector from "../../../../../shared/task-fields/ResponsiblePicker/AssigneeSelector";
 import { taskAssignees } from "../../../../../utils/taskAssignees";
 import type { TaskFieldView } from "../types";
@@ -49,7 +49,8 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
                   <Avatar
                     key={person.id}
                     name={person.name}
-                    className="size-5 rounded-full text-[8px]"
+                    size="xs"
+                    className="rounded-full"
                   />
                 ))}
               {people.length > 3 && (

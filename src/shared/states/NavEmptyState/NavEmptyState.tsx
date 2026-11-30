@@ -1,11 +1,10 @@
 import type { ComponentType } from "react";
 import type { IconProps } from "../../icons/types";
-import TeamsIcon from "../../icons/TeamsIcon";
+import TeamsIcon from "../../icons/user/TeamsIcon";
 import ProjectsIcon from "../../icons/ProjectsIcon";
 import FolderIcon from "../../icons/FolderIcon";
 import FileIcon from "../../icons/FileIcon";
-import UserIcon from "../../icons/UserIcon";
-import TaskListIcon from "../../icons/TaskListIcon";
+import UserIcon from "../../icons/user/UserIcon";
 
 export interface NavEmptyStateProps {
   iconName: string;
@@ -24,8 +23,6 @@ const iconMap: Record<string, ComponentType<IconProps>> = {
   file: FileIcon,
   users: UserIcon,
   user: UserIcon,
-  tasks: TaskListIcon,
-  task: TaskListIcon,
 };
 
 export default function NavEmptyState({

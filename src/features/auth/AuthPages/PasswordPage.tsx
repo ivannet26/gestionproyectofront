@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import AuthLayout from "./AuthLayout";
 import Input from "../../../shared/components/Input/Input";
 import Button from "../../../shared/components/Button/Button";
-import UserIcon from "../../../shared/icons/UserIcon";
+import UserIcon from "../../../shared/icons/user/UserIcon";
 import { usePasswordReset } from "../hooks/usePasswordReset";
 import type { PasswordMode } from "../../../core/services/authService";
 

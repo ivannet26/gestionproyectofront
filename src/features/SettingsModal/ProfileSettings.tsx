@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Avatar from "../../shared/Avatar";
+import Avatar from "../../shared/components/Avatar/Avatar";
 import Input from "../../shared/components/Input/Input";
 import IdIcon from "../../shared/icons/IdIcon";
 import type { SettingsController } from "./useSettings";
@@ -36,7 +36,8 @@ export default function ProfileSettings({ settings }: ProfileSettingsProps) {
           <div className="w-64 shrink-0 flex items-center">
             <Avatar
               name={settings.currentName}
-              className="size-9 select-none rounded-full text-xs"
+              size="xl"
+              className="select-none rounded-full"
             />
           </div>
         </div>
@@ -104,7 +105,7 @@ export default function ProfileSettings({ settings }: ProfileSettingsProps) {
               className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
             >
               <IdIcon className="size-4" />
-              <span>{copied ? "Copiado" : settings.profile?.id ?? "—"}</span>
+              <span>{copied ? "Copiado" : (settings.profile?.id ?? "—")}</span>
             </button>
           </div>
         </div>

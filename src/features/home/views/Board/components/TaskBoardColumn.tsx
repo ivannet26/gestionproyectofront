@@ -1,4 +1,4 @@
-import { themeColor, themeIcon } from "../../../utils/themePresentation";
+﻿import { themeColor, themeIcon } from "../../../utils/themePresentation";
 import { createElement } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import type {
@@ -9,9 +9,9 @@ import type {
 } from "../../../types";
 import TaskBoardCard, { type TaskCardView } from "./TaskBoardCard";
 import { getIcon } from "../../../../../shared/icons/icon-catalog";
-import PlusIcon from "../../../../../shared/icons/PlusIcon";
+import PlusIcon from "../../../../../shared/icons/actions/PlusIcon";
 import FlagIcon from "../../../../../shared/icons/FlagIcon";
-import UserIcon from "../../../../../shared/icons/UserIcon";
+import UserIcon from "../../../../../shared/icons/user/UserIcon";
 import HashIcon from "../../../../../shared/icons/HashIcon";
 import CalendarIcon from "../../../../../shared/icons/CalendarIcon";
 import { priorityTones } from "../../../../../shared/priorityTones";

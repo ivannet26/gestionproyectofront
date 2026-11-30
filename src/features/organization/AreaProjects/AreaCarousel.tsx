@@ -1,5 +1,5 @@
-import FolderIcon from "../../../shared/icons/FolderIcon";
-import EditIcon from "../../../shared/icons/EditIcon";
+﻿import FolderIcon from "../../../shared/icons/FolderIcon";
+import EditIcon from "../../../shared/icons/actions/EditIcon";
 import type { Area } from "../../../core/interfaces/organization.interface";
 import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 

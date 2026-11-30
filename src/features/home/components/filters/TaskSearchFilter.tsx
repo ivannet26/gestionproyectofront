@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import SearchIcon from "../../../../shared/icons/SearchIcon";
+﻿import { useEffect, useRef, useState } from "react";
+import SearchIcon from "../../../../shared/icons/actions/SearchIcon";
 
 export default function TaskSearchFilter({
   value,

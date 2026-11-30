@@ -1,5 +1,5 @@
 import { getIcon } from "../../../../../shared/icons/icon-catalog";
-import UserIcon from "../../../../../shared/icons/UserIcon";
+import UserIcon from "../../../../../shared/icons/user/UserIcon";
 
 import type {
   ProjectTaskState,

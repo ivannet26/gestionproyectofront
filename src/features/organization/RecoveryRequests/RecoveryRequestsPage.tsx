@@ -1,11 +1,11 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useRecoveryRequests } from "./useRecoveryRequests";
-import UserIcon from "../../../shared/icons/UserIcon";
+import UserIcon from "../../../shared/icons/user/UserIcon";
 import AtIcon from "../../../shared/icons/AtIcon";
 import ClockIcon from "../../../shared/icons/ClockIcon";
-import DotsIcon from "../../../shared/icons/DotsIcon";
-import SearchIcon from "../../../shared/icons/SearchIcon";
-import SendIcon from "../../../shared/icons/SendIcon";
+import DotsIcon from "../../../shared/icons/actions/DotsIcon";
+import SearchIcon from "../../../shared/icons/actions/SearchIcon";
+import SendIcon from "../../../shared/icons/actions/SendIcon";
 import Input from "../../../shared/components/Input/Input";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
 import Table, {

@@ -1,8 +1,8 @@
-import { useNavigate } from "react-router";
+﻿import { useNavigate } from "react-router";
 import Button from "../../../shared/components/Button/Button";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
-import PlusIcon from "../../../shared/icons/PlusIcon";
-import SearchIcon from "../../../shared/icons/SearchIcon";
+import PlusIcon from "../../../shared/icons/actions/PlusIcon";
+import SearchIcon from "../../../shared/icons/actions/SearchIcon";
 import Input from "../../../shared/components/Input/Input";
 import Select from "../../../shared/components/Select/Select";
 import AreaCarousel from "./AreaCarousel";

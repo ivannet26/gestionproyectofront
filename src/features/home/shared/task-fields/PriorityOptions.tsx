@@ -1,5 +1,5 @@
-import FlagIcon from "../../../../shared/icons/FlagIcon";
-import SuccessIcon from "../../../../shared/icons/SuccessIcon";
+﻿import FlagIcon from "../../../../shared/icons/FlagIcon";
+import SuccessIcon from "../../../../shared/icons/feedback/SuccessIcon";
 import type { ProjectCatalogs } from "../../../../core/interfaces/project.interface";
 import { priorityTones } from "../../../../shared/priorityTones";
 

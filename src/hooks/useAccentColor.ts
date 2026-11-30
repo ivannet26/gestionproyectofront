@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { ACCENT_OPTIONS } from "../shared/constants/accent";
-export type { AccentOption } from "../shared/constants/accent";
+import { ACCENT_OPTIONS } from "../utils/accent";
+export type { AccentOption } from "../utils/accent";
 export { ACCENT_OPTIONS };
 
 const STORAGE_KEY = "accent_color";
 const DEFAULT_ACCENT = "default";
 
 function applyAccent(id: string) {
-  const match =
-    ACCENT_OPTIONS.find((c) => c.id === id) ?? ACCENT_OPTIONS[0];
+  const match = ACCENT_OPTIONS.find((c) => c.id === id) ?? ACCENT_OPTIONS[0];
   const root = document.documentElement;
   root.setAttribute("data-accent", match.id);
   root.style.setProperty("--accent-sidebar-bg-light", match.sidebarBg.light);

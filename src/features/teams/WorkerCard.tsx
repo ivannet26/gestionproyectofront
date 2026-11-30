@@ -1,7 +1,7 @@
-import EditIcon from "../../shared/icons/EditIcon";
+﻿import EditIcon from "../../shared/icons/actions/EditIcon";
 import AtIcon from "../../shared/icons/AtIcon";
 import HashIcon from "../../shared/icons/HashIcon";
-import { avatarFor } from "../../shared/avatarUtils";
+import { avatarFor } from "../../shared/components/Avatar/avatarUtils";
 import { initialColor } from "../../utils/initialColor";
 import type { Worker } from "../../core/interfaces/worker.interface";
 

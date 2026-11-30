@@ -1,5 +1,5 @@
-import { useState } from "react";
-import XIcon from "../../../shared/icons/XIcon";
+﻿import { useState } from "react";
+import XIcon from "../../../shared/icons/actions/XIcon";
 import { errorText } from "../../../core/api/httpClient";
 import { useProfile } from "./useProfile";
 

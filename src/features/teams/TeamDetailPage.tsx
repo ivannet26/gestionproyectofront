@@ -1,12 +1,12 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, useParams } from "react-router";
 import NotAvailable from "../layout/NotAvailable/NotAvailable";
 import Button from "../../shared/components/Button/Button";
-import PlusIcon from "../../shared/icons/PlusIcon";
+import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import BuildingIcon from "../../shared/icons/BuildingIcon";
-import UserIcon from "../../shared/icons/UserIcon";
-import ChevronDownIcon from "../../shared/icons/ChevronIcon";
-import Avatar from "../../shared/Avatar";
+import UserIcon from "../../shared/icons/user/UserIcon";
+import ChevronDownIcon from "../../shared/icons/nav/ChevronIcon";
+import Avatar from "../../shared/components/Avatar/Avatar";
 import TeamMembersModal from "../organization/teams/TeamMembersModal";
 import { useTeamDetail } from "../organization/teams/useTeamDetail";
 import { useAuth } from "../../hooks/useAuth";
@@ -46,7 +46,7 @@ export default function TeamDetailPage({
             >
               <ChevronDownIcon className="size-4 rotate-90" />
             </Link>
-            <Avatar name={team.name} className="size-8 rounded-md text-xs" />
+            <Avatar name={team.name} size="lg" className="rounded-md" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="m-0 truncate text-sm  text-neutral-700 dark:text-neutral-100">

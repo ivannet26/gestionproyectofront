@@ -1,6 +1,7 @@
-import { useState } from "react";
-import Avatar from "../../../../shared/Avatar";
-import ChevronDownIcon from "../../../../shared/icons/ChevronIcon";
+﻿import { useState } from "react";
+import Avatar from "../../../../shared/components/Avatar/Avatar";
+import { projectPath } from "../../../../routes";
+import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
 import ProjectLink from "./ProjectLink";
 import ProjectsByAreaSkeleton from "./ProjectsByAreaSkeleton";
 import { useProjectsByArea } from "./useProjectsByArea";
@@ -57,24 +58,28 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
           <li key={area.id} className="min-w-0">
             <button
               type="button"
-              aria-expanded={expanded}
               onClick={() =>
                 setCollapsed((current) => ({
                   ...current,
                   [area.id]: expanded,
                 }))
               }
-              className="badge w-full min-w-0 text-left"
+              className="badge w-full min-w-0 text-left flex items-center gap-2"
             >
-              <Avatar
-                name={area.name.trim().charAt(0)}
-                aria-hidden="true"
-                className="size-5 rounded-md text-[10px] font-medium"
-              />
+              <div className="group/avatar relative flex size-5 shrink-0 items-center justify-center">
+                <Avatar
+                  name={area.name.trim().charAt(0)}
+                  size="xs"
+                  className="rounded-md"
+                />
+                <div className="absolute inset-0 hidden items-center justify-center rounded-md bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 group-hover/avatar:flex">
+                  <ChevronDownIcon
+                    className={`size-3.5 shrink-0 ${expanded ? "" : "-rotate-90"}`}
+                    fill={true}
+                  />
+                </div>
+              </div>
               <span className="min-w-0 flex-1 truncate">{area.name}</span>
-              <ChevronDownIcon
-                className={`size-4 shrink-0 ${expanded ? "" : "-rotate-90"}`}
-              />
             </button>
 
             {expanded && (

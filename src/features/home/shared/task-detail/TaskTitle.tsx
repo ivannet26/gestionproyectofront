@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import IdIcon from "../../../../shared/icons/IdIcon";
-import TaskListIcon from "../../../../shared/icons/TaskListIcon";
 import type { Task, TaskPatchPayload } from "../../types";
+import ListIcon from "../../../../shared/icons/nav/ListIcon";
 
 interface TaskTitleProps {
   task: Task;
@@ -78,7 +78,7 @@ export default function TaskTitle({
         </button>
 
         <span className="flex items-center gap-1.5 rounded-md p-1 font-medium text-neutral-600 dark:text-neutral-400">
-          <TaskListIcon className="size-4" />
+          <ListIcon className="size-4" />
           {subtasksCount} {subtasksCount === 1 ? "subtarea" : "subtareas"}
         </span>
       </div>

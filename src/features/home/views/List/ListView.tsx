@@ -1,7 +1,7 @@
-import type { Dispatch, ReactNode, SetStateAction } from "react";
+﻿import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import ChevronDownIcon from "../../../../shared/icons/ChevronIcon";
-import PlusIcon from "../../../../shared/icons/PlusIcon";
+import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
+import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
 import TaskDialog from "../../shared/task-form/TaskDialog";
 import TaskStatusConfiguration from "../../shared/task-status/TaskStatusConfiguration/TaskStatusConfiguration";

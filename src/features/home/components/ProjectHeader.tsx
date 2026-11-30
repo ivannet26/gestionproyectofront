@@ -1,17 +1,18 @@
-import { Link } from "react-router";
+﻿import { Link } from "react-router";
 import Button from "../../../shared/components/Button/Button";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
 import BuildingIcon from "../../../shared/icons/BuildingIcon";
 import CalendarIcon from "../../../shared/icons/CalendarIcon";
-import ChevronDownIcon from "../../../shared/icons/ChevronIcon";
-import DashboardIcon from "../../../shared/icons/Dashboard";
+import ChevronDownIcon from "../../../shared/icons/nav/ChevronIcon";
 import FileIcon from "../../../shared/icons/FileIcon";
 import FolderIcon from "../../../shared/icons/FolderIcon";
+import SettingsIcon from "../../../shared/icons/SettingsIcon";
 import StackIcon from "../../../shared/icons/StackIcon";
 import StarIcon from "../../../shared/icons/StarIcon";
-import TeamsIcon from "../../../shared/icons/TeamsIcon";
+import TeamsIcon from "../../../shared/icons/user/TeamsIcon";
 import { projectPath } from "../../../routes";
 import type { Project } from "../../../core/interfaces/task.interface";
+import TablerIcon from "../../../shared/icons/TablerIcon";
 
 const VIEWS = [
   { id: "lista", label: "Lista", Icon: FileIcon, color: "bg-sky-500" },
@@ -19,7 +20,7 @@ const VIEWS = [
   {
     id: "overview",
     label: "Overview",
-    Icon: DashboardIcon,
+    Icon: TablerIcon,
     color: "bg-indigo-500",
   },
   { id: "gantt", label: "Gantt", Icon: CalendarIcon, color: "bg-yellow-500" },
@@ -30,6 +31,7 @@ interface ProjectHeaderProps {
   viewKey: string;
   onToggleFavorite: () => void;
   onShare?: () => void;
+  onOpenPanel?: () => void;
   pending?: boolean;
 }
 
@@ -38,6 +40,7 @@ export default function ProjectHeader({
   viewKey,
   onToggleFavorite,
   onShare,
+  onOpenPanel,
   pending = false,
 }: ProjectHeaderProps) {
   const areaName = project.areas?.[0]?.name ?? "Área no disponible";
@@ -82,12 +85,25 @@ export default function ProjectHeader({
         </nav>
       }
       action={
-        onShare && (
-          <Button type="button" onClick={onShare} variant="secondary">
-            <TeamsIcon className="size-4" />
-            <span>Compartir</span>
-          </Button>
-        )
+        <div className="flex items-center gap-2">
+          {project.permissions.manage && (
+            <Button
+              type="button"
+              onClick={onOpenPanel}
+              variant="secondary"
+              disabled={!onOpenPanel}
+            >
+              <SettingsIcon className="size-4" />
+              <span>Gestionar</span>
+            </Button>
+          )}
+          {onShare && (
+            <Button type="button" onClick={onShare} variant="secondary">
+              <TeamsIcon className="size-4" />
+              <span>Compartir</span>
+            </Button>
+          )}
+        </div>
       }
     >
       <nav className="flex flex-wrap gap-2 text-xs">

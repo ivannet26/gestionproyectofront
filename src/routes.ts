@@ -1,18 +1,22 @@
-import { lazy } from "react";
+﻿import { lazy } from "react";
 import type { ComponentType } from "react";
-import DashboardIcon from "./shared/icons/Dashboard";
-import TeamsIcon from "./shared/icons/TeamsIcon";
+import TeamsIcon from "./shared/icons/user/TeamsIcon";
 import BuildingIcon from "./shared/icons/BuildingIcon";
 import FileIcon from "./shared/icons/FileIcon";
 import FolderIcon from "./shared/icons/FolderIcon";
-import UserIcon from "./shared/icons/UserIcon";
+import UserIcon from "./shared/icons/user/UserIcon";
 import KeyIcon from "./shared/icons/KeyIcon";
 import ClockIcon from "./shared/icons/ClockIcon";
 import IdIcon from "./shared/icons/IdIcon";
-import PlusIcon from "./shared/icons/PlusIcon";
+import PlusIcon from "./shared/icons/actions/PlusIcon";
+import HomeIcon from "./shared/icons/nav/HomeIcon";
+import type { IconProps } from "./shared/icons/types";
 
 export const HomeRedirect = lazy(() => import("./features/home/HomeRedirect"));
-export const HomePage = lazy(() => import("./features/home/HomePage"));
+export const HomePage = lazy(() => import("./features/home/pages/HomePage"));
+export const MyTasksPage = lazy(
+  () => import("./features/home/pages/MyTasksPage"),
+);
 export const PublicationsPage = lazy(
   () => import("./features/publications/PublicationsPage"),
 );
@@ -31,14 +35,15 @@ const RecoveryRequestsPage = lazy(
 export interface SubRoute {
   title: string;
   path: string;
-  Icon: ComponentType<{ className?: string; fill?: boolean }>;
+  Icon: ComponentType<IconProps>;
   Component: ComponentType<{ canManage?: boolean }>;
+  badge?: string;
   hidden?: boolean;
 }
 
 export interface NavModule {
   label: string;
-  Icon: ComponentType<{ className?: string; fill?: boolean }>;
+  Icon: ComponentType<IconProps>;
   path: string;
   requiresAdmin?: boolean;
   subRoutes: SubRoute[];
@@ -47,7 +52,7 @@ export interface NavModule {
 export const appModules: NavModule[] = [
   {
     label: "Inicio",
-    Icon: DashboardIcon,
+    Icon: HomeIcon,
     path: "/",
     subRoutes: [
       {
@@ -55,6 +60,14 @@ export const appModules: NavModule[] = [
         path: "/publicaciones",
         Icon: FileIcon,
         Component: PublicationsPage,
+      },
+
+      {
+        title: "Mis tareas",
+        path: "/mytasks",
+        Icon: UserIcon,
+        Component: MyTasksPage,
+        badge: "asignado para mi, hoy y con retraso, lista personal",
       },
 
       {

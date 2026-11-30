@@ -1,11 +1,11 @@
-import { Link } from "react-router";
+﻿import { Link } from "react-router";
 import ProjectsIcon from "../../../shared/icons/ProjectsIcon";
 import StackIcon from "../../../shared/icons/StackIcon";
 import CalendarIcon from "../../../shared/icons/CalendarIcon";
 import ActivityIcon from "../../../shared/icons/ActivityIcon";
-import DotsIcon from "../../../shared/icons/DotsIcon";
-import EyeIcon from "../../../shared/icons/EyeIcon";
-import EditIcon from "../../../shared/icons/EditIcon";
+import DotsIcon from "../../../shared/icons/actions/DotsIcon";
+import EyeIcon from "../../../shared/icons/actions/EyeIcon";
+import EditIcon from "../../../shared/icons/actions/EditIcon";
 import Table, {
   type TableColumn,
 } from "../../../shared/components/Table/Table";

@@ -1,5 +1,5 @@
-import { Link } from "react-router";
-import PlusIcon from "../../../../../shared/icons/PlusIcon";
+﻿import { Link } from "react-router";
+import PlusIcon from "../../../../../shared/icons/actions/PlusIcon";
 import NavLinks from "../NavLinks/NavLinks";
 import NavGroup from "../NavGroup/NavGroup";
 import MyTeams from "../../MyTeams/MyTeams";

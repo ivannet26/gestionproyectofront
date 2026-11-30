@@ -1,9 +1,9 @@
-import EmptyState from "../../shared/states/EmptyState/EmptyState";
+﻿import EmptyState from "../../shared/states/EmptyState/EmptyState";
 import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import SkeletonCards from "../../shared/states/SkeletonCards/SkeletonCards";
 import Input from "../../shared/components/Input/Input";
 import Select from "../../shared/components/Select/Select";
-import SearchIcon from "../../shared/icons/SearchIcon";
+import SearchIcon from "../../shared/icons/actions/SearchIcon";
 import TeamCard from "./TeamCard";
 import type { TeamFilters } from "./types";
 import type { Area, Team } from "../../core/interfaces/organization.interface";

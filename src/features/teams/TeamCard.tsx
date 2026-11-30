@@ -1,12 +1,12 @@
-import { Link } from "react-router";
-import ChevronDownIcon from "../../shared/icons/ChevronIcon";
-import EditIcon from "../../shared/icons/EditIcon";
-import PlusIcon from "../../shared/icons/PlusIcon";
-import { avatarFor } from "../../shared/avatarUtils";
+﻿import { Link } from "react-router";
+import ChevronDownIcon from "../../shared/icons/nav/ChevronIcon";
+import EditIcon from "../../shared/icons/actions/EditIcon";
+import PlusIcon from "../../shared/icons/actions/PlusIcon";
+import { avatarFor } from "../../shared/components/Avatar/avatarUtils";
 import { initialColor } from "../../utils/initialColor";
 import type { Team } from "../../core/interfaces/organization.interface";
 import BuildingIcon from "../../shared/icons/BuildingIcon";
-import UserIcon from "../../shared/icons/UserIcon";
+import UserIcon from "../../shared/icons/user/UserIcon";
 
 interface TeamCardProps {
   team: Team;

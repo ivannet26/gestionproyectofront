@@ -1,15 +1,14 @@
-import TaskForm from "../../../../home/shared/task-form/TaskForm";
+﻿import TaskForm from "../../../../home/shared/task-form/TaskForm";
 import PublishModal from "../../../../home/components/PublishModal";
 import PublicationIcon from "../../../../../shared/icons/PublicationIcon";
-import TaskListIcon from "../../../../../shared/icons/TaskListIcon";
 import NavLinks from "../NavLinks/NavLinks";
 import NavGroup from "../NavGroup/NavGroup";
 import ProjectsByArea from "../../ProjectsByArea/ProjectsByArea";
-import RecentTasks from "../../RecentTasks/RecentTasks";
 import { useHomeNav } from "./useHomeNav";
 import { useProject } from "../../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../../home/hooks/useProjectCatalogs";
 import type { SubRoute } from "../../../../../routes";
+import EditIcon from "../../../../../shared/icons/actions/EditIcon";
 
 interface HomeNavProps {
   items: SubRoute[];
@@ -31,8 +30,8 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
           onClick={() => actions.setTaskOpen(true)}
           className="badge w-full disabled:opacity-50"
         >
-          <TaskListIcon className="size-4 shrink-0" />
-          <span className="min-w-0 flex-1 truncate text-left">Crear tarea</span>
+          <EditIcon className="size-4 shrink-0" />
+          <span className="min-w-0 flex-1 truncate text-left">Nueva tarea</span>
         </button>
 
         <button
@@ -53,12 +52,6 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
       <NavGroup title="Proyectos por área">
         <ProjectsByArea currentPath={pathname} />
       </NavGroup>
-
-      {activeProject && (
-        <NavGroup title="Mis últimas tareas">
-          <RecentTasks projectId={activeProject.id} />
-        </NavGroup>
-      )}
 
       {actions.isTaskOpen && activeProject && project && (
         <TaskForm

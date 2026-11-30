@@ -1,9 +1,9 @@
-import type { Theme } from "../../hooks/useTheme";
+﻿import type { Theme } from "../../hooks/useTheme";
 import type { AccentOption } from "../../hooks/useAccentColor";
-import DarkThemeIcon from "../../shared/icons/DarkThemeIcon";
-import LightThemeIcon from "../../shared/icons/LightThemeIcon";
-import SystemThemeIcon from "../../shared/icons/SystemThemeIcon";
-import CheckIcon from "../../shared/icons/CheckIcon";
+import DarkThemeIcon from "../../shared/icons/theme/DarkThemeIcon";
+import LightThemeIcon from "../../shared/icons/theme/LightThemeIcon";
+import SystemThemeIcon from "../../shared/icons/theme/SystemThemeIcon";
+import CheckIcon from "../../shared/icons/states/CheckIcon";
 import type { SettingsController } from "./useSettings";
 
 const THEME_OPTIONS: Array<{ value: Theme; label: string }> = [
@@ -80,7 +80,9 @@ export default function AppearanceSettings({
                     onClick={() => settings.setAccent(color.id)}
                     aria-label={color.name}
                     aria-pressed={active}
-                    style={isDefault ? undefined : { backgroundColor: color.hex }}
+                    style={
+                      isDefault ? undefined : { backgroundColor: color.hex }
+                    }
                     className={`flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-white dark:ring-offset-neutral-900 ${
                       isDefault
                         ? "bg-neutral-900 border border-neutral-300 dark:bg-neutral-100 dark:border-neutral-700"

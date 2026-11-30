@@ -1,10 +1,10 @@
-import { useEffect, useId, useRef, useState } from "react";
-import ChevronDownIcon from "../../../../../shared/icons/ChevronIcon";
-import DotsIcon from "../../../../../shared/icons/DotsIcon";
-import InfoIcon from "../../../../../shared/icons/InfoIcon";
-import PlusIcon from "../../../../../shared/icons/PlusIcon";
+﻿import { useEffect, useId, useRef, useState } from "react";
+import ChevronDownIcon from "../../../../../shared/icons/nav/ChevronIcon";
+import DotsIcon from "../../../../../shared/icons/actions/DotsIcon";
+import InfoIcon from "../../../../../shared/icons/feedback/InfoIcon";
+import PlusIcon from "../../../../../shared/icons/actions/PlusIcon";
 import Modal from "../../../../../shared/components/Modal/Modal";
-import CheckIcon from "../../../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../../../shared/icons/states/CheckIcon";
 import SettingsIcon from "../../../../../shared/icons/SettingsIcon";
 import { categoryValue, stateCategories } from "../../../utils/stateGroups";
 import { getIcon } from "../../../../../shared/icons/icon-catalog";

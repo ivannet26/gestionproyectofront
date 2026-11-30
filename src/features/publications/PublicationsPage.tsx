@@ -1,5 +1,5 @@
-import Button from "../../shared/components/Button/Button";
-import PlusIcon from "../../shared/icons/PlusIcon";
+﻿import Button from "../../shared/components/Button/Button";
+import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
 import SectionHeader from "../layout/SectionHeader/SectionHeader";

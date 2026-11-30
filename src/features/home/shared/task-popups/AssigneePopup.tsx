@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { EditTaskPayload, Project, Task } from "../../types";
 import { taskAssignees } from "../../utils/taskAssignees";
-import Avatar from "../../../../shared/Avatar";
-import UserIcon from "../../../../shared/icons/UserIcon";
+import Avatar from "../../../../shared/components/Avatar/Avatar";
+import UserIcon from "../../../../shared/icons/user/UserIcon";
 import AssigneeSelector from "../task-fields/ResponsiblePicker/AssigneeSelector";
 import { usePopup } from "./usePopup";
 
@@ -45,10 +45,7 @@ export default function AssigneePopup({
       >
         {hasAssignees ? (
           <>
-            <Avatar
-              name={people[0].name}
-              className="size-4 rounded-full text-[10px]"
-            />
+            <Avatar name={people[0].name} size="xxs" className="rounded-full" />
             {showName ? (
               <span className="truncate max-w-40 text-neutral-700 dark:text-neutral-200">
                 {people.map((p) => p.name).join(", ")}

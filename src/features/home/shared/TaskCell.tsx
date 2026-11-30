@@ -1,11 +1,11 @@
-import { getIcon } from "../../../shared/icons/icon-catalog";
+﻿import { getIcon } from "../../../shared/icons/icon-catalog";
 import { useId, useRef, useState } from "react";
 import type { ComponentType } from "react";
-import Avatar from "../../../shared/Avatar";
+import Avatar from "../../../shared/components/Avatar/Avatar";
 import CalendarIcon from "../../../shared/icons/CalendarIcon";
 import FlagIcon from "../../../shared/icons/FlagIcon";
-import SuccessIcon from "../../../shared/icons/SuccessIcon";
-import UserIcon from "../../../shared/icons/UserIcon";
+import SuccessIcon from "../../../shared/icons/feedback/SuccessIcon";
+import UserIcon from "../../../shared/icons/user/UserIcon";
 import { useTaskCalendarEdit } from "../utils/useTaskCalendarEdit";
 import { errorText } from "../../../core/api/httpClient";
 import LabelEditor from "./task-fields/LabelEditor";
@@ -472,7 +472,8 @@ export default function TaskCell(props: TaskCellProps) {
             key={person.id}
             name={person.name}
             title={person.name}
-            className="size-7 rounded-full text-xs"
+            size="md"
+            className="rounded-full"
             aria-hidden="true"
           />
         ))}
@@ -544,7 +545,8 @@ export default function TaskCell(props: TaskCellProps) {
                   <Avatar
                     name={person.name}
                     title={person.name}
-                    className="size-7 rounded-full text-xs"
+                    size="md"
+                    className="rounded-full"
                     aria-hidden="true"
                   />
                 ),

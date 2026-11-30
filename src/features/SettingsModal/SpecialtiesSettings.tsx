@@ -1,6 +1,6 @@
-import Button from "../../shared/components/Button/Button";
+﻿import Button from "../../shared/components/Button/Button";
 import Select from "../../shared/components/Select/Select";
-import XIcon from "../../shared/icons/XIcon";
+import XIcon from "../../shared/icons/actions/XIcon";
 import type { SettingsController } from "./useSettings";
 
 interface SpecialtiesSettingsProps {

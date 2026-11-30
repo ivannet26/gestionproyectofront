@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+﻿import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import PlusIcon from "../../shared/icons/PlusIcon";
+import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import Button from "../../shared/components/Button/Button";
 import SectionHeader from "../layout/SectionHeader/SectionHeader";
 import WorkerForm from "./WorkerForm/WorkerForm";

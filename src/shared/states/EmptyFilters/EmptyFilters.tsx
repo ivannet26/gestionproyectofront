@@ -1,4 +1,4 @@
-import SearchIcon from "../../icons/SearchIcon";
+﻿import SearchIcon from "../../icons/actions/SearchIcon";
 
 interface EmptyFiltersProps {
   message?: string;

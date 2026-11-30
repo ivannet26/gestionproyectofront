@@ -1,4 +1,4 @@
-import GanttVerticalNavigation from "./GanttVerticalNavigation";
+﻿import GanttVerticalNavigation from "./GanttVerticalNavigation";
 import { TaskActions } from "./ganttActionsContext";
 import GanttDependencyCreate from "./GanttDependencyCreate";
 import { bindGanttBarLayout } from "./ganttBarLayout";
@@ -9,8 +9,8 @@ import GanttRangeDialog from "./GanttRangeDialog";
 import GanttDependencyUndo from "./GanttDependencyUndo";
 import type { RemovedGanttLink } from "./GanttDependencyUndo";
 import { useGanttPan } from "./useGanttPan";
-import EditIcon from "../../../../shared/icons/EditIcon";
-import PlusIcon from "../../../../shared/icons/PlusIcon";
+import EditIcon from "../../../../shared/icons/actions/EditIcon";
+import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import {
   createContext,
   useCallback,
@@ -44,7 +44,7 @@ import {
 import { GanttIconButton } from "./GanttControl";
 import "@svar-ui/react-gantt/all.css";
 import "./taskGantt.css";
-import ChevronIcon from "../../../../shared/icons/ChevronIcon";
+import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
 import { StateBadge, StateIcon } from "../../shared/TaskCell";
 const FieldsActions = createContext<{
   open: () => void;

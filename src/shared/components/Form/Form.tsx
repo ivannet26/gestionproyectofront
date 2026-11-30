@@ -1,5 +1,5 @@
-import type { FormEvent, ReactNode } from "react";
-import XIcon from "../../icons/XIcon";
+﻿import type { FormEvent, ReactNode } from "react";
+import XIcon from "../../icons/actions/XIcon";
 import Button from "../Button/Button";
 
 interface FormProps {

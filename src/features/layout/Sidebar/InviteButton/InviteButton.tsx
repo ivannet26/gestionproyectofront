@@ -1,6 +1,6 @@
-import { lazy, Suspense, useState } from "react";
+﻿import { lazy, Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import UserPlusIcon from "../../../../shared/icons/UserPlusIcon";
+import UserPlusIcon from "../../../../shared/icons/user/UserPlusIcon";
 import { useActiveAreas } from "../../../organization/accounts/useAccounts";
 
 const InvitationModal = lazy(
@@ -22,7 +22,6 @@ export default function InviteButton({ canManage = false }: InviteButtonProps) {
       <button
         type="button"
         disabled={!canManage}
-        title={!canManage ? "Solo los administradores pueden invitar nuevos usuarios" : undefined}
         onClick={() => {
           if (!canManage) return;
           void refetch();
@@ -32,8 +31,8 @@ export default function InviteButton({ canManage = false }: InviteButtonProps) {
           !canManage ? "cursor-not-allowed opacity-30" : ""
         }`}
       >
-        <span className="flex items-center justify-center rounded-md p-1.5 group-hover:bg-white/10">
-          <UserPlusIcon className="size-5" />
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-md group-hover:bg-white/10">
+          <UserPlusIcon className="size-5 shrink-0" />
         </span>
         <span>Invitar</span>
       </button>

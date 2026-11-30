@@ -1,5 +1,5 @@
-import FolderIcon from "../../../../shared/icons/FolderIcon";
-import XIcon from "../../../../shared/icons/XIcon";
+﻿import FolderIcon from "../../../../shared/icons/FolderIcon";
+import XIcon from "../../../../shared/icons/actions/XIcon";
 
 interface TaskHeaderProps {
   projectName: string;

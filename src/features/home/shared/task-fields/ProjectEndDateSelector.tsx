@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+﻿import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import TaskProperty from "./TaskProperty";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
@@ -8,7 +8,7 @@ import {
   calendarDateKey as dateKey,
   addCalendarDays,
 } from "../../utils/calendarDate";
-import ChevronIcon from "../../../../shared/icons/ChevronIcon";
+import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
 
 const styles = {
   calendar: "grid gap-2",

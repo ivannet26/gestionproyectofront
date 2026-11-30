@@ -11,7 +11,7 @@ import type {
 } from "../../../../core/interfaces/project.interface";
 import TaskOptionalProperties from "./TaskOptionalProperties";
 import TaskProperty from "../task-fields/TaskProperty";
-import CheckIcon from "../../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../../shared/icons/states/CheckIcon";
 import SettingsIcon from "../../../../shared/icons/SettingsIcon";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import StatusIcon from "../../../../shared/icons/StatusIcon";
@@ -80,8 +80,7 @@ export default function TaskProperties({
     ),
   );
   const stateName =
-    states.find((state) => state.code === selectedState)?.name ??
-    selectedState;
+    states.find((state) => state.code === selectedState)?.name ?? selectedState;
 
   return (
     <div

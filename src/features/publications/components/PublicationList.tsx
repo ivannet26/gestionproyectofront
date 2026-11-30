@@ -1,8 +1,8 @@
 import type { Publication } from "../../../core/interfaces/publication.interface";
-import Avatar from "../../../shared/Avatar";
+import Avatar from "../../../shared/components/Avatar/Avatar";
 import Button from "../../../shared/components/Button/Button";
 import CalendarIcon from "../../../shared/icons/CalendarIcon";
-import UserIcon from "../../../shared/icons/UserIcon";
+import UserIcon from "../../../shared/icons/user/UserIcon";
 import { formatPublicationDate } from "../utils/publication";
 
 interface PublicationListProps {
@@ -30,7 +30,8 @@ export default function PublicationList({
           >
             <Avatar
               name={publication.project.name}
-              className="size-9 rounded-lg"
+              size="xl"
+              className="rounded-lg"
             />
             <p className="mt-3   truncate text-xs text-neutral-600 dark:text-neutral-400">
               {publication.project.name}

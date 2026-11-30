@@ -4,7 +4,7 @@ import { taskCreationStart } from "./task-fields/taskDates";
 import TaskOptionalProperties from "./task-form/TaskOptionalProperties";
 import type { Project, ProjectCatalogs, Task } from "../types";
 import { useQuickTask } from "../views/List/hooks/useQuickTask";
-import CheckIcon from "../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../shared/icons/states/CheckIcon";
 
 export default function QuickTaskRow({
   project,

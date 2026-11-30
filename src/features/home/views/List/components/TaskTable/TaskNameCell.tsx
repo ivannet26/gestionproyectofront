@@ -1,5 +1,5 @@
-import { themeColor } from "../../../../utils/themePresentation";
-import ChevronDownIcon from "../../../../../../shared/icons/ChevronIcon";
+﻿import { themeColor } from "../../../../utils/themePresentation";
+import ChevronDownIcon from "../../../../../../shared/icons/nav/ChevronIcon";
 import { getIcon } from "../../../../../../shared/icons/icon-catalog";
 import { tagColor } from "../../../../../../utils/tagColor";
 import type { TaskRowModel } from "./types";

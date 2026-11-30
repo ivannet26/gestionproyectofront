@@ -1,9 +1,9 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
 import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import Input from "../../shared/components/Input/Input";
 import Select from "../../shared/components/Select/Select";
-import SearchIcon from "../../shared/icons/SearchIcon";
+import SearchIcon from "../../shared/icons/actions/SearchIcon";
 import TeamMemberCard from "./TeamMemberCard";
 import type { TeamMember } from "../../core/interfaces/organization.interface";
 

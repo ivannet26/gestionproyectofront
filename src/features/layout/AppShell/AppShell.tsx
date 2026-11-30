@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useLocation, matchPath } from "react-router";
+import { useLocation } from "react-router";
 import { appModules } from "../../../routes";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import Sidebar from "../Sidebar/Sidebar";
@@ -7,7 +7,6 @@ import SectionNav from "../Sidebar/SectionNav/SectionNav";
 import SidebarHighlights from "../Sidebar/Highlights/SidebarHighlights";
 import AppRoutes from "./AppRoutes";
 import { GlobalLoading } from "../../../shared/states/GlobalLoading/GlobalLoading";
-import { useLoading } from "../../../hooks/useLoading";
 
 interface AppShellProps {
   user: SessionUser | null;
@@ -16,13 +15,17 @@ interface AppShellProps {
 
 export default function AppShell({ user, onLogout }: AppShellProps) {
   const { pathname } = useLocation();
-  const { isLoading } = useLoading();
+  const [isLoading, setIsLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(true);
   const canViewAdmin = user?.permissions.manage_accounts ?? false;
 
   const activeModule = useMemo(() => {
     const matched = appModules.filter((module) =>
-      module.subRoutes.some((sub) => matchPath(sub.path, pathname)),
+      module.subRoutes.some((sub) => {
+        const normalizedPath = sub.path.replace(/^\//, "");
+        const normalizedPathname = pathname.replace(/^\//, "");
+        return normalizedPath === normalizedPathname;
+      }),
     );
     if (matched.length === 0) return appModules[0];
     if (matched.length === 1) return matched[0];
@@ -37,9 +40,11 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
         user={user}
         onLogout={onLogout}
         onSectionSelect={() => setMenuOpen(true)}
+        isNavOpen={menuOpen && activeModule.subRoutes.length > 0}
+        onToggleNav={() => setMenuOpen((prev) => !prev)}
       />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
         <div className="flex min-h-0 min-w-0 flex-1">
           {menuOpen && activeModule.subRoutes.length > 0 && (
             <SectionNav

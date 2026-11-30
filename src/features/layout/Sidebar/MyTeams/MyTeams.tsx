@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import NavEmptyState from "../../../../shared/states/NavEmptyState/NavEmptyState";
-import TeamsIcon from "../../../../shared/icons/TeamsIcon";
+import TeamsIcon from "../../../../shared/icons/user/TeamsIcon";
 import { useMyTeams } from "../../../teams/useMyTeams";
 
 interface MyTeamsProps {

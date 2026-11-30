@@ -1,4 +1,4 @@
-import SidebarIcon from "../../../../shared/icons/SidebarIcon";
+import XIcon from "../../../../shared/icons/actions/XIcon";
 import HomeNav from "./HomeNav/HomeNav";
 import TeamsNav from "./TeamsNav/TeamsNav";
 import OrganizationNav from "./OrganizationNav/OrganizationNav";
@@ -31,10 +31,9 @@ export default function SectionNav({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Ocultar panel"
-          className="cursor-pointer rounded-md p-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+          className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
         >
-          <SidebarIcon className="size-4" />
+          <XIcon className="size-4" />
         </button>
       </header>
 

@@ -1,4 +1,4 @@
-import CheckIcon from "../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../shared/icons/states/CheckIcon";
 import type { Task } from "../../../core/interfaces/task.interface";
 
 const priorityLabels: Record<number, { label: string; color: string }> = {

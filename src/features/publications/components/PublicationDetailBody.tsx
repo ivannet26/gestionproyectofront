@@ -1,7 +1,7 @@
 import type { Publication } from "../../../core/interfaces/publication.interface";
 import CalendarIcon from "../../../shared/icons/CalendarIcon";
 import ClockIcon from "../../../shared/icons/ClockIcon";
-import UserIcon from "../../../shared/icons/UserIcon";
+import UserIcon from "../../../shared/icons/user/UserIcon";
 import {
   LEVEL_LABELS,
   formatPublicationDateRange,

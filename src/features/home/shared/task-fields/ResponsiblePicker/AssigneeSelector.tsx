@@ -1,7 +1,7 @@
-import type { Project } from "../../../../../core/interfaces/task.interface";
-import { avatarFor } from "../../../../../shared/avatarUtils";
-import SuccessIcon from "../../../../../shared/icons/SuccessIcon";
-import UserIcon from "../../../../../shared/icons/UserIcon";
+﻿import type { Project } from "../../../../../core/interfaces/task.interface";
+import { avatarFor } from "../../../../../shared/components/Avatar/avatarUtils";
+import SuccessIcon from "../../../../../shared/icons/feedback/SuccessIcon";
+import UserIcon from "../../../../../shared/icons/user/UserIcon";
 
 export default function AssigneeSelector({
   project,

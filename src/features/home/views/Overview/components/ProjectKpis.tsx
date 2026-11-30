@@ -1,8 +1,8 @@
 import ActivityIcon from "../../../../../shared/icons/ActivityIcon";
-import AlertIcon from "../../../../../shared/icons/AlertIcon";
+import AlertIcon from "../../../../../shared/icons/states/AlertIcon";
 import ClockIcon from "../../../../../shared/icons/ClockIcon";
 import HourglassIcon from "../../../../../shared/icons/HourglassIcon";
-import CheckIcon from "../../../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../../../shared/icons/states/CheckIcon";
 
 function formatMinutes(minutes: number): string {
   if (!minutes || minutes <= 0) return "0h";

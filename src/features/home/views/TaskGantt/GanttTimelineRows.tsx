@@ -6,7 +6,7 @@ import type { useGanttConnection } from "./useGanttConnection";
 import { missingGanttDates } from "./ganttSceneGeometry";
 import { taskAssignees } from "../../utils/taskAssignees";
 import GanttBarControls from "./GanttBarControls";
-import Avatar from "../../../../shared/Avatar";
+import Avatar from "../../../../shared/components/Avatar/Avatar";
 interface Model {
   rows: ConnectionRow[];
   header: number;
@@ -119,7 +119,8 @@ export default function GanttTimelineRows({ model: m }: { model: Model }) {
                   name={person.name}
                   title={person.name}
                   aria-label={person.name}
-                  className="size-6 rounded-full bg-sky-600! text-[10px] text-neutral-100!"
+                  size="sm"
+                  className="rounded-full bg-sky-600! text-neutral-100!"
                 />
               )}
               <button

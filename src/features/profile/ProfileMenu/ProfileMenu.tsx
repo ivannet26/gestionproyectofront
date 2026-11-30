@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import LogoutIcon from "../../../shared/icons/LogoutIcon";
 import SettingsIcon from "../../../shared/icons/SettingsIcon";
-import Avatar from "../../../shared/Avatar";
+import Avatar from "../../../shared/components/Avatar/Avatar";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import { roleLabel } from "../../auth/roles";
 
@@ -37,7 +37,8 @@ function ProfileMenu({ user, onLogout, isCollapsed }: ProfileMenuProps) {
       >
         <Avatar
           name={user.name}
-          className="size-8 rounded-full text-xs"
+          size="lg"
+          className="rounded-full"
           aria-hidden="true"
         />
         {!isCollapsed && (

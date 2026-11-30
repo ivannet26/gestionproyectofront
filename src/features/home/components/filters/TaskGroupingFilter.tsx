@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import CheckIcon from "../../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../../shared/icons/states/CheckIcon";
 import StackIcon from "../../../../shared/icons/StackIcon";
 import type { TaskGroupingMode, TaskGroupingPreferences } from "../../types";
 

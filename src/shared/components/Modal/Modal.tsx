@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef } from "react";
+﻿import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
-import XIcon from "../../icons/XIcon";
+import XIcon from "../../icons/actions/XIcon";
 
 interface ModalProps {
   title: string;
@@ -43,7 +43,7 @@ export default function Modal({
   }, []);
 
   let sizeClasses = "max-w-2xl";
-  if (compact) sizeClasses = "max-w-md";
+  if (compact) sizeClasses = "max-w-xl";
   if (wide) sizeClasses = "max-w-3xl";
   if (taskComposer || projectComposer)
     sizeClasses =

@@ -3,7 +3,7 @@ import type { IconProps } from "../../icons/types";
 import FileIcon from "../../icons/FileIcon";
 import FolderIcon from "../../icons/FolderIcon";
 import ProjectsIcon from "../../icons/ProjectsIcon";
-import TeamsIcon from "../../icons/TeamsIcon";
+import TeamsIcon from "../../icons/user/TeamsIcon";
 
 interface EmptyStateProps {
   iconName: EmptyStateIconName;

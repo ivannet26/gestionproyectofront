@@ -1,5 +1,5 @@
-import type { SelectHTMLAttributes } from "react";
-import ChevronDownIcon from "../../icons/ChevronIcon";
+﻿import type { SelectHTMLAttributes } from "react";
+import ChevronDownIcon from "../../icons/nav/ChevronIcon";
 
 export default function Select({
   className = "",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Modal from "../../shared/components/Modal/Modal";
-import UserIcon from "../../shared/icons/UserIcon";
+import UserIcon from "../../shared/icons/user/UserIcon";
 import SparkleIcon from "../../shared/icons/SparkleIcon";
 import BriefcaseIcon from "../../shared/icons/BriefcaseIcon";
 import ProfileSettings from "./ProfileSettings";
