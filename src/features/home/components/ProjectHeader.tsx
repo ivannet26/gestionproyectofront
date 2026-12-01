@@ -10,9 +10,9 @@ import SettingsIcon from "../../../shared/icons/SettingsIcon";
 import StackIcon from "../../../shared/icons/StackIcon";
 import StarIcon from "../../../shared/icons/StarIcon";
 import TeamsIcon from "../../../shared/icons/user/TeamsIcon";
+import TablerIcon from "../../../shared/icons/TablerIcon";
 import { projectPath } from "../../../routes";
 import type { Project } from "../../../core/interfaces/task.interface";
-import TablerIcon from "../../../shared/icons/TablerIcon";
 
 const VIEWS = [
   { id: "lista", label: "Lista", Icon: FileIcon, color: "bg-sky-500" },
@@ -44,7 +44,8 @@ export default function ProjectHeader({
   pending = false,
 }: ProjectHeaderProps) {
   const areaName = project.areas?.[0]?.name ?? "Área no disponible";
-  const currentView = VIEWS.find((v) => v.id === viewKey)?.label ?? "Lista";
+  const activeView = VIEWS.find((v) => v.id === viewKey) ?? VIEWS[0];
+  const ActiveViewIcon = activeView.Icon;
 
   return (
     <SectionHeader
@@ -53,21 +54,22 @@ export default function ProjectHeader({
           <ol className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <li className="flex items-center gap-1 text-neutral-600 dark:text-neutral-400">
               <BuildingIcon className="size-4 shrink-0" />
-              <span className="truncate">{areaName}</span>
+              <span className="truncate font-normal">{areaName}</span>
             </li>
-            <li className="flex items-center gap-1">
+            <li className="flex min-w-0 items-center gap-1 text-neutral-600 dark:text-neutral-400">
               <ChevronDownIcon className="size-4 shrink-0 -rotate-90 text-neutral-400" />
               <FolderIcon className="size-4 shrink-0" fill={false} />
               <Link
                 to={projectPath(project.id)}
-                className="min-w-0 truncate hover:underline"
+                className="truncate font-normal"
               >
                 {project.name}
               </Link>
             </li>
             <li className="flex shrink-0 items-center gap-1 text-neutral-700 dark:text-neutral-200">
               <ChevronDownIcon className="size-4 shrink-0 -rotate-90 text-neutral-400" />
-              <span>{currentView}</span>
+              <ActiveViewIcon className="size-4 shrink-0" />
+              <span>{activeView.label}</span>
             </li>
             <li className="shrink-0">
               <button

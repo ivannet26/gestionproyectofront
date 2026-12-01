@@ -23,7 +23,7 @@
 - Reutilizar `shared/` (`Button`, `Input`, `Form`, `Modal`, `Toast`, `icons`) antes de escribir controles o estilos. `button` y `[role="button"]` ya tienen `cursor-pointer` por la base de `src/index.css`; no repetir la clase.
 - Un único `Button`: `variant="primary"` (por defecto) o `"secondary"`, y `size="base"` (por defecto) o `"sm"`. `size` solo cambia padding/layout; los colores dependen solo del `variant`. En headers de sección usar `size="sm"`.
 - className cortas y estáticas; heredar del contenedor; sin constantes de estilos ni interpolación compleja. Dark mode con variantes `dark:` equivalentes; sin hojas CSS alternativas.
-- Atributos HTML solo funcionales (`disabled`, `onClick`, `className`, `aria-*`); `aria-label` solo en controles sin texto visible (botón de icono o enlace con imagen); no `title` salvo petición explícita.
+- Atributos HTML solo funcionales (`disabled`, `onClick`, `className`); sin atributos SEO innecesarios. Se permiten únicamente `title` (en iconos o elementos informativos) y `aria-label` en imágenes o controles sin texto visible (y `aria-busy` en carga).
 - Prohibido `uppercase` (ni CSS ni texto forzado): el contenido se muestra siempre con su capitalización original.
 
 ## 3. React

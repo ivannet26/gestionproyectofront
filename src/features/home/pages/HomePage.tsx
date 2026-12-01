@@ -21,7 +21,6 @@ export default function HomePage() {
     project,
     setProject,
     toggleFavorite,
-    updateMemberRole,
     addParticipants,
     favoritePending,
   } = useProject(Number(projectId));
@@ -90,12 +89,7 @@ export default function HomePage() {
         {viewKey === "tablero" && (
           <BoardView project={project} onProjectChange={setProject} />
         )}
-        {viewKey === "overview" && (
-          <OverviewView
-            project={project}
-            onMemberRoleChange={updateMemberRole}
-          />
-        )}
+        {viewKey === "overview" && <OverviewView project={project} />}
         {viewKey === "gantt" && (
           <GanttView project={project} onProjectChange={setProject} />
         )}

@@ -179,7 +179,7 @@ function TaskTable({
                           className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500"
                           fill
                         />
-                        <span className="min-w-0 truncate text-neutral-700 hover:underline dark:text-neutral-200">
+                        <span className="min-w-0 truncate text-neutral-700  dark:text-neutral-200">
                           {task.name}
                         </span>
                       </Link>

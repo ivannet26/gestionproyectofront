@@ -28,7 +28,7 @@ export default function AreaProjectsTable({
       render: (project) => (
         <Link
           to={`/proyectos/${project.id}`}
-          className="block min-w-0 truncate text-neutral-800 hover:underline dark:text-neutral-100"
+          className="block min-w-0 truncate text-neutral-800  dark:text-neutral-100"
         >
           {project.name}
         </Link>

@@ -396,7 +396,7 @@ export default function TaskRelations({
             </span>
             <button
               type="button"
-              className="min-w-0 flex-1 cursor-pointer break-words rounded-md px-1 py-1 text-left text-neutral-700 dark:text-neutral-100 hover:underline"
+              className="min-w-0 flex-1 cursor-pointer break-words rounded-md px-1 py-1 text-left text-neutral-700 dark:text-neutral-100 "
               onClick={() =>
                 onNavigate({
                   projectId: target.projectId,

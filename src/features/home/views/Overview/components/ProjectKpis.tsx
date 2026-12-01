@@ -1,189 +1,49 @@
-import ActivityIcon from "../../../../../shared/icons/ActivityIcon";
-import AlertIcon from "../../../../../shared/icons/states/AlertIcon";
-import ClockIcon from "../../../../../shared/icons/ClockIcon";
-import HourglassIcon from "../../../../../shared/icons/HourglassIcon";
-import CheckIcon from "../../../../../shared/icons/states/CheckIcon";
-
-function formatMinutes(minutes: number): string {
-  if (!minutes || minutes <= 0) return "0h";
-  const hours = Math.floor(minutes / 60);
-  const remMin = minutes % 60;
-  if (hours === 0) return `${remMin}m`;
-  if (remMin === 0) return `${hours}h`;
-  return `${hours}h ${remMin}m`;
-}
+import type { ProjectChartsSummary } from "../../../../../core/interfaces/projectOverview.interface";
+import { buildKpiItems } from "../utils/kpiItems";
 
 interface Props {
-  summary: {
-    total_tasks?: number;
-    completion_percent: number;
-    completed_tasks: number;
-    average_progress: number;
-    in_progress_tasks: number;
-    not_started_tasks: number;
-    closed_tasks: number;
-    overdue_tasks?: number;
-    estimated_minutes_completed: number;
-    estimated_minutes_total: number;
-  };
+  summary: ProjectChartsSummary;
 }
 
 export default function ProjectKpis({ summary }: Props) {
-  const totalTasks = summary.total_tasks || 1;
-  const completionPercent = Math.min(
-    100,
-    Math.round(summary.completion_percent),
-  );
-  const activePercent = Math.min(
-    100,
-    Math.round((summary.in_progress_tasks / totalTasks) * 100),
-  );
-
-  const overdueCount = summary.overdue_tasks ?? 0;
-  const onTimePercent = Math.max(
-    0,
-    100 - Math.round((overdueCount / totalTasks) * 100),
-  );
-
-  const hasEstimatedTime = summary.estimated_minutes_total > 0;
-  const estimatedConsumedPercent = hasEstimatedTime
-    ? Math.min(
-        100,
-        Math.round(
-          (summary.estimated_minutes_completed /
-            summary.estimated_minutes_total) *
-            100,
-        ),
-      )
-    : 0;
+  const items = buildKpiItems(summary);
 
   return (
-    <section
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-      aria-label="Indicadores clave"
-    >
-      {/* KPI 1: Avance Global */}
-      <article className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="text-xs  text-neutral-600 dark:text-neutral-400">
-          Avance global
-        </h3>
-        <div className="my-2">
-          <div className="flex items-center gap-1.5 text-xl  text-neutral-700 dark:text-neutral-100">
-            <ActivityIcon className="size-4 shrink-0 text-green-600 dark:text-green-400" />
-            {completionPercent}%
-            <small className="text-xs  text-neutral-500">
-              ({summary.completed_tasks}/{summary.total_tasks} tareas)
-            </small>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-            <div
-              className="h-full bg-green-500"
-              style={{ width: `${completionPercent}%` }}
-            />
-          </div>
-        </div>
-        <p className="text-xs text-neutral-500">
-          Progreso medio: {Math.round(summary.average_progress)}%
-        </p>
-      </article>
-
-      {/* KPI 2: Tareas Activas */}
-      <article className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="text-xs  text-neutral-600 dark:text-neutral-400">
-          Tareas activas
-        </h3>
-        <div className="my-2">
-          <div className="flex items-center gap-1.5 text-xl  text-neutral-700 dark:text-neutral-100">
-            <ClockIcon className="size-4 shrink-0 text-blue-600 dark:text-blue-400" />
-            {summary.in_progress_tasks}
-            <small className="text-xs  text-neutral-500">
-              ({activePercent}% del total)
-            </small>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-            <div
-              className="h-full bg-blue-500"
-              style={{ width: `${activePercent}%` }}
-            />
-          </div>
-        </div>
-        <p className="text-xs text-neutral-500">
-          {summary.not_started_tasks} sin iniciar · {summary.closed_tasks}{" "}
-          cerradas
-        </p>
-      </article>
-
-      {/* KPI 3: Riesgo de Plazos */}
-      <article
-        className={`flex flex-col justify-between rounded-xl border p-3 ${
-          overdueCount > 0
-            ? "border-yellow-200 bg-yellow-50/50 dark:border-yellow-900/50 dark:bg-yellow-950/20"
-            : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
-        }`}
-      >
-        <h3 className="text-xs  text-neutral-600 dark:text-neutral-400">
-          Riesgo de plazos
-        </h3>
-        <div className="my-2">
-          <div
-            className={`flex items-center gap-1.5 text-xl  ${
-              overdueCount > 0
-                ? "text-yellow-800 dark:text-yellow-300"
-                : "text-neutral-700 dark:text-neutral-100"
-            }`}
-          >
-            {overdueCount > 0 ? (
-              <AlertIcon className="size-4 shrink-0 text-yellow-600 dark:text-yellow-400" />
-            ) : (
-              <CheckIcon className="size-4 shrink-0 text-green-600 dark:text-green-400" />
-            )}
-            {overdueCount}
-            <small className="text-xs  text-neutral-500">
-              {overdueCount === 1 ? "vencida" : "vencidas"}
-            </small>
-          </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-            <div
-              className={`h-full ${overdueCount > 0 ? "bg-yellow-500" : "bg-green-500"}`}
-              style={{ width: `${onTimePercent}%` }}
-            />
-          </div>
-        </div>
-        <p
-          className={`text-xs ${overdueCount > 0 ? " text-yellow-700 dark:text-yellow-400" : "text-neutral-500"}`}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map(({ label, value, detail, progress, accentBar, footer, Icon }) => (
+        <div
+          key={label}
+          className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
         >
-          {overdueCount > 0
-            ? `${onTimePercent}% a tiempo`
-            : "100% entregas a tiempo"}
-        </p>
-      </article>
-
-      {/* KPI 4: Esfuerzo Estimado */}
-      <article className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="text-xs  text-neutral-600 dark:text-neutral-400">
-          Esfuerzo estimado
-        </h3>
-        <div className="my-2">
-          <div className="flex items-center gap-1.5 text-xl  text-neutral-700 dark:text-neutral-100">
-            <HourglassIcon className="size-4 shrink-0 text-blue-600 dark:text-blue-400" />
-            {formatMinutes(summary.estimated_minutes_completed)}
-            <small className="text-xs  text-neutral-500">
-              de {formatMinutes(summary.estimated_minutes_total)}
-            </small>
+          <div className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+            <Icon className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
+            <span>{label}</span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-            <div
-              className="h-full bg-blue-500"
-              style={{ width: `${estimatedConsumedPercent}%` }}
-            />
+          <div className="my-2.5">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-lg font-medium tabular-nums text-neutral-800 dark:text-neutral-100">
+                {value}
+              </span>
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                {detail}
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+              <div
+                className={
+                  accentBar
+                    ? "h-full rounded-full bg-[var(--accent-btn)]"
+                    : "h-full rounded-full bg-neutral-400 dark:bg-neutral-600"
+                }
+                style={{ width: `${progress}%` }}
+              />
+            </div>
           </div>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            {footer}
+          </p>
         </div>
-        <p className="text-xs text-neutral-500">
-          {hasEstimatedTime
-            ? `${estimatedConsumedPercent}% completado`
-            : "Sin estimación"}
-        </p>
-      </article>
-    </section>
+      ))}
+    </div>
   );
 }
