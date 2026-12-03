@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router";
-import FlagIcon from "../../../../shared/icons/FlagIcon";
+import { useState } from "react";
+import BarToggle from "../../../../shared/components/BarToggle";
 import { getIcon } from "../../../../shared/icons/icon-catalog";
 import { projectPath } from "../../../../routes";
 import { usePriorityTasks } from "./usePriorityTasks";
@@ -13,44 +14,57 @@ function selectedProjectId(pathname: string): number | null {
 }
 
 export default function SidebarHighlights() {
+  const [collapsed, setCollapsed] = useState(false);
   const { pathname } = useLocation();
   const projectId = selectedProjectId(pathname);
   const { tasks, isLoading } = usePriorityTasks(projectId);
 
   return (
-    <footer className="flex items-center gap-2 border-t border-neutral-200 bg-neutral-50 p-1.5 text-xs font-medium text-neutral-600 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
-      <span className="flex shrink-0 items-center gap-1.5 rounded-md  bg-white px-2 py-1.5 dark:bg-neutral-900">
-        <FlagIcon className="size-4 shrink-0" />
-        {tasks.length} {tasks.length === 1 ? "Prioridad" : "Prioridades"}
-      </span>
+    <footer
+      aria-label="Prioridades"
+      data-collapsed={collapsed}
+      className="group/bar flex shrink-0 items-center gap-2 border-t border-neutral-200 bg-neutral-50 p-1.5 text-xs font-medium text-neutral-600 data-[collapsed=true]:py-0 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400"
+    >
+      <BarToggle
+        bar="priorities"
+        count={tasks.length}
+        collapsed={collapsed}
+        onToggle={() => setCollapsed((current) => !current)}
+      />
+      {!collapsed && (
+        <ul className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+          {isLoading ? (
+            <SidebarHighlightsSkeleton />
+          ) : (
+            tasks.map(({ id, projectId, name, state_name, state_tema }) => {
+              const Icon = getIcon(state_tema?.icono);
 
-      <ul className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
-        {isLoading ? (
-          <SidebarHighlightsSkeleton />
-        ) : (
-          tasks.map(({ id, projectId, name, state_name, state_tema }) => {
-            const Icon = getIcon(state_tema?.icono);
-
-            return (
-              <li data-task-id={id} data-project-id={projectId} key={id} className="shrink-0">
-                <Link
-                  to={`${projectPath(projectId)}?tarea=${id}`}
-                  title={state_name}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-md  bg-white px-2 py-1.5 hover:bg-neutral-100 dark:bg-neutral-900 dark:hover:bg-neutral-800"
+              return (
+                <li
+                  data-task-id={id}
+                  data-project-id={projectId}
+                  key={id}
+                  className="shrink-0"
                 >
-                  <span
-                    style={{ color: state_tema?.color ?? "#525252" }}
-                    className="inline-flex shrink-0"
+                  <Link
+                    to={`${projectPath(projectId)}?tarea=${id}`}
+                    title={state_name}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-md  bg-white px-2 py-1.5 hover:bg-neutral-100 dark:bg-neutral-900 dark:hover:bg-neutral-800"
                   >
-                    <Icon className="size-4" fill />
-                  </span>
-                  <span className="max-w-40 truncate">{name}</span>
-                </Link>
-              </li>
-            );
-          })
-        )}
-      </ul>
+                    <span
+                      style={{ color: state_tema?.color ?? "#525252" }}
+                      className="inline-flex shrink-0"
+                    >
+                      <Icon className="size-4" fill />
+                    </span>
+                    <span className="max-w-40 truncate">{name}</span>
+                  </Link>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      )}
     </footer>
   );
 }

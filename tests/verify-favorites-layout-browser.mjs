@@ -76,6 +76,20 @@ try {
     );
     await toggle.press("Enter");
     assert.deepEqual(await metrics(), initial);
+    const priorities = page
+      .getByRole("contentinfo", { name: "Prioridades" })
+      .getByRole("button", { name: /prioridades$/ });
+    await priorities.hover();
+    assert.deepEqual(await metrics(), initial);
+    assert.ok(await priorities.locator("svg").last().isVisible());
+    await priorities.click();
+    const bottomFolded = await metrics();
+    assert.deepEqual(bottomFolded.bar, initial.bar);
+    assert.equal(bottomFolded.footer.height, folded.bar.height);
+    assert.equal(bottomFolded.main.height, folded.main.height);
+    assert.equal(bottomFolded.grid.width, initial.grid.width);
+    await priorities.press("Space");
+    assert.deepEqual(await metrics(), initial);
     console.log(
       "Favoritos abierta/plegada, alto de Prioridades",
       initial.bar.height,
@@ -110,6 +124,20 @@ try {
     await page.reload();
     await page.setViewportSize({ width: 960, height: 750 });
     await check();
+    for (const view of ["Lista", "Tablero", "Overview"]) {
+      await page.getByRole("link", { name: view, exact: true }).click();
+      const main = page.locator("main").first();
+      const before = await main.boundingBox();
+      await page.getByRole("button", { name: "Plegar prioridades" }).click();
+      const after = await main.boundingBox();
+      assert.equal(after.y, before.y);
+      assert.equal(after.width, before.width);
+      assert.equal(after.height - before.height, 28);
+      await page
+        .getByRole("button", { name: "Mostrar prioridades" })
+        .press("Enter");
+      assert.deepEqual(await main.boundingBox(), before);
+    }
   }
 } finally {
   await browser.close();
