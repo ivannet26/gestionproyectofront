@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import FolderIcon from "../../../shared/icons/FolderIcon";
 import ListIcon from "../../../shared/icons/nav/ListIcon";
+import FavoritesToggle from "./FavoritesToggle";
 import XIcon from "../../../shared/icons/actions/XIcon";
 import type { Favorite } from "../../../core/services/quickTaskService";
 
@@ -87,20 +88,17 @@ export default function FavoritesBar({
   return (
     <nav
       aria-label="Favoritos"
-      className="relative flex shrink-0 items-start border-b border-neutral-200 px-2 text-neutral-700 dark:border-neutral-700 dark:text-neutral-200"
+      data-collapsed={collapsed}
+      className="group/favorites relative flex shrink-0 items-center gap-2 border-b border-neutral-200 bg-neutral-50 p-1.5 text-neutral-700 data-[collapsed=true]:py-0 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200"
     >
-      <button
-        className="w-6 shrink-0 cursor-pointer text-xs"
-        aria-label={collapsed ? "Mostrar favoritos" : "Plegar favoritos"}
-        title={collapsed ? "Mostrar favoritos" : "Plegar favoritos"}
-        aria-expanded={!collapsed}
-        onClick={() => {
-          setCollapsed(!collapsed);
+      <FavoritesToggle
+        collapsed={collapsed}
+        count={items.length}
+        onToggle={() => {
+          setCollapsed((current) => !current);
           setOpen(false);
         }}
-      >
-        {collapsed ? "⌄" : "⌃"}
-      </button>
+      />
       {!collapsed && (
         <div ref={row} className="flex h-7 min-w-0 flex-1 items-center">
           <div
