@@ -181,7 +181,7 @@ export default function GanttRangeDialog({
           >
             Cancelar
           </button>
-          <Button type="submit" size="sm" disabled={busy || editor.blocked}>
+          <Button type="submit" className="py-1!" disabled={busy || editor.blocked}>
             {busy ? "Guardando…" : "Guardar"}
           </Button>
         </div>
