@@ -1,9 +1,9 @@
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import FlagIcon from "../../../../shared/icons/FlagIcon";
 import RelationIcon from "../../../../shared/icons/RelationIcon";
-import UserIcon from "../../../../shared/icons/UserIcon";
-import CheckIcon from "../../../../shared/icons/CheckIcon";
-import EditIcon from "../../../../shared/icons/EditIcon";
+import UserIcon from "../../../../shared/icons/user/UserIcon";
+import CheckIcon from "../../../../shared/icons/states/CheckIcon";
+import EditIcon from "../../../../shared/icons/actions/EditIcon";
 
 export const ganttNameColumn = { id: "text", label: "Nombre", width: 250, icon: EditIcon } as const;
 export const ganttFieldsButtonWidth = 32;

@@ -20,6 +20,7 @@ export default function TaskEditDialog({
       project={controller.project}
       catalogs={controller.catalogs}
       task={task}
+      blocked={edit.editor.blocked}
       parent={controller.tasks.find((item) => item.id === task.parent_id)}
       onSubmit={edit.save}
       onClose={onClose}

@@ -1,14 +1,15 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, useParams } from "react-router";
 import NotAvailable from "../layout/NotAvailable/NotAvailable";
 import Button from "../../shared/components/Button/Button";
-import PlusIcon from "../../shared/icons/PlusIcon";
+import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import BuildingIcon from "../../shared/icons/BuildingIcon";
-import UserIcon from "../../shared/icons/UserIcon";
-import ChevronDownIcon from "../../shared/icons/ChevronIcon";
-import Avatar from "../../shared/Avatar";
-import TeamMembersModal from "../organizations/Teams/TeamMembersModal";
-import { useTeamDetail } from "../organizations/Teams/useTeamDetail";
+import UserIcon from "../../shared/icons/user/UserIcon";
+import ChevronDownIcon from "../../shared/icons/nav/ChevronIcon";
+import Avatar from "../../shared/components/Avatar/Avatar";
+import TeamMembersModal from "../organization/teams/TeamMembersModal";
+import { useTeamDetail } from "../organization/teams/useTeamDetail";
+import { useAuth } from "../../hooks/useAuth";
 import TeamMembersPanel from "./TeamMembersPanel";
 import TeamDetailSkeleton from "./TeamDetailSkeleton";
 
@@ -17,8 +18,10 @@ interface TeamDetailPageProps {
 }
 
 export default function TeamDetailPage({
-  canManage = false,
+  canManage: propCanManage,
 }: TeamDetailPageProps) {
+  const { isAdmin } = useAuth();
+  const canManage = propCanManage ?? isAdmin;
   const { teamId } = useParams();
   const [adding, setAdding] = useState(false);
   const { team, members, removing, refetch, removeMember, isLoading } =
@@ -30,7 +33,7 @@ export default function TeamDetailPage({
   return (
     <main
       id="main-content"
-      className="min-h-full text-neutral-800 dark:text-neutral-100"
+      className="min-h-full text-neutral-700 dark:text-neutral-100"
     >
       <header className="-mx-4 -mt-4 mb-3 border-b border-neutral-200 dark:border-neutral-800">
         <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
@@ -43,10 +46,10 @@ export default function TeamDetailPage({
             >
               <ChevronDownIcon className="size-4 rotate-90" />
             </Link>
-            <Avatar name={team.name} className="size-8 rounded-md text-xs" />
+            <Avatar name={team.name} size="lg" className="rounded-md" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="m-0 truncate text-sm  text-neutral-800 dark:text-neutral-100">
+                <h1 className="m-0 truncate text-sm  text-neutral-700 dark:text-neutral-100">
                   {team.name}
                 </h1>
                 <span

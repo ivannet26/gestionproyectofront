@@ -1,10 +1,10 @@
-import { useMemo } from "react";
+﻿import { useMemo } from "react";
 import type { Project, Task } from "../../types";
 import type { useTaskGantt } from "./useTaskGantt";
 import { ganttProjectSummary } from "./ganttProjectSummary";
 import { GanttIconButton } from "./GanttControl";
-import PlusIcon from "../../../../shared/icons/PlusIcon";
-import ChevronIcon from "../../../../shared/icons/ChevronIcon";
+import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
+import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
 
 export default function GanttProjectRow({
   project,

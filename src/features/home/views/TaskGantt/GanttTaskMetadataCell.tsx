@@ -8,10 +8,10 @@ import { StateLabel } from "../../shared/TaskCell";
 import TaskDateValue from "../../shared/task-fields/TaskDateValue";
 import { taskDueGroup } from "../../utils/taskGrouping";
 import { taskAssignees } from "../../utils/taskAssignees";
-import Avatar from "../../../../shared/Avatar";
+import Avatar from "../../../../shared/components/Avatar/Avatar";
 import Tooltip from "../../../../shared/Tooltip";
 import FlagIcon from "../../../../shared/icons/FlagIcon";
-import UserIcon from "../../../../shared/icons/UserIcon";
+import UserIcon from "../../../../shared/icons/user/UserIcon";
 import RelationIcon from "../../../../shared/icons/RelationIcon";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import { priorityTones } from "../../../../shared/priorityTones";
@@ -58,7 +58,7 @@ export function taskMetadataCell(column: GanttColumnId): NonNullable<IColumnConf
         <Tooltip label={people.map(person => person.name).join(", ") || "Sin persona asignada"}>
           {id => <span tabIndex={0} aria-describedby={id} className="inline-flex items-center gap-0.5 rounded-sm">
             {people.length ? people.slice(0, 2).map(person => (
-              <Avatar key={person.id} name={person.name} className="size-5 rounded-full text-xs" />
+              <Avatar key={person.id} name={person.name} size="xs" className="rounded-full text-xs" />
             )) : <UserIcon className="size-4 text-neutral-400 dark:text-neutral-500" />}
             {people.length > 2 && <span className="tabular-nums">+{people.length - 2}</span>}
           </span>}

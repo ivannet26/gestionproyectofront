@@ -1,11 +1,11 @@
-import type {
+﻿import type {
   PublicationFilters,
   PublicationProject,
   PublicationStateCode,
 } from "../../../core/interfaces/publication.interface";
 import Input from "../../../shared/components/Input/Input";
 import Select from "../../../shared/components/Select/Select";
-import SearchIcon from "../../../shared/icons/SearchIcon";
+import SearchIcon from "../../../shared/icons/actions/SearchIcon";
 import { PUBLICATION_STATE_LABELS } from "../utils/publication";
 
 interface PublicationsFiltersProps {

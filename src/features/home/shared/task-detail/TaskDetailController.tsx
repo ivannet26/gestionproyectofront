@@ -32,15 +32,9 @@ export default function TaskDetailController({
     onEdit: () => setEditing(true),
     onClose: controller.close,
   };
-
-  if (editing && detail.task)
-    return (
-      <TaskEditDialog
-        controller={controller}
-        task={detail.task}
-        onUpdated={detail.acceptTask}
-        onClose={() => setEditing(false)}
-      />
-    );
+  if (editing && detail.task?.permissions.edit) {
+    return <TaskEditDialog key={detail.task.id} controller={controller} task={detail.task}
+      onUpdated={detail.acceptTask} onClose={() => setEditing(false)} />;
+  }
   return <TaskDetailModal model={model} />;
 }

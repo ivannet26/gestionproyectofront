@@ -642,47 +642,55 @@ test("equivalent property order retains the same pending intention and calendar 
   await first;
 });
 
-test("Gantt shared dialog captures its opening revision and submits both changed dates once", async () => {
+async function ganttRangeHarness(update) {
   const harness = hooks();
-  const env = await setup({ react: harness.react });
-  harness.provide(env.sync);
-  const { useGanttDialog } = await env.namespace(
-    "views/TaskGantt/useGanttDialog.ts",
-  );
-  let source = task(),
-    closed = 0;
-  const view = {
-    action: { kind: "edit", taskId: 7 },
-    tasks: [source],
-    acceptTask() {},
-    setAction() {
-      closed++;
+  const env = await setup({
+    react: harness.react,
+    update,
+    mocks: {
+      "../../../../shared/components/Button/Button": { default: "button" },
+      "../../shared/task-fields/useTaskProperty": {
+        useTaskProperty: () => ({ panel: { current: null }, trigger: {}, close() {} }),
+      },
+      "../../shared/task-fields/taskDates": { taskCreationDay: () => "2026-10-07" },
+      "../../utils/formErrors": { apiFieldErrors: () => ({}) },
+      "./GanttControl": { ganttControl: "" },
+      "./GanttRangeFields": { default: "fields" },
+      "../../shared/CalendarEditFeedback": { default: "feedback" },
     },
-    saveTask() {
-      throw Error("Uncoordinated save");
-    },
-  };
-  const render = () =>
-    harness.render(() =>
-      useGanttDialog({ id: 1 }, { ...view, tasks: [source] }),
-    );
-  render();
-  source = task({ calendar_revision: "9", name: "Nombre remoto" });
-  await render().controller.saveTask({
-    name: "Tarea QA",
-    description: "Conservar",
-    start_date: "2026-10-08",
-    due_date: "2026-10-08",
   });
-  assert.equal(env.calls.length, 1);
-  assert.equal(env.calls[0].data.expected_calendar_revision, "1");
-  assert.deepEqual(Object.keys(env.calls[0].data).sort(), [
-    "calendar_intent_id",
-    "due_date",
-    "expected_calendar_revision",
-    "start_date",
-  ]);
-  assert.equal(closed, 1);
+  env.context.document = { addEventListener() {}, removeEventListener() {} };
+  env.context.requestAnimationFrame = () => {};
+  harness.provide(env.sync);
+  const { default: Dialog } = await env.namespace("views/TaskGantt/GanttRangeDialog.tsx");
+  let source = task(), closed = 0;
+  const render = () => harness.render(() => Dialog({
+    task: source, props: { project: { id: 4 }, tasks: [], onCreated() {} },
+    anchor: { field: "start", node: { closest: () => null } }, onClose: () => { closed++; },
+  }));
+  const form = () => render().props.children;
+  const fields = () => form().props.children[1].props.children[0].props.fields;
+  render();
+  fields().start.change("2026-10-08");
+  fields().end.change("2026-10-08");
+  return {
+    env, render, closed: () => closed, replace: value => { source = value; },
+    submit: () => form().props.onSubmit({ preventDefault() {} }), unmount: harness.unmount,
+  };
+}
+
+test("Gantt range keeps its opening revision and submits both changed dates once", async () => {
+  const h = await ganttRangeHarness();
+  h.replace(task({ calendar_revision: "9", name: "Nombre remoto" }));
+  h.submit();
+  h.submit();
+  await flush();
+  assert.equal(h.env.calls.length, 1);
+  const { calendar_intent_id, ...data } = h.env.calls[0].data;
+  assert.ok(calendar_intent_id);
+  assert.deepEqual(data, { expected_calendar_revision: "1", start_date: "2026-10-08", due_date: "2026-10-08" });
+  assert.equal(h.closed(), 1);
+  h.unmount();
 });
 
 test("explicit reapplication keeps the original field selection and never resends an untouched old endpoint", async () => {
@@ -763,32 +771,15 @@ test("a completed save from an unmounted editor cannot close or act on its repla
   await assert.rejects(saving, env.syncModule.StaleTaskResponse);
 });
 
-test("Gantt dialog remains busy during its coordinated save and cannot close a replacement editor", async () => {
-  const wait = deferred(),
-    harness = hooks(),
-    env = await setup({ react: harness.react, update: () => wait.promise });
-  harness.provide(env.sync);
-  const { useGanttDialog } = await env.namespace(
-    "views/TaskGantt/useGanttDialog.ts",
-  );
-  let closed = 0;
-  const view = {
-    action: { kind: "edit", taskId: 7 },
-    tasks: [task()],
-    busy: false,
-    acceptTask() {},
-    setAction() {
-      closed++;
-    },
-  };
-  const render = () => harness.render(() => useGanttDialog({ id: 1 }, view));
-  render();
-  const saving = render().controller.saveTask({ due_date: null });
+test("Gantt range stays busy during save and cannot close a replacement editor", async () => {
+  const wait = deferred();
+  const h = await ganttRangeHarness(() => wait.promise);
+  h.submit();
   await flush();
-  assert.equal(render().controller.busy, true);
-  assert.equal(env.calls.length, 1);
-  harness.unmount();
-  wait.resolve(task({ due_date: null, calendar_revision: "2" }));
-  await assert.rejects(saving, env.syncModule.StaleTaskResponse);
-  assert.equal(closed, 0);
+  assert.equal(h.render().props["aria-busy"], true);
+  assert.equal(h.env.calls.length, 1);
+  h.unmount();
+  wait.resolve(task({ calendar_revision: "2" }));
+  await flush();
+  assert.equal(h.closed(), 0);
 });

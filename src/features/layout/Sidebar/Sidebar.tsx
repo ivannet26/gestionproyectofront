@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import ProfileMenu from "../../profile/ProfileMenu/ProfileMenu";
 import InviteButton from "./InviteButton/InviteButton";
+import ChevronIcon from "../../../shared/icons/nav/ChevronIcon";
 import type { NavModule } from "../../../routes";
 import gmLogoSmall from "../../../assets/gm-logo-small.png";
 
@@ -11,6 +12,8 @@ interface SidebarProps {
   user: SessionUser | null;
   onLogout: () => void;
   onSectionSelect: () => void;
+  isNavOpen?: boolean;
+  onToggleNav?: () => void;
 }
 
 export default function Sidebar({
@@ -19,60 +22,76 @@ export default function Sidebar({
   user,
   onLogout,
   onSectionSelect,
+  isNavOpen = true,
+  onToggleNav,
 }: SidebarProps) {
   const canManage = user?.permissions.manage_accounts ?? false;
 
   return (
-    <aside className="flex w-15 shrink-0 flex-col items-center gap-2 rounded-lg bg-neutral-950 dark:bg-neutral-900 p-2 max-md:w-full max-md:flex-row max-md:justify-between">
-      <Link
-        to="/"
-        onClick={onSectionSelect}
-        className="flex size-9 shrink-0 cursor-pointer items-center justify-center"
-        aria-label="Ir al inicio"
-      >
-        <img src={gmLogoSmall} alt="" className="h-7 w-auto" />
-      </Link>
+    <aside className="sidebar-solid flex w-14 shrink-0 flex-col items-center gap-2 rounded-lg py-3 max-md:w-full max-md:flex-row max-md:justify-between">
+      {isNavOpen ? (
+        <Link
+          to="/"
+          onClick={onSectionSelect}
+          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white border-b border-neutral-200 dark:border-neutral-700"
+        >
+          <span
+            className="size-5.5 shrink-0 bg-(--accent-sidebar)"
+            style={{
+              mask: `url(${gmLogoSmall}) no-repeat center / contain`,
+              WebkitMask: `url(${gmLogoSmall}) no-repeat center / contain`,
+            }}
+          />
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={onToggleNav}
+          className="flex size-8 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/10"
+        >
+          <ChevronIcon className="size-5 shrink-0 -rotate-90" />
+        </button>
+      )}
 
-      <nav className="flex w-full min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto overflow-x-hidden pt-1 max-md:flex-row max-md:justify-center max-md:overflow-visible max-md:pt-0">
-        {modules.map((module) => {
-          const Icon = module.Icon;
-          const active = activePath === module.path;
-          const disabled = !!module.requiresAdmin && !canManage;
+      <nav className="flex w-full min-h-0 flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto max-md:flex-row max-md:justify-center">
+        {modules.map(({ Icon, path, label, requiresAdmin }) => {
+          const active = activePath === path;
+          const disabled = !!requiresAdmin && !canManage;
 
-          if (disabled) {
-            return (
+          const content = (
+            <>
               <span
-                key={module.path}
-                className="sidebar-item cursor-not-allowed opacity-30"
+                className={`flex size-8 shrink-0 items-center justify-center rounded-md ${
+                  active ? "bg-white/15" : "group-hover:bg-white/10"
+                }`}
               >
-                <Icon className="size-5 shrink-0" fill={false} />
-                <span className="max-w-full min-w-0 truncate">
-                  {module.label}
-                </span>
+                <Icon className="size-5 shrink-0" fill={active} />
               </span>
-            );
-          }
+              <span className={active ? "font-medium" : ""}>{label}</span>
+            </>
+          );
 
-          return (
+          return disabled ? (
+            <span key={path} className="sidebar-item cursor-not-allowed">
+              {content}
+            </span>
+          ) : (
             <Link
-              key={module.path}
-              to={module.path}
+              key={path}
+              to={path}
               onClick={onSectionSelect}
-              aria-current={active ? "page" : undefined}
-              className={`sidebar-item ${
-                active ? "bg-neutral-800 text-neutral-100" : ""
-              }`}
+              className="sidebar-item group"
             >
-              <Icon className="size-5 shrink-0" fill={false} />
-              <span className="max-w-full min-w-0 ">{module.label}</span>
+              {content}
             </Link>
           );
         })}
-        {canManage && <InviteButton />}
+
+        <InviteButton canManage={canManage} />
       </nav>
 
       {user && (
-        <div className="mt-auto w-full p-1 max-md:ml-auto max-md:mt-0 max-md:w-auto max-md:pt-0">
+        <div className="mt-auto flex w-full justify-center max-md:ml-auto max-md:mt-0 max-md:w-auto">
           <ProfileMenu user={user} onLogout={onLogout} isCollapsed />
         </div>
       )}

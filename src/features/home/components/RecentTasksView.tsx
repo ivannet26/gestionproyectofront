@@ -1,6 +1,6 @@
-import Input from "../../../shared/components/Input/Input";
+﻿import Input from "../../../shared/components/Input/Input";
 import Button from "../../../shared/components/Button/Button";
-import PlusIcon from "../../../shared/icons/PlusIcon";
+import PlusIcon from "../../../shared/icons/actions/PlusIcon";
 import RecentTaskRow from "./RecentTaskRow";
 import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 import type { Task } from "../../../core/interfaces/task.interface";

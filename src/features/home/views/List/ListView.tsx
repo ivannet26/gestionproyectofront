@@ -1,7 +1,7 @@
-import type { Dispatch, ReactNode, SetStateAction } from "react";
+﻿import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import ChevronDownIcon from "../../../../shared/icons/ChevronIcon";
-import PlusIcon from "../../../../shared/icons/PlusIcon";
+import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
+import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
 import TaskDialog from "../../shared/task-form/TaskDialog";
 import TaskStatusConfiguration from "../../shared/task-status/TaskStatusConfiguration/TaskStatusConfiguration";
@@ -262,7 +262,7 @@ export default function ListView({
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
               >
                 <PlusIcon className="size-4" />
-                Agregar tarea
+                Tarea
               </button>
             )}
           </div>
@@ -310,7 +310,7 @@ export default function ListView({
 
             return (
               <section
-                className="relative mb-8"
+                className="relative mb-4"
                 key={group.key}
                 data-group-key={group.key}
               >
@@ -396,7 +396,7 @@ export default function ListView({
                     canCreateGroup && (
                       <button
                         id={`${listId}-${encodeURIComponent(group.key)}-create`}
-                        className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100"
+                        className="flex w-full cursor-pointer items-center gap-2 py-1.5 pl-8 text-left text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
                         type="button"
                         onClick={() => {
                           if (!pendingQuickTask.current)

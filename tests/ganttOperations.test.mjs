@@ -89,6 +89,8 @@ function hooks() {
 const GANTT_BASE = "../src/features/home/views/TaskGantt/";
 const SHARED_ROOTS = [
   "../src/features/home/shared/task-form/",
+  "../src/features/home/shared/task-form/hooks/",
+  "../src/features/home/shared/task-popups/",
   "../src/features/home/shared/task-fields/",
   "../src/features/home/shared/task-status/TaskStatusConfiguration/",
   "../src/features/home/shared/",
@@ -96,6 +98,7 @@ const SHARED_ROOTS = [
   "../src/features/home/hooks/",
   "../src/features/home/views/List/hooks/",
   "../src/features/home/views/Board/hooks/",
+  "../src/features/home/shared/task-detail/",
 ];
 function resolveFeatureFile(file) {
   if (file.startsWith("TaskGantt/")) {
@@ -238,12 +241,13 @@ async function formHarness(onSubmit, onCheckCreation) {
     "./useTaskScheduleForm": { useTaskScheduleForm: () => ({ precision: "day", value: () => undefined }) },
     "./taskDates": { taskCreationStart: () => "2026-10-31" },
   };
+  dependencies["../../../../../hooks/useToast"] = dependencies["../../../../hooks/useToast"];
   const formHook = await load("useTaskForm.ts", dependencies);
-  const { default: Form } = await load("TaskForm/TaskForm.tsx", {
+  const { default: Form } = await load("TaskForm.tsx", {
     ...dependencies,
-    "./useTaskForm": formHook,
-    "../../../../shared/components/Modal/Modal": { default: Empty },
-    "./TaskOptionalProperties": { default: Empty },
+    "./hooks/useTaskForm": formHook,
+    "../../../../shared/components/Form/Form": { default: "form" },
+    "../../../../shared/components/Button/Button": { default: "button" },
   });
   const props = {
     project,
@@ -339,7 +343,7 @@ test("shared task creation admits one pending request and preserves the draft on
     pick(h.render(), (node) => node.props?.id === "task-name").props.value,
     "Crear QA",
   );
-  assert.equal(button(h.render(), "Crear tarea").props.disabled, false);
+  assert.equal(pick(h.render(), (node) => node.type === "form").props.submitDisabled, false);
   h.unmount();
 });
 
@@ -362,7 +366,7 @@ test("unknown creation outcome retains the draft and forbids another POST, inclu
   await h.submit();
   assert.equal(calls.length, 1);
   let tree = h.render();
-  assert.equal(button(tree, "Crear tarea").props.disabled, true);
+  assert.equal(pick(tree, (node) => node.type === "form").props.submitDisabled, true);
   assert.equal(
     pick(tree, (node) => node.props?.id === "task-name").props.value,
     "No duplicar QA",
@@ -371,7 +375,7 @@ test("unknown creation outcome retains the draft and forbids another POST, inclu
   await flush();
   tree = h.render();
   assert.equal(consulted.length, 1);
-  assert.equal(button(tree, "Crear tarea").props.disabled, true);
+  assert.equal(pick(tree, (node) => node.type === "form").props.submitDisabled, true);
   assert.equal(calls.length, 1);
   h.unmount();
 });
@@ -383,7 +387,7 @@ test("shared state form cannot double-send an independent state change", async (
   const { default: State } = await load("TaskStateForm/TaskStateForm.tsx", {
     react: h.react,
     "httpClient": { errorText: String },
-    "../ProjectForm/ProjectForm": { default: Empty },
+    "../../../../shared/components/Form/Form": { default: "form" },
     "../ProjectForm/formClasses": {
       fieldClass: "",
       inputClass: "",
@@ -686,54 +690,28 @@ test("late relation reconciliation from an earlier identity neither updates nor 
   h.unmount();
 });
 
-test("Gantt dialog keeps authorized state and dependency flows available without the contextual toolbar", async () => {
-  const { default: Actions } = await load("TaskGantt/GanttDialogActions.tsx", {
-    "./GanttControl": { ganttControl: "control" },
+test("task detail exposes state and dependency controls according to each permission", async () => {
+  const { default: State } = await load("StatePopup.tsx", {
+    "../../utils/themePresentation": { themeColor: String },
+    "../../../../shared/icons/icon-catalog": { getIcon: () => Empty },
+    "./usePopup": { usePopup: () => ({ open: true, setOpen() {} }) },
   });
-  const calls = [],
-    task = {
-      id: 17,
-      parent_id: null,
-      due_date: null,
-      permissions: { edit: true, state: true, dependencies: true },
-      transitions: [{ target: "CLOSED" }],
-    };
-  const view = {
-    action: { kind: "edit", taskId: 17 },
-    setAction: (action) => calls.push(plain(action)),
-  };
-  const tree = Actions({ task, view, busy: false });
-  button(tree, "Cambiar estado").props.onClick();
-  button(tree, "Gestionar dependencias").props.onClick();
-  assert.deepEqual(calls, [
-    { kind: "state", taskId: 17 },
-    { kind: "dependencies", taskId: 17 },
-  ]);
-  assert.equal(
-    elements(tree).some((node) => node.props?.children === "Editar datos"),
-    false,
-  );
-  for (const denied of [
-    {
-      ...task,
-      permissions: { edit: false, state: false, dependencies: false },
-    },
-    {
-      ...task,
-      parent_id: 4,
-      permissions: { state: false, dependencies: true },
-    },
-  ]) {
-    assert.equal(
-      elements(Actions({ task: denied, view, busy: false })).filter(
-        (node) => node.type === "button",
-      ).length,
-      0,
-    );
+  const h = hooks();
+  const { default: Relations } = await load("TaskRelations.tsx", {
+    react: { ...h.react, useId: () => "relations" },
+    "./DependencyConversion": { default: Empty },
+    "../task-fields/DependencyTypeSelect": { default: Empty },
+    "../task-fields/TaskProperty": { default: "property" },
+    "../../../../shared/icons/RelationIcon": { default: Empty },
+    "../TaskCell": { StateLabel: Empty },
+    "../../hooks/useTaskRelations": { useRelationMutation: () => ({}), useRelationPicker() {} },
+  });
+  for (const allowed of [true, false]) {
+    const task = { ...baseTask, parent_id: 4, permissions: { state: allowed, dependencies: allowed, relations: false } };
+    const state = State({ project, task, onState() {} });
+    assert.equal(pick(state, node => node.props?.title === "Estado").props.disabled, !allowed);
+    const tree = h.render(() => Relations({ task, target: { projectId: 4, taskId: task.id }, page: null }));
+    assert.equal(pick(tree, node => node.type === "property").props.disabled, !allowed);
   }
-  assert.ok(
-    elements(Actions({ task, view, busy: true }))
-      .filter((node) => node.type === "button")
-      .every((node) => node.props.disabled),
-  );
+  h.unmount();
 });

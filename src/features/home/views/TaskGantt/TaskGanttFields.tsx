@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { useGanttLayout } from "./useGanttLayout";
 import { ganttColumnChoices, ganttNameColumn } from "./ganttColumns";
-import XIcon from "../../../../shared/icons/XIcon";
-import SearchIcon from "../../../../shared/icons/SearchIcon";
+import XIcon from "../../../../shared/icons/actions/XIcon";
+import SearchIcon from "../../../../shared/icons/actions/SearchIcon";
 import { GanttIconButton } from "./GanttControl";
 
 const normalize = (value: string) =>

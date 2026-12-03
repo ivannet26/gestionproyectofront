@@ -1,4 +1,4 @@
-import Avatar from "../../../shared/Avatar";
+import Avatar from "../../../shared/components/Avatar/Avatar";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 
 export default function MyTasksToggle({
@@ -21,10 +21,7 @@ export default function MyTasksToggle({
       title={active ? "Ver todas las tareas" : "Ver solo mis tareas"}
       className="inline-flex cursor-pointer items-center justify-center rounded-full"
     >
-      <Avatar
-        name={user.name}
-        className="size-6 rounded-full text-[10px] font-medium"
-      />
+      <Avatar name={user.name} size="sm" className="rounded-full" />
     </button>
   );
 }

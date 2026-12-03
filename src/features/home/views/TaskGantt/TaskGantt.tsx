@@ -11,8 +11,8 @@ import type { RemovedGanttLink } from "./GanttDependencyUndo";
 import { useGanttPan } from "./useGanttPan";
 import { DndContext } from "@dnd-kit/core";
 import { useGanttTreeMove, useGanttTreeRow } from "./useGanttTreeMove";
-import EditIcon from "../../../../shared/icons/EditIcon";
-import PlusIcon from "../../../../shared/icons/PlusIcon";
+import EditIcon from "../../../../shared/icons/actions/EditIcon";
+import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import {
   useCallback,
   useContext,
@@ -43,7 +43,7 @@ import TaskGanttFields from "./TaskGanttFields";
 import { GanttIconButton, ganttControl } from "./GanttControl";
 import "@svar-ui/react-gantt/all.css";
 import "./taskGantt.css";
-import ChevronIcon from "../../../../shared/icons/ChevronIcon";
+import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
 import { StateIcon } from "../../shared/TaskCell";
 type CellProps = Parameters<NonNullable<IColumnConfig["cell"]>>[0];
 function TaskName({ row }: CellProps) {
@@ -70,7 +70,7 @@ function TaskName({ row }: CellProps) {
           actions.createRoot();
         }}
       >
-        + Agregar tarea
+        + Tarea
       </button>
     );
   return (

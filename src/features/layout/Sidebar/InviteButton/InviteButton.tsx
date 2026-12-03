@@ -1,14 +1,18 @@
-import { lazy, Suspense, useState } from "react";
+﻿import { lazy, Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import UserPlusIcon from "../../../../shared/icons/UserPlusIcon";
-import { useActiveAreas } from "../../../organizations/accounts/useAccounts";
+import UserPlusIcon from "../../../../shared/icons/user/UserPlusIcon";
+import { useActiveAreas } from "../../../organization/accounts/useAccounts";
 
 const InvitationModal = lazy(
   () =>
-    import("../../../organizations/accounts/InvitationModal/InvitationModal"),
+    import("../../../organization/accounts/InvitationModal/InvitationModal"),
 );
 
-export default function InviteButton() {
+interface InviteButtonProps {
+  canManage?: boolean;
+}
+
+export default function InviteButton({ canManage = false }: InviteButtonProps) {
   const [open, setOpen] = useState(false);
   const { data: areas = [], refetch } = useActiveAreas();
   const queryClient = useQueryClient();
@@ -17,17 +21,23 @@ export default function InviteButton() {
     <>
       <button
         type="button"
+        disabled={!canManage}
         onClick={() => {
+          if (!canManage) return;
           void refetch();
           setOpen(true);
         }}
-        className="sidebar-item"
+        className={`sidebar-item group ${
+          !canManage ? "cursor-not-allowed opacity-30" : ""
+        }`}
       >
-        <UserPlusIcon className="size-5" />
-        <span className="max-w-full min-w-0">Invitar</span>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-md group-hover:bg-white/10">
+          <UserPlusIcon className="size-5 shrink-0" />
+        </span>
+        <span>Invitar</span>
       </button>
 
-      {open && (
+      {open && canManage && (
         <Suspense fallback={null}>
           <InvitationModal
             areas={areas}

@@ -1,5 +1,5 @@
 import type { ProjectArea } from "../../../../core/interfaces/project.interface";
-import CheckIcon from "../../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../../shared/icons/states/CheckIcon";
 export default function ProjectAreaOptions({
   items,
   selected,

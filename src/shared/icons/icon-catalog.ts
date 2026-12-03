@@ -1,40 +1,38 @@
 import type { ComponentType } from "react";
-import CheckIcon from "./CheckIcon";
-import DotsIcon from "./DotsIcon";
-import CircleMinusIcon from "./CircleMinusIcon";
-import CircleDotIcon from "./CircleDotIcon";
+import CheckIcon from "./states/CheckIcon";
+import DotsIcon from "./actions/DotsIcon";
+import CircleMinusIcon from "./actions/CircleMinusIcon";
+import CircleDotIcon from "./states/CircleDotIcon";
 import CalendarIcon from "./CalendarIcon";
-import SearchIcon from "./SearchIcon";
-import PlusIcon from "./PlusIcon";
-import TrashIcon from "./TrashIcon";
-import ChevronDownIcon from "./ChevronIcon";
-import ArrowLeftIcon from "./AtIcon";
-import ArrowRightIcon from "./AtIcon";
+import SearchIcon from "./actions/SearchIcon";
+import PlusIcon from "./actions/PlusIcon";
+import TrashIcon from "./actions/TrashIcon";
+import ChevronDownIcon from "./nav/ChevronIcon";
 import StarIcon from "./StarIcon";
-import EditIcon from "./EditIcon";
+import EditIcon from "./actions/EditIcon";
 import SettingIcon from "./SettingsIcon";
-import InfoIcon from "./InfoIcon";
-import ErrorIcon from "./ErrorIcon";
-import SuccessIcon from "./SuccessIcon";
-import AlertCircleIcon from "./AlertIcon";
-import UserIcon from "./UserIcon";
+import InfoIcon from "./feedback/InfoIcon";
+import ErrorIcon from "./feedback/ErrorIcon";
+import SuccessIcon from "./feedback/SuccessIcon";
+import AlertCircleIcon from "./states/AlertIcon";
+import UserIcon from "./user/UserIcon";
 import FolderIcon from "./FolderIcon";
 import FileIcon from "./FileIcon";
 import BuildingIcon from "./BuildingIcon";
 import BriefcaseIcon from "./BriefcaseIcon";
-import DashboardIcon from "./Dashboard";
+import DashboardIcon from "./nav/HomeIcon";
 import RelationIcon from "./RelationIcon";
-import AdminIcon from "./AdminIcon";
+import AdminIcon from "./user/AdminIcon";
 import ActivityIcon from "./ActivityIcon";
 import HashIcon from "./HashIcon";
 import KeyIcon from "./KeyIcon";
 import StackIcon from "./StackIcon";
-import TeamsIcon from "./TeamsIcon";
-import XIcon from "./XIcon";
+import TeamsIcon from "./user/TeamsIcon";
+import XIcon from "./actions/XIcon";
 import VectorIcon from "./VectorIcon";
 import TablerIcon from "./TablerIcon";
-import CircleHalfIcon from "./CircleHalfIcon";
-import CircleDashedIcon from "./CircleDashedIcon";
+import CircleHalfIcon from "./states/CircleHalfIcon";
+import CircleDashedIcon from "./states/CircleDashedIcon";
 
 export interface IconProps {
   className?: string;
@@ -52,8 +50,6 @@ const iconMap: Record<string, ComponentType<IconProps>> = {
   "circle-half": CircleHalfIcon,
   trash: TrashIcon,
   "chevron-down": ChevronDownIcon,
-  "arrow-left": ArrowLeftIcon,
-  "arrow-right": ArrowRightIcon,
   "circle-dashed": CircleDashedIcon,
   star: StarIcon,
   edit: EditIcon,

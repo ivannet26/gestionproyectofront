@@ -1,15 +1,16 @@
-import { Link } from "react-router";
+﻿import { Link } from "react-router";
 import Button from "../../../shared/components/Button/Button";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
 import BuildingIcon from "../../../shared/icons/BuildingIcon";
 import CalendarIcon from "../../../shared/icons/CalendarIcon";
-import ChevronDownIcon from "../../../shared/icons/ChevronIcon";
-import DashboardIcon from "../../../shared/icons/Dashboard";
+import ChevronDownIcon from "../../../shared/icons/nav/ChevronIcon";
 import FileIcon from "../../../shared/icons/FileIcon";
 import FolderIcon from "../../../shared/icons/FolderIcon";
+import SettingsIcon from "../../../shared/icons/SettingsIcon";
 import StackIcon from "../../../shared/icons/StackIcon";
 import StarIcon from "../../../shared/icons/StarIcon";
-import TeamsIcon from "../../../shared/icons/TeamsIcon";
+import TeamsIcon from "../../../shared/icons/user/TeamsIcon";
+import TablerIcon from "../../../shared/icons/TablerIcon";
 import { projectPath } from "../../../routes";
 import type { Project } from "../../../core/interfaces/task.interface";
 
@@ -19,7 +20,7 @@ const VIEWS = [
   {
     id: "overview",
     label: "Overview",
-    Icon: DashboardIcon,
+    Icon: TablerIcon,
     color: "bg-indigo-500",
   },
   { id: "gantt", label: "Gantt", Icon: CalendarIcon, color: "bg-yellow-500" },
@@ -30,6 +31,7 @@ interface ProjectHeaderProps {
   viewKey: string;
   onToggleFavorite: () => void;
   onShare?: () => void;
+  onOpenPanel?: () => void;
   pending?: boolean;
 }
 
@@ -38,10 +40,12 @@ export default function ProjectHeader({
   viewKey,
   onToggleFavorite,
   onShare,
+  onOpenPanel,
   pending = false,
 }: ProjectHeaderProps) {
   const areaName = project.areas?.[0]?.name ?? "Área no disponible";
-  const currentView = VIEWS.find((v) => v.id === viewKey)?.label ?? "Lista";
+  const activeView = VIEWS.find((v) => v.id === viewKey) ?? VIEWS[0];
+  const ActiveViewIcon = activeView.Icon;
 
   return (
     <SectionHeader
@@ -50,21 +54,22 @@ export default function ProjectHeader({
           <ol className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <li className="flex items-center gap-1 text-neutral-600 dark:text-neutral-400">
               <BuildingIcon className="size-4 shrink-0" />
-              <span className="truncate">{areaName}</span>
+              <span className="truncate font-normal">{areaName}</span>
             </li>
-            <li className="flex items-center gap-1">
+            <li className="flex min-w-0 items-center gap-1 text-neutral-600 dark:text-neutral-400">
               <ChevronDownIcon className="size-4 shrink-0 -rotate-90 text-neutral-400" />
               <FolderIcon className="size-4 shrink-0" fill={false} />
               <Link
                 to={projectPath(project.id)}
-                className="min-w-0 truncate hover:underline"
+                className="truncate font-normal"
               >
                 {project.name}
               </Link>
             </li>
-            <li className="flex shrink-0 items-center gap-1 text-neutral-800 dark:text-neutral-200">
+            <li className="flex shrink-0 items-center gap-1 text-neutral-700 dark:text-neutral-200">
               <ChevronDownIcon className="size-4 shrink-0 -rotate-90 text-neutral-400" />
-              <span>{currentView}</span>
+              <ActiveViewIcon className="size-4 shrink-0" />
+              <span>{activeView.label}</span>
             </li>
             <li className="shrink-0">
               <button
@@ -82,12 +87,25 @@ export default function ProjectHeader({
         </nav>
       }
       action={
-        onShare && (
-          <Button type="button" onClick={onShare}>
-            <TeamsIcon className="size-4" />
-            <span>Compartir</span>
-          </Button>
-        )
+        <div className="flex items-center gap-2">
+          {project.permissions.manage && (
+            <Button
+              type="button"
+              onClick={onOpenPanel}
+              variant="secondary"
+              disabled={!onOpenPanel}
+            >
+              <SettingsIcon className="size-4" />
+              <span>Gestionar</span>
+            </Button>
+          )}
+          {onShare && (
+            <Button type="button" onClick={onShare} variant="secondary">
+              <TeamsIcon className="size-4" />
+              <span>Compartir</span>
+            </Button>
+          )}
+        </div>
       }
     >
       <nav className="flex flex-wrap gap-2 text-xs">
@@ -97,8 +115,8 @@ export default function ProjectHeader({
             to={`?vista=${id}`}
             className={`flex items-center gap-1.5 border-b-2 pb-2 font-medium ${
               viewKey === id
-                ? "border-neutral-800 text-neutral-800 dark:border-neutral-100 dark:text-neutral-100"
-                : "border-transparent text-neutral-600 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100"
+                ? "border-neutral-800 text-neutral-700 dark:border-neutral-100 dark:text-neutral-100"
+                : "border-transparent text-neutral-600 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-100"
             }`}
           >
             <span className={`rounded p-0.5 text-neutral-100 ${color}`}>

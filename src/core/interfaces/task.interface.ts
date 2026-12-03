@@ -305,7 +305,7 @@ export type TaskMovePayload = TaskStatePayload & {
 } & ({ mode: "hierarchy"; parent_id: number | null } | { mode?: "board" });
 
 export type TaskActionKind =
-  "edit" | "state" | "child" | "dependencies" | "detail";
+  "state" | "child" | "dependencies" | "detail";
 
 export type TaskAction =
   | { kind: "create"; stateCode?: string }

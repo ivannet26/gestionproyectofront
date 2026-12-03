@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { FieldErrors } from "../../utils/formErrors";
 import { groupTaskStates } from "../../utils/stateGroups";
 import type {
   Label,
@@ -12,11 +11,10 @@ import type {
 } from "../../../../core/interfaces/project.interface";
 import TaskOptionalProperties from "./TaskOptionalProperties";
 import TaskProperty from "../task-fields/TaskProperty";
-import CheckIcon from "../../../../shared/icons/CheckIcon";
+import CheckIcon from "../../../../shared/icons/states/CheckIcon";
 import SettingsIcon from "../../../../shared/icons/SettingsIcon";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import StatusIcon from "../../../../shared/icons/StatusIcon";
-import { taskAssignees } from "../../utils/taskAssignees";
 import Calendar from "../task-fields/Calendar";
 import TaskDateValue from "../task-fields/TaskDateValue";
 import { formatTaskDate } from "../../utils/taskHierarchy";
@@ -36,7 +34,6 @@ interface TaskPropertiesProps {
   onStartDate: (value: string) => void;
   priority: number | null;
   labels: Label[];
-  errors: FieldErrors;
   onState: (value: string) => void;
   onResponsible: (value: number[]) => void;
   onDate: (value: string) => void;
@@ -47,16 +44,15 @@ interface TaskPropertiesProps {
 
 export default function TaskProperties({
   hideCalendar = false,
+  task,
   project,
   catalogs,
-  task,
   parent,
   stateCode,
   responsible,
   dueDate,
   priority,
   labels,
-  errors,
   onState,
   onResponsible,
   onDate,
@@ -68,14 +64,12 @@ export default function TaskProperties({
   creationMin,
 }: TaskPropertiesProps) {
   const [stateSearch, setStateSearch] = useState("");
-  const canAssign =
-    project.permissions.assign_tasks && (!task || task.permissions.assign);
+  const canAssign = project.permissions.assign_tasks && (!task || task.permissions.assign);
   const canConfigure =
     project.permissions.manage && project.task_states.can_configure;
-  const selectedState = task?.state_code ?? stateCode;
+  const selectedState = stateCode;
   const states = project.task_states.states.filter(
     (state) =>
-      task ||
       canAssign ||
       state.category === "not_started" ||
       (!state.category && state.code === "PENDIENTE"),
@@ -88,21 +82,18 @@ export default function TaskProperties({
     ),
   );
   const stateName =
-    states.find((state) => state.code === selectedState)?.name ??
-    task?.state_name ??
-    selectedState;
+    states.find((state) => state.code === selectedState)?.name ?? selectedState;
 
   return (
     <div
       className="flex flex-wrap items-center gap-2"
       aria-label="Propiedades de la tarea"
     >
-      <TaskProperty
+      {!task && (<TaskProperty
         id="task-initial-state"
-        label={task ? "Estado actual" : "Estado inicial"}
+        label="Estado inicial"
         value={stateName}
         icon={StatusIcon}
-        error={errors["task-initial-state"]}
       >
         {(close) => (
           <>
@@ -119,7 +110,7 @@ export default function TaskProperties({
               placeholder="Buscar estado…"
               value={stateSearch}
               onChange={(event) => setStateSearch(event.target.value)}
-              className="w-full rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-800 placeholder:text-neutral-500 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+              className="w-full rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 placeholder:text-neutral-500 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
             />
             <div className="mt-2 max-h-60 overflow-y-auto rounded-md border border-neutral-200 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800">
               {groups.map(
@@ -135,9 +126,9 @@ export default function TaskProperties({
                         <button
                           key={state.code}
                           type="button"
-                          className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-xs text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 disabled:opacity-50"
+                          className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-xs text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 disabled:opacity-50"
                           aria-pressed={selectedState === state.code}
-                          disabled={Boolean(task) || !canAssign}
+                          disabled={!canAssign}
                           onClick={() => {
                             onState(state.code);
                             close();
@@ -170,11 +161,9 @@ export default function TaskProperties({
                 </p>
               )}
             </div>
-            {(task || !canAssign) && (
+            {!canAssign && (
               <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-                {task
-                  ? "Cambia el estado desde las acciones autorizadas de la tarea."
-                  : "Las tareas nuevas se crean pendientes."}
+                Las tareas nuevas se crean pendientes.
               </p>
             )}
             {canConfigure && (
@@ -192,14 +181,13 @@ export default function TaskProperties({
             )}
           </>
         )}
-      </TaskProperty>
+      </TaskProperty>)}
       {!hideCalendar && (
         <TaskProperty
           id="task-start"
           label="Fecha de inicio"
           value={formatTaskDate(startDate)}
           icon={CalendarIcon}
-          error={errors["task-start"]}
           content={
             <>
               <CalendarIcon className="size-4" />
@@ -233,15 +221,7 @@ export default function TaskProperties({
         dueDate={dueDate}
         priority={priority}
         labels={labels}
-        errors={errors}
         canAssign={canAssign}
-        readOnlyResponsible={
-          task
-            ? taskAssignees(task)
-                .map((person) => person.name)
-                .join(", ") || "Sin persona asignada"
-            : "Tú"
-        }
         min={startDate || parent?.start_date || project.start_date || undefined}
         max={parent?.due_date ?? project.end_date ?? undefined}
         onResponsible={onResponsible}

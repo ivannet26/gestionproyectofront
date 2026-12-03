@@ -1,12 +1,12 @@
-import { Link } from "react-router";
-import ChevronDownIcon from "../../shared/icons/ChevronIcon";
-import EditIcon from "../../shared/icons/EditIcon";
-import PlusIcon from "../../shared/icons/PlusIcon";
-import { avatarFor } from "../../shared/avatarUtils";
+﻿import { Link } from "react-router";
+import ChevronDownIcon from "../../shared/icons/nav/ChevronIcon";
+import EditIcon from "../../shared/icons/actions/EditIcon";
+import PlusIcon from "../../shared/icons/actions/PlusIcon";
+import { avatarFor } from "../../shared/components/Avatar/avatarUtils";
 import { initialColor } from "../../utils/initialColor";
 import type { Team } from "../../core/interfaces/organization.interface";
 import BuildingIcon from "../../shared/icons/BuildingIcon";
-import UserIcon from "../../shared/icons/UserIcon";
+import UserIcon from "../../shared/icons/user/UserIcon";
 
 interface TeamCardProps {
   team: Team;
@@ -62,7 +62,9 @@ export default function TeamCard({
 
       <div className="flex flex-col gap-4 p-4 text-neutral-600 dark:text-neutral-200">
         <div className="flex items-center justify-between gap-2">
-          <p className="m-0 max-w-50 truncate text-xs">{team.name}</p>
+          <p className="m-0 max-w-50 truncate text-xs font-medium">
+            {team.name}
+          </p>
           <span
             title={team.active ? "Activo" : "Inactivo"}
             className={`size-2 shrink-0 rounded-full ${

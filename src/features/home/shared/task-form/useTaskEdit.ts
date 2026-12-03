@@ -23,7 +23,7 @@ export function useTaskEdit(
     try {
       await editor.save(values, async (payload) => {
         const saved = await sync.patch(task.id, payload);
-        if (sync.isCurrent()) onUpdated(saved);
+        if (alive.current && sync.isCurrent()) onUpdated(saved);
       });
       if (alive.current && sync.isCurrent()) onClose();
     } finally {

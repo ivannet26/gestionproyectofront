@@ -1,7 +1,7 @@
-import type { Project } from "../../../../../core/interfaces/task.interface";
-import { avatarFor } from "../../../../../shared/avatarUtils";
-import SuccessIcon from "../../../../../shared/icons/SuccessIcon";
-import UserIcon from "../../../../../shared/icons/UserIcon";
+﻿import type { Project } from "../../../../../core/interfaces/task.interface";
+import { avatarFor } from "../../../../../shared/components/Avatar/avatarUtils";
+import SuccessIcon from "../../../../../shared/icons/feedback/SuccessIcon";
+import UserIcon from "../../../../../shared/icons/user/UserIcon";
 
 export default function AssigneeSelector({
   project,
@@ -51,7 +51,7 @@ export default function AssigneeSelector({
               "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs " +
               (selected
                 ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
-                : "text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800")
+                : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800")
             }
             onClick={() => toggle(person.id)}
           >

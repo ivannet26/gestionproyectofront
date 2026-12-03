@@ -1,8 +1,8 @@
-import type { PublicationSpecialty } from "../../../core/interfaces/publication.interface";
+﻿import type { PublicationSpecialty } from "../../../core/interfaces/publication.interface";
 import Button from "../../../shared/components/Button/Button";
 import Select from "../../../shared/components/Select/Select";
-import PlusIcon from "../../../shared/icons/PlusIcon";
-import TrashIcon from "../../../shared/icons/TrashIcon";
+import PlusIcon from "../../../shared/icons/actions/PlusIcon";
+import TrashIcon from "../../../shared/icons/actions/TrashIcon";
 import type { PublicationDraft } from "../utils/publication";
 import { LEVEL_LABELS } from "../utils/publication";
 

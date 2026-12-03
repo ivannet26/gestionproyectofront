@@ -2,7 +2,7 @@ import { useId } from "react";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import FlagIcon from "../../../../shared/icons/FlagIcon";
 import HashIcon from "../../../../shared/icons/HashIcon";
-import UserIcon from "../../../../shared/icons/UserIcon";
+import UserIcon from "../../../../shared/icons/user/UserIcon";
 import type {
   Label,
   Project,
@@ -30,7 +30,7 @@ export default function TaskOptionalProperties({
   onDate,
   onPriority,
   onLabels,
-  errors,
+  errors = {},
   compact = false,
   min,
   max,
@@ -48,7 +48,7 @@ export default function TaskOptionalProperties({
   onDate: (value: string) => void;
   onPriority: (value: number | null) => void;
   onLabels: (value: Label[]) => void;
-  errors: FieldErrors;
+  errors?: FieldErrors;
   compact?: boolean;
   min?: string;
   max?: string;

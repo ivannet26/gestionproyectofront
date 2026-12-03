@@ -8,7 +8,7 @@ import { taskAssignees } from "../../utils/taskAssignees";
 import GanttBarControls from "./GanttBarControls";
 import GanttTimelineConnectors from "./GanttTimelineConnectors";
 import TaskGanttBar from "./TaskGanttBar";
-import Avatar from "../../../../shared/Avatar";
+import Avatar from "../../../../shared/components/Avatar/Avatar";
 
 interface Model {
   rows: ConnectionRow[];
@@ -96,7 +96,8 @@ export default function GanttTimelineRows({ model: m }: { model: Model }) {
                 name={person.name}
                 title={person.name}
                 aria-label={person.name}
-                className="size-6 shrink-0 rounded-full bg-sky-700! text-xs font-medium text-neutral-100!"
+                size="sm"
+                className="shrink-0 rounded-full bg-sky-700! text-xs font-medium text-neutral-100!"
               />
             )}
             <button

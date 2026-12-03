@@ -1,7 +1,8 @@
-import { Link } from "react-router";
+﻿import { Link } from "react-router";
 import ProjectsIcon from "../../../../shared/icons/ProjectsIcon";
 import { projectPath } from "../../../../routes";
 import type { ProjectSummary } from "../../../../core/interfaces/project.interface";
+import ListIcon from "../../../../shared/icons/nav/ListIcon";
 
 interface ProjectLinkProps {
   project: ProjectSummary;
@@ -21,10 +22,12 @@ export default function ProjectLink({
       aria-current={active ? "page" : undefined}
       title={project.name}
       className={`badge min-w-0 ${
-        active ? "text-neutral-800 dark:text-neutral-100" : ""
+        active
+          ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+          : ""
       }`}
     >
-      <ProjectsIcon className="size-4 shrink-0" fill={active} />
+      <ListIcon className="size-4 shrink-0" fill={active} />
       <span className="min-w-0 flex-1 truncate">{project.name}</span>
     </Link>
   );
