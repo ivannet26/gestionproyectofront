@@ -5,6 +5,7 @@ import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import Sidebar from "../Sidebar/Sidebar";
 import SectionNav from "../Sidebar/SectionNav/SectionNav";
 import SidebarHighlights from "../Sidebar/Highlights/SidebarHighlights";
+import QuickTasks from "../../home/quick/QuickTasks";
 import AppRoutes from "./AppRoutes";
 import { GlobalLoading } from "../../../shared/states/GlobalLoading/GlobalLoading";
 
@@ -15,7 +16,7 @@ interface AppShellProps {
 
 export default function AppShell({ user, onLogout }: AppShellProps) {
   const { pathname } = useLocation();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(true);
   const canViewAdmin = user?.permissions.manage_accounts ?? false;
 
@@ -33,7 +34,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
   }, [pathname]);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white p-2 text-neutral-900 dark:bg-neutral-950/50 dark:text-neutral-100 gap-2">
+    <div className="flex h-screen w-screen max-md:flex-col overflow-hidden bg-white p-2 text-neutral-900 dark:bg-neutral-950/50 dark:text-neutral-100 gap-2">
       <Sidebar
         modules={appModules}
         activePath={activeModule.path}
@@ -45,6 +46,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
+        {user && <QuickTasks key={user.id} userId={user.id} admin={user.role === "ADMINISTRADOR"}/>}
         <div className="flex min-h-0 min-w-0 flex-1">
           {menuOpen && activeModule.subRoutes.length > 0 && (
             <SectionNav

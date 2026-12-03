@@ -12,6 +12,9 @@ import type { ConnectionSide } from "./ganttConnectionTarget";
 import { suppressGanttClick } from "./ganttResidualClick";
 export interface ConnectionRow {
   task: Task;
+  color?: string;
+  hasChildren?: boolean;
+  pending?: boolean;
   geometry: NonNullable<ReturnType<typeof ganttBarGeometry>>;
 }
 export function useGanttConnection(

@@ -8,7 +8,7 @@ export function useGanttVerticalScroll(
   surface: RefObject<HTMLDivElement | null>,
 ) {
   const binding = useRef<ReturnType<typeof bindGanttScroll>>(undefined);
-  const [view, setView] = useState({ height: 0, maximum: 0, top: 0 });
+  const [view, setView] = useState({ height: 0, maximum: 0, hasTaskOverflow: false, top: 0 });
   useEffect(() => {
     const root = surface.current?.querySelector<HTMLElement>(".gm-task-gantt");
     if (!api || !root) return;
@@ -16,6 +16,7 @@ export function useGanttVerticalScroll(
       setView((current) =>
         current.height === next.height &&
         current.maximum === next.maximum &&
+        current.hasTaskOverflow === next.hasTaskOverflow &&
         current.top === next.top
           ? current
           : next,

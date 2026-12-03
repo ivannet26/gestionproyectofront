@@ -1,9 +1,11 @@
 import { useRef, useState, type FormEvent } from "react";
 import { errorText } from "../../../../../core/api/httpClient";
 import { useToast } from "../../../../../hooks/useToast";
+import { taskAssignees } from "../../../utils/taskAssignees";
 import { labelSelection } from "../../../utils/labelSelection";
 import type {
   CreateTaskPayload,
+  EditTaskPayload,
   Label,
   Project,
   ProjectTaskConfiguration,
@@ -12,12 +14,15 @@ import type {
 import type { ProjectCatalogs } from "../../../../../core/interfaces/project.interface";
 import { taskCreationStart } from "../../task-fields/taskDates";
 
-interface UseTaskFormParams {
+export type TaskFormOperation =
+  | { task: Task; onSubmit: (data: EditTaskPayload) => Promise<void> }
+  | { task?: undefined; onSubmit: (data: CreateTaskPayload) => Promise<void> };
+
+type UseTaskFormParams = TaskFormOperation & {
   project: Project;
   catalogs: ProjectCatalogs;
   parent?: Task;
   initialState?: string;
-  onSubmit: (data: CreateTaskPayload) => Promise<void>;
   onConfigured: (configuration: ProjectTaskConfiguration) => void;
   onCheckCreation?: () => Promise<unknown>;
 }
@@ -27,12 +32,13 @@ export function useTaskForm({
   catalogs,
   parent,
   initialState,
+  task,
   onSubmit,
   onConfigured,
   onCheckCreation,
 }: UseTaskFormParams) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState(task?.name ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
   const [stateCode, setStateCode] = useState(
     initialState ??
       project.task_states.states.find(
@@ -42,15 +48,16 @@ export function useTaskForm({
       )?.code ??
       "PENDIENTE",
   );
-  const [priority, setPriority] = useState<number | null>(3);
+  const [priority, setPriority] = useState<number | null>(task ? task.priority : 3);
   const creationMin = taskCreationStart(project.start_date, parent?.start_date);
   const [dueDate, setDueDate] = useState(() => {
+    if (task) return task.due_date ?? "";
     const value = parent?.due_date ?? project.end_date ?? "";
     return value && value < creationMin ? "" : value;
   });
-  const [startDate, setStartDate] = useState(creationMin);
-  const [responsible, setResponsible] = useState<number[]>([]);
-  const [labels, setLabels] = useState<Label[]>([]);
+  const [startDate, setStartDate] = useState(task?.start_date ?? creationMin);
+  const [responsible, setResponsible] = useState<number[]>(() => task ? taskAssignees(task).map(person => person.id) : []);
+  const [labels, setLabels] = useState<Label[]>(task?.labels ?? []);
   const [reason, setReason] = useState("");
   const [configuring, setConfiguring] = useState(false);
   const [uncertainCreation, setUncertainCreation] = useState(false);
@@ -58,7 +65,7 @@ export function useTaskForm({
   const submitting = useRef(false);
   const checking = useRef(false);
   const { addToast } = useToast();
-  const canAssign = project.permissions.assign_tasks;
+  const canAssign = project.permissions.assign_tasks && (!task || task.permissions.assign);
   const canConfigure =
     project.permissions.manage && project.task_states.can_configure;
   const lastDate = parent?.due_date ?? project.end_date;
@@ -68,10 +75,10 @@ export function useTaskForm({
     if (submitting.current || uncertainCreation) return;
     const invalid: Record<string, string> = {};
     if (!name.trim()) invalid["task-name"] = "Indica el nombre de la tarea.";
-    if (startDate && startDate < creationMin) {
+    if (!task && startDate && startDate < creationMin) {
       invalid["task-start"] = "Las tareas nuevas deben iniciar hoy o después.";
     }
-    if (dueDate && dueDate < creationMin) {
+    if (!task && dueDate && dueDate < creationMin) {
       invalid["task-due"] =
         "La fecha límite de una tarea nueva no puede preceder a hoy.";
     }
@@ -97,7 +104,7 @@ export function useTaskForm({
       invalid["task-priority"] = "Selecciona una prioridad del catálogo.";
     }
     if (
-      ["BLOQUEADA", "CANCELADA"].includes(stateCode) &&
+      !task && ["BLOQUEADA", "CANCELADA"].includes(stateCode) &&
       !reason.trim()
     ) {
       invalid["task-reason"] = "Indica un motivo para este estado.";
@@ -111,27 +118,25 @@ export function useTaskForm({
       return;
     }
 
-    const payload: CreateTaskPayload = {
+    const payload: EditTaskPayload = {
       name: name.trim(),
-      description: description.trim(),
+      ...(!task || project.permissions.manage ? { description: description.trim() } : {}),
       priority,
       due_date: dueDate || null,
       start_date: startDate,
       ...labelSelection(labels),
-      state_code: stateCode,
-      reason: reason.trim(),
-      parent_id: parent?.id ?? null,
-      ...(canAssign && responsible.length > 0
+      ...(canAssign && (task || responsible.length > 0)
         ? { responsible_ids: responsible.map(Number) }
         : {}),
     };
     setBusy(true);
     submitting.current = true;
     try {
-      await onSubmit(payload);
+      if (task) await onSubmit(payload);
+      else await onSubmit({ ...payload, state_code: stateCode, reason: reason.trim(), parent_id: parent?.id ?? null });
     } catch (failure) {
       const status = (failure as { status?: number } | null)?.status;
-      if (status === 503 || status === 0 || status === undefined) {
+      if (!task && (status === 503 || status === 0 || status === undefined)) {
         setUncertainCreation(true);
       }
       addToast({

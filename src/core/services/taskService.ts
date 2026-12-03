@@ -8,6 +8,7 @@ import type {
   TaskActivityGroup,
   TaskDetailData,
   TaskIdentity,
+  TaskMovePayload,
   TaskPage,
   TaskRelation,
   TaskStatePayload,
@@ -21,10 +22,7 @@ export async function getTasks(projectId: number): Promise<Task[]> {
 export async function moveTask(
   projectId: number,
   taskId: number,
-  payload: TaskStatePayload & {
-    before_id: number | null;
-    expected_revision: string;
-  },
+  payload: TaskMovePayload,
 ): Promise<Task[]> {
   const { data } = await httpClient.post<Task[]>(
     `projects/${projectId}/tasks/${taskId}/move/`,
@@ -188,11 +186,13 @@ export async function searchRelatedTasks(
   kind: RelationKind,
   query: string,
   cursor = 0,
+  relationName?: string,
 ): Promise<TaskPage<Task>> {
   const params = new URLSearchParams({
     kind,
     q: query,
     cursor: String(cursor),
+    ...(relationName ? { name: relationName } : {}),
   });
   const { data } = await httpClient.get<TaskPage<Task>>(
     `projects/${target.projectId}/tasks/${target.taskId}/related-candidates/?${params}`,

@@ -88,6 +88,7 @@ export function taskTimelineBounds(
   let first = "",
     last = "";
   for (const task of tasks) {
+    if (!task.start_date) continue;
     if (!first || task.start_date < first) first = task.start_date;
     const end = task.due_date ?? task.start_date;
     if (!last || end > last) last = end;

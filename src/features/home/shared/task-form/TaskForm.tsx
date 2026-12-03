@@ -1,25 +1,24 @@
 import type { ReactNode } from "react";
 import Form from "../../../../shared/components/Form/Form";
 import Button from "../../../../shared/components/Button/Button";
-import { useTaskForm } from "./hooks/useTaskForm";
+import { useTaskForm, type TaskFormOperation } from "./hooks/useTaskForm";
 
 import LabelList from "../LabelList";
 import TaskStatusConfiguration from "../task-status/TaskStatusConfiguration/TaskStatusConfiguration";
 import TaskProperties from "./TaskProperties";
 import type {
-  CreateTaskPayload,
   Project,
   ProjectTaskConfiguration,
   Task,
 } from "../../../../core/interfaces/task.interface";
 import type { ProjectCatalogs } from "../../../../core/interfaces/project.interface";
 
-interface TaskFormProps {
+type TaskFormProps = TaskFormOperation & {
+  blocked?: boolean;
   project: Project;
   catalogs: ProjectCatalogs;
   parent?: Task;
   initialState?: string;
-  onSubmit: (data: CreateTaskPayload) => Promise<void>;
   onConfigured: (configuration: ProjectTaskConfiguration) => void;
   onClose: () => void;
   feedback?: ReactNode;
@@ -31,11 +30,12 @@ export default function TaskForm({
   catalogs,
   parent,
   initialState,
-  onSubmit,
+  blocked = false,
   onConfigured,
   onClose,
   onCheckCreation,
   feedback,
+  ...operation
 }: TaskFormProps) {
   const {
     reason,
@@ -71,7 +71,7 @@ export default function TaskForm({
     catalogs,
     parent,
     initialState,
-    onSubmit,
+    ...operation,
     onConfigured,
     onCheckCreation,
   });
@@ -79,17 +79,18 @@ export default function TaskForm({
   return (
     <>
       <Form
-        title={parent ? "Nueva subtarea" : "Nueva tarea"}
-        submitLabel={parent ? "Crear subtarea" : "Crear tarea"}
+        title={operation.task ? "Editar datos" : parent ? "Nueva subtarea" : "Nueva tarea"}
+        submitLabel={operation.task ? "Guardar" : parent ? "Crear subtarea" : "Crear tarea"}
         size="lg"
         submitting={busy}
+        submitDisabled={uncertainCreation || blocked}
         onClose={onClose}
         onSubmit={submit}
       >
         <div className="col-span-2 grid min-w-0 gap-1">
           <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">
             {project.name}
-            {parent && ` · Subtarea de ${parent.name}`}
+            {parent && ` Â· Subtarea de ${parent.name}`}
           </p>
           <label className="sr-only" htmlFor="task-name">
             Nombre de tarea obligatorio
@@ -108,20 +109,21 @@ export default function TaskForm({
         </div>
         <div className="col-span-2 grid min-w-0 gap-1">
           <label className="sr-only" htmlFor="task-description">
-            Descripción (opcional)
+            DescripciÃ³n (opcional)
           </label>
           <textarea
+            readOnly={Boolean(operation.task && !project.permissions.manage)}
             id="task-description"
             name="description"
             rows={3}
             maxLength={10000}
             value={description}
             className="w-full resize-y rounded-md border border-neutral-200 px-2 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-100"
-            placeholder="Añade una descripción (opcional)…"
+            placeholder="AÃ±ade una descripciÃ³n (opcional)â€¦"
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
-        {["BLOQUEADA", "CANCELADA"].includes(stateCode) && (
+        {!operation.task && ["BLOQUEADA", "CANCELADA"].includes(stateCode) && (
           <div className="col-span-2 grid gap-1">
             <label
               htmlFor="task-reason"
@@ -141,7 +143,7 @@ export default function TaskForm({
         )}
         <div className="col-span-2">
           <TaskProperties
-            hideCalendar={false}
+            task={operation.task}
             project={project}
             catalogs={catalogs}
             parent={parent}
@@ -149,7 +151,7 @@ export default function TaskForm({
             responsible={responsible}
             dueDate={dueDate}
             startDate={startDate}
-            creationMin={creationMin}
+            creationMin={operation.task ? undefined : creationMin}
             onStartDate={setStartDate}
             priority={priority}
             labels={labels}
@@ -173,9 +175,9 @@ export default function TaskForm({
             />
           </div>
         )}
-        {!canAssign && (
+        {!operation.task && !canAssign && (
           <p className="col-span-2 m-0 text-xs text-neutral-500">
-            Se creará pendiente y asignada a ti.
+            Se crearÃ¡ pendiente y asignada a ti.
           </p>
         )}
         {uncertainCreation && onCheckCreation && (
@@ -189,6 +191,7 @@ export default function TaskForm({
             </Button>
           </div>
         )}
+        {feedback && <div className="col-span-2">{feedback}</div>}
       </Form>
       {configuring && canConfigure && (
         <TaskStatusConfiguration
@@ -197,7 +200,6 @@ export default function TaskForm({
           onClose={() => setConfiguring(false)}
         />
       )}
-      {feedback}
     </>
   );
 }

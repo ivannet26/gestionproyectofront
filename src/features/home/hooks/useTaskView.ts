@@ -46,6 +46,7 @@ export function useTaskView(
     changeState: executeChangeState,
     patchTask: executePatchTask,
     changeDependency: executeChangeDependency,
+    moveTask,
   } = useTaskMutations({
     projectId: project.id,
     onTaskSaved: acceptTask,
@@ -137,6 +138,7 @@ export function useTaskView(
     setAction,
     busy,
     replaceTasks,
+    moveTask,
     acceptTask,
     patchTask,
     saveTask,

@@ -7,6 +7,7 @@ interface FormProps {
   submitLabel: string;
   size?: "sm" | "md" | "lg";
   submitting?: boolean;
+  submitDisabled?: boolean;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
@@ -23,6 +24,7 @@ export default function Form({
   submitLabel,
   size = "md",
   submitting = false,
+  submitDisabled = false,
   onClose,
   onSubmit,
   children,
@@ -51,7 +53,7 @@ export default function Form({
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={submitting}>
+          <Button type="submit" disabled={submitting || submitDisabled}>
             {submitting ? "Guardando…" : submitLabel}
           </Button>
         </footer>

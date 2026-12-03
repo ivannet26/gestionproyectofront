@@ -1,28 +1,8 @@
-.gm-task-gantt
-  .gm-gantt-row-overlay[data-connection-visible]
-  .gm-gantt-bar-control,
-.gm-task-gantt .gm-gantt-bar-control:is(:hover, :focus-visible) {
-  opacity: 1;
-}
-@media (hover: none) {
-  .gm-task-gantt .gm-gantt-bar-control {
-    opacity: 1;
-  }
-}
-
-.gm-task-gantt .gm-gantt-link:is(:hover, :focus-visible, [data-related]) {
-  stroke: currentColor;
-  stroke-width: 2;
-}
 
 .gm-task-gantt .gm-gantt-bar[data-gantt-hairline] {
+  --gm-body-border: 0px;
   border-inline-width: 0;
   border-radius: 1px;
-}
-
-.gm-task-gantt {
-  block-size: var(--gm-gantt-height, 60vh);
-  min-inline-size: 0;
 }
 
 .gm-gantt-native {
@@ -102,8 +82,7 @@
 }
 
 .gm-gantt-controls input:hover,
-.gm-gantt-controls input:focus,
-.gm-gantt-controls .gm-gantt-control:focus,
+.gm-gantt-controls input:focus-visible,
 .gm-gantt-controls .gm-gantt-control[aria-expanded="true"] {
   border-color: var(--color-neutral-400);
 }
@@ -215,51 +194,6 @@
   z-index: 5;
 }
 
-.gm-gantt-links {
-  position: absolute;
-  overflow: hidden;
-  pointer-events: none;
-  color: var(--color-neutral-600);
-}
-
-.dark .gm-gantt-links {
-  color: var(--color-neutral-300);
-}
-
-.gm-gantt-link {
-  fill: none;
-  stroke: currentColor;
-  pointer-events: stroke;
-  cursor: pointer;
-}
-
-.gm-gantt-link:hover,
-.gm-gantt-link:focus-visible,
-.gm-gantt-link[data-related] {
-  stroke: var(--color-sky-700);
-  stroke-width: 2;
-}
-
-.dark .gm-gantt-link:hover,
-.dark .gm-gantt-link[data-related] {
-  stroke: var(--color-sky-300);
-}
-
-.gm-gantt-zoom {
-  position: absolute;
-  display: flex;
-  background: var(--color-white);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: 8px;
-  pointer-events: auto;
-  z-index: 2;
-}
-
-.dark .gm-gantt-zoom {
-  background: var(--color-neutral-900);
-  border-color: var(--color-neutral-700);
-}
-
 .gm-gantt-today {
   position: absolute;
   bottom: 0;
@@ -295,12 +229,6 @@
   cursor: grabbing;
 }
 
-.gm-task-gantt .gm-gantt-bar-text {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .gm-task-gantt .wx-scale {
   overflow: clip;
 }
@@ -313,19 +241,6 @@
   color: var(--color-neutral-200);
 }
 
-.gm-gantt-fields {
-  inline-size: 18rem;
-  flex: 0 0 18rem;
-}
-
-.gm-gantt-body:has(.gm-gantt-fields[data-overlay]) .gm-gantt-fields {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 20;
-  max-inline-size: 100%;
-}
-
 .gm-gantt-fields :focus-visible {
   outline: 2px solid var(--color-sky-700);
   outline-offset: 2px;
@@ -333,26 +248,6 @@
 
 .dark .gm-gantt-fields :focus-visible {
   outline-color: var(--color-sky-300);
-}
-
-.gm-gantt-chart-top nav > span:first-child,
-.gm-gantt-chart-top nav > span:last-child {
-  position: sticky;
-  z-index: 1;
-  background: var(--color-white);
-}
-
-.gm-gantt-chart-top nav > span:first-child {
-  left: 0;
-}
-
-.gm-gantt-chart-top nav > span:last-child {
-  right: 0;
-}
-
-.dark .gm-gantt-chart-top nav > span:first-child,
-.dark .gm-gantt-chart-top nav > span:last-child {
-  background: var(--color-neutral-900);
 }
 
 .gm-gantt-controls [popover] input,
@@ -375,9 +270,6 @@
 }
 
 @media (max-width: 640px) {
-  .gm-gantt-chart-top nav > .tabular-nums {
-    visibility: hidden;
-  }
   .gm-gantt-toolbar-time,
   .gm-gantt-toolbar-actions {
     flex-basis: 100%;
@@ -402,11 +294,6 @@
 .gm-task-gantt
   :is(.wx-gantt, .wx-chart, .wx-table, .wx-row, .wx-cell, .wx-content):focus {
   outline: 0 !important;
-}
-
-.gm-gantt-canvas:focus-visible {
-  outline: 2px solid var(--color-sky-600);
-  outline-offset: -2px;
 }
 
 .gm-task-gantt[data-protected] :is(.wx-chart, .wx-chart *, .gm-gantt-scene *) {
@@ -450,155 +337,17 @@
   padding-left: 0 !important;
 }
 
-.gm-task-gantt .wx-bar .wx-link {
-  display: none !important;
+.gm-task-gantt .wx-bar {
+  visibility: hidden;
 }
 
 .gm-gantt-row-overlay {
   pointer-events: none;
 }
 
-.gm-gantt-connector {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.gm-gantt-connector > span {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 50%;
-  border: 1px solid var(--color-neutral-400);
-  background: var(--color-neutral-200);
-  position: relative;
-}
-
-.gm-gantt-connector > span::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-  background: var(--color-neutral-500);
-}
-
-.gm-gantt-row-overlay[data-connection-visible] .gm-gantt-connector,
-.gm-gantt-connector:is(:hover, :focus-visible),
-.gm-gantt-row-overlay:has(:focus-visible) .gm-gantt-connector {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.dark .gm-gantt-connector > span {
-  background: var(--color-neutral-800);
-  border-color: var(--color-neutral-500);
-}
-
-.dark .gm-gantt-connector > span::after {
-  background: var(--color-neutral-300);
-}
-
-.gm-gantt-missing-dates {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  padding: 9px;
-  border: none;
-  background: transparent;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.gm-gantt-missing-dates > span {
-  inline-size: 6px;
-  block-size: 6px;
-  border-radius: 1px;
-  background: var(--color-red-700);
-}
-
-.dark .gm-gantt-missing-dates > span {
-  background: var(--color-red-400);
-}
-
-.gm-gantt-missing-dates:disabled {
-  cursor: default;
-}
-
-.gm-gantt-exterior {
-  position: absolute;
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  pointer-events: auto;
-  color: var(--color-neutral-800);
-}
-
-.dark .gm-gantt-exterior {
-  color: var(--color-neutral-200);
-}
-
-.gm-gantt-remove-link {
-  position: absolute;
-  padding: 2px 7px;
-  border-radius: 50%;
-  color: var(--color-white);
-  background: var(--color-red-700);
-  pointer-events: auto;
-  cursor: pointer;
-  z-index: 0;
-}
-
-.gm-task-gantt .gm-gantt-link:is(:focus, :focus-visible) {
-  outline: none !important;
-  stroke-width: 2;
-}
-
-.gm-gantt-range :is(button, input) {
-  color: var(--color-neutral-800);
-}
-
-.dark .gm-gantt-range :is(button, input) {
-  color: var(--color-neutral-200);
-  background-color: var(--color-neutral-900);
-}
-
-.dark .gm-gantt-range :is(p, span, strong) {
-  color: var(--color-neutral-200);
-}
-
 .gm-gantt-controls [popover]:has(.gm-gantt-filter-panel) {
   width: 15rem;
   padding: 0.625rem;
-}
-
-.gm-gantt-project-progress {
-  appearance: none;
-  block-size: 12px;
-  border: 0;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--color-sky-100);
-}
-
-.gm-gantt-project-progress::-webkit-progress-bar {
-  background: var(--color-sky-100);
-  border-radius: 4px;
-}
-
-.gm-gantt-project-progress::-webkit-progress-value {
-  background: var(--color-sky-600);
-  border-radius: 4px;
-}
-
-.gm-gantt-project-progress::-moz-progress-bar {
-  background: var(--color-sky-600);
-}
-
-.dark .gm-gantt-project-progress,
-.dark .gm-gantt-project-progress::-webkit-progress-bar {
-  background: var(--color-sky-950);
-}
-
-.dark .gm-gantt-project-progress::-webkit-progress-value {
-  background: var(--color-sky-400);
 }
 
 .gm-task-gantt .gm-gantt-row-actions {
@@ -641,32 +390,8 @@
   border-color: var(--color-neutral-700);
 }
 
-.gm-gantt-program-preview span {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  max-inline-size: 250px;
-  inline-size: max-content;
-  padding: 5px 8px;
-  background: var(--color-neutral-900);
-  color: white;
-  border-radius: 6px;
-  font-size: 11px;
-}
-
 .gm-task-gantt:has(.gm-gantt-program-preview) .wx-chart {
   cursor: crosshair;
-}
-
-.gm-gantt-link {
-  stroke-width: 1.25;
-  strokelinejoin: round;
-  stroke-linecap: round;
-}
-
-.gm-task-gantt .gm-gantt-connector[data-connection-endpoint] span {
-  background: var(--color-neutral-400);
-  border-color: var(--color-neutral-700);
 }
 
 .gm-gantt-program-row {
@@ -734,57 +459,37 @@
   background: currentColor;
 }
 
-.gm-task-gantt .wx-bar:has(.gm-gantt-bar) {
-  background: transparent !important;
-  border: 0 !important;
-  outline: none !important;
-}
-
 .gm-task-gantt .gm-gantt-bar {
-  position: absolute;
-  left: var(--gm-present-shift, 0px);
-  width: var(--gm-present-width, 100%);
-  top: 50%;
-  transform: translateY(-50%);
-  block-size: 24px;
-  box-sizing: border-box;
-  padding: 0;
-  overflow: hidden;
-  user-select: none;
-  border: 1px solid color-mix(in srgb, var(--gm-state-color) 60%, white);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--gm-state-color) 26%, white);
-  color: var(--color-neutral-800);
+  --gm-bar-base: white;
+  --gm-bar-fill: 27%;
+  --gm-bar-stroke: 45%;
+  --gm-body-border: 1px;
+  border: var(--gm-body-border) solid color-mix(in srgb, var(--gm-state-color) var(--gm-bar-stroke), var(--gm-bar-base));
+  background: color-mix(in srgb, var(--gm-state-color) var(--gm-bar-fill), var(--gm-bar-base));
 }
 
 .dark .gm-task-gantt .gm-gantt-bar {
-  background: color-mix(
-    in srgb,
-    var(--gm-state-color) 32%,
-    var(--color-neutral-900)
-  );
-  border-color: color-mix(
-    in srgb,
-    var(--gm-state-color) 65%,
-    var(--color-neutral-700)
-  );
-  color: var(--color-neutral-200);
+  --gm-bar-base: var(--color-neutral-900);
+  --gm-bar-fill: 36%;
+  --gm-bar-stroke: 58%;
 }
 
-.gm-task-gantt .wx-bar:focus-visible .gm-gantt-bar {
-  border-style: dashed;
-  border-color: var(--color-neutral-700);
+.gm-task-gantt [data-connection-visible] .gm-gantt-bar {
+  --gm-bar-fill: 37%;
+  --gm-bar-stroke: 78%;
 }
 
-.dark .gm-task-gantt .wx-bar:focus-visible .gm-gantt-bar {
-  border-color: var(--color-neutral-300);
+.gm-task-gantt .gm-gantt-row-overlay .gm-gantt-bar[data-calendar-active] {
+  --gm-bar-fill: 49%;
+  --gm-bar-stroke: 100%;
+  outline: 1px solid var(--gm-state-color);
 }
 
-.gm-task-gantt .gm-gantt-bar[data-calendar-active] {
-  border-style: dashed;
+.gm-task-gantt .gm-gantt-compact-surface {
+  border: 1px solid color-mix(in srgb, var(--gm-state-color) 75%, var(--gm-bar-base));
+  background: color-mix(in srgb, var(--gm-state-color) 22%, transparent);
 }
 
-.gm-task-gantt .gm-gantt-bar-control,
 .gm-task-gantt .gm-gantt-offscreen {
   position: absolute;
   display: grid;
@@ -802,40 +507,24 @@
   font-size: 12px;
 }
 
-.gm-task-gantt .gm-gantt-bar-control {
-  opacity: 0;
-}
-
 .gm-task-gantt .gm-gantt-offscreen {
   cursor: pointer;
   font-size: 20px;
 }
 
-.gm-task-gantt
-  .gm-gantt-row-overlay[data-connection-visible]
-  .gm-gantt-bar-control,
-.gm-task-gantt .gm-gantt-bar-control:is(:hover, :focus-visible) {
-  opacity: 1;
-}
-
-.gm-task-gantt .gm-gantt-bar-control:hover,
 .gm-task-gantt .gm-gantt-offscreen:hover {
   background: var(--color-neutral-100);
 }
 
-.dark .gm-task-gantt .gm-gantt-bar-control,
 .dark .gm-task-gantt .gm-gantt-offscreen {
   color: var(--color-neutral-300);
 }
 
-.dark .gm-task-gantt .gm-gantt-bar-control:hover,
 .dark .gm-task-gantt .gm-gantt-offscreen:hover {
   background: var(--color-neutral-800);
 }
 
-.gm-task-gantt .gm-gantt-bar-control:focus-visible,
-.gm-task-gantt .gm-gantt-offscreen:focus-visible,
-.gm-task-gantt .gm-gantt-missing-dates:focus-visible {
+.gm-task-gantt .gm-gantt-offscreen:focus-visible {
   outline: 1px solid var(--color-neutral-500);
   outline-offset: -1px;
 }
@@ -852,48 +541,12 @@
   background: color-mix(in srgb, var(--color-neutral-500) 24%, transparent);
 }
 
-.gm-task-gantt .gm-gantt-missing-dates {
-  inline-size: 24px;
-  block-size: 24px;
-  padding: 0;
-}
-
-.gm-task-gantt .gm-gantt-missing-dates > span {
-  inline-size: 7px;
-  block-size: 7px;
-  border-radius: 0;
-  background: var(--color-red-700);
-}
-
-.dark .gm-task-gantt .gm-gantt-missing-dates > span {
-  background: var(--color-red-400);
-}
-
-.gm-task-gantt .gm-gantt-exterior {
-  gap: 6px;
-  font-size: 12px;
-}
-
-.gm-task-gantt .gm-gantt-exterior > button {
-  padding-inline: 0;
-}
-
 .gm-task-gantt .gm-gantt-connection-target {
   border: 0;
   background: color-mix(in srgb, var(--color-neutral-400) 8%, transparent);
 }
 
-@media (hover: none) {
-  .gm-task-gantt .gm-gantt-bar-control {
-    opacity: 1;
-  }
-}
 
-.gm-gantt-connector:focus-visible {
-  outline: 1px solid var(--color-neutral-500);
-  outline-offset: -2px;
-  border-radius: 50%;
-}
 .gm-task-gantt .wx-chart {
   scrollbar-width: none;
 }
@@ -905,28 +558,4 @@
 }
 .gm-task-gantt .wx-gantt-holidays {
   display: none;
-}
-.gm-task-gantt .wx-bar:has(.gm-gantt-bar) {
-  overflow: visible;
-}
-.gm-task-gantt .gm-gantt-bar[data-gantt-expanded] {
-  border-radius: 6px;
-  border-inline-width: 1px;
-}
-.gm-task-gantt .gm-gantt-connector,
-.gm-task-gantt .gm-gantt-bar-control {
-  transition: opacity 120ms ease-out;
-}
-.gm-task-gantt .gm-gantt-link[data-related] {
-  stroke: var(--color-neutral-800);
-  stroke-width: 2;
-}
-.dark .gm-task-gantt .gm-gantt-link[data-related] {
-  stroke: var(--color-neutral-100);
-}
-@media (prefers-reduced-motion: reduce) {
-  .gm-task-gantt .gm-gantt-connector,
-  .gm-task-gantt .gm-gantt-bar-control {
-    transition: none;
-  }
 }

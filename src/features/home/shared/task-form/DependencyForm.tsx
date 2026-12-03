@@ -1,13 +1,14 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { errorText } from "../../../../core/api/httpClient";
+import DependencyTypeSelect from "../task-fields/DependencyTypeSelect";
+import type { DependencyType, Task } from "../../../../core/interfaces/task.interface";
 import Form from "../../../../shared/components/Form/Form";
-import type { Task } from "../../../../core/interfaces/task.interface";
 
 interface DependencyFormProps {
   task: Task;
   tasks: Task[];
-  onChange: (id: number, remove: boolean) => Promise<void>;
+  onChange: (id: number, remove: boolean, type?: DependencyType) => Promise<void>;
   onClose: () => void;
 }
 
@@ -18,23 +19,27 @@ export default function DependencyForm({
   onClose,
 }: DependencyFormProps) {
   const [selected, setSelected] = useState("");
+  const [type, setType] = useState<DependencyType | "">("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  const locked = busy || !task.permissions.dependencies;
   const candidates = tasks.filter(
     (item) =>
-      item.parent_id === null &&
+      item.permissions.dependencies &&
       item.id !== task.id &&
       !task.dependencies.includes(item.id),
   );
 
   async function change(id: number, remove: boolean) {
+    if (!task.permissions.dependencies || (!remove && !type)) return;
     setBusy(true);
     setError("");
     setMessage("");
     try {
-      await onChange(id, remove);
+      await onChange(id, remove, remove ? undefined : type || undefined);
+      setType("");
       setSelected("");
       setMessage(remove ? "Dependencia retirada" : "Dependencia agregada");
     } catch (failure) {
@@ -53,13 +58,13 @@ export default function DependencyForm({
     <Form
       title={`Dependencias de ${task.name}`}
       submitLabel={busy ? "Guardando…" : "Agregar dependencia"}
-      submitting={busy || !selected}
+      submitting={busy}
+      submitDisabled={locked || !selected || !type}
       onClose={onClose}
       onSubmit={submit}
     >
       <p className="col-span-2 m-0 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-        Elige una tarea que deba completarse antes de «{task.name}». El orden y
-        las fechas no restringen esta selección.
+        Elige la tarea predecesora de «{task.name}» y los eventos que relaciona.
       </p>
       <div className="col-span-2 grid min-w-0 content-start gap-1.5">
         <label
@@ -70,6 +75,7 @@ export default function DependencyForm({
         </label>
         <select
           id="dependency-source"
+          disabled={locked}
           value={selected}
           onChange={(event) => setSelected(event.target.value)}
           className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
@@ -81,6 +87,7 @@ export default function DependencyForm({
             </option>
           ))}
         </select>
+        <DependencyTypeSelect disabled={locked} value={type} onChange={setType} />
       </div>
 
       {task.dependencies.length > 0 && (
@@ -103,7 +110,7 @@ export default function DependencyForm({
                   </span>
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={locked}
                     onClick={() => void change(dependencyId, true)}
                     className="cursor-pointer text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 disabled:opacity-50"
                   >

@@ -68,7 +68,7 @@ export default function TaskSubtasksList({
 
             return (
               <button
-                key={item.id}
+                key={item.id} data-task-id={item.id} data-project-id={projectId}
                 type="button"
                 onClick={() => onNavigate({ projectId, taskId: item.id })}
                 className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-md py-2 pl-4 pr-2 text-left text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800/60"

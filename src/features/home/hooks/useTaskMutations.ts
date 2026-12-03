@@ -4,6 +4,7 @@ import type {
   EditTaskPayload,
   Task,
   TaskFormPayload,
+  TaskMovePayload,
   TaskStatePayload,
 } from "../../../core/interfaces/task.interface";
 import {
@@ -216,10 +217,7 @@ export function useTaskMutations({
   const moveTask = useCallback(
     async (
       taskId: number,
-      payload: TaskStatePayload & {
-        before_id: number | null;
-        expected_revision: string;
-      },
+      payload: TaskMovePayload,
     ) => {
       setBusy(true);
       setError("");

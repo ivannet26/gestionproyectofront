@@ -32,7 +32,7 @@ export default function SidebarHighlights() {
             const Icon = getIcon(state_tema?.icono);
 
             return (
-              <li key={id} className="shrink-0">
+              <li data-task-id={id} data-project-id={projectId} key={id} className="shrink-0">
                 <Link
                   to={`${projectPath(projectId)}?tarea=${id}`}
                   title={state_name}

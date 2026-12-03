@@ -16,6 +16,7 @@ export type TaskDetailModel = ReturnType<typeof useTaskDetail> & {
   project: Project;
   catalogs: ProjectCatalogs;
   onNavigate: (target: TaskIdentity) => void;
+  onEdit: () => void;
   onClose: () => void;
 };
 
@@ -75,6 +76,12 @@ export default function TaskDetailModal({ model }: { model: TaskDetailModel }) {
             key={target.taskId}
             className="flex-3 min-w-0 space-y-4 overflow-y-auto p-6"
           >
+            {task.permissions.edit && (
+              <button type="button" onClick={model.onEdit} disabled={model.busy}
+                className="cursor-pointer rounded-md px-3 py-1.5 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                Editar datos
+              </button>
+            )}
             <TaskTitle
               task={task}
               subtasksCount={subtasksSummary.total}

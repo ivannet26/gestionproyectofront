@@ -1,5 +1,5 @@
 ﻿import { getIcon } from "../../../shared/icons/icon-catalog";
-import { useId, useRef, useState } from "react";
+import { createElement, useId, useRef, useState } from "react";
 import type { ComponentType } from "react";
 import Avatar from "../../../shared/components/Avatar/Avatar";
 import CalendarIcon from "../../../shared/icons/CalendarIcon";
@@ -35,7 +35,7 @@ import type {
   TaskStatePayload,
 } from "../types";
 import { formatTaskDate } from "../utils/taskHierarchy";
-import { themeColor, themeIcon } from "../utils/themePresentation";
+import { themeColor } from "../utils/themePresentation";
 import CalendarEditFeedback from "./CalendarEditFeedback";
 import Calendar from "./task-fields/Calendar";
 
@@ -106,7 +106,6 @@ export function StateIcon({
     .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toLocaleUpperCase("es");
-  const Icon = getIcon(tema?.icono);
 
   const tone =
     themeColor(color ?? tema?.color) ??
@@ -118,7 +117,7 @@ export function StateIcon({
       className="inline-flex shrink-0"
       style={tone ? { color: tone } : undefined}
     >
-      <Icon className="size-4" fill />
+      {createElement(getIcon(tema?.icono), { className: "size-4", fill: true })}
     </span>
   );
 }
@@ -367,7 +366,7 @@ function Editor({
             warningBefore={taskCreationDay(task.created_at)}
             min={
               field === "due_date"
-                ? task.start_date
+                ? (task.start_date ?? undefined)
                 : (parent?.start_date ?? project.start_date ?? undefined)
             }
             max={
