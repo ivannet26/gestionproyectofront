@@ -55,7 +55,7 @@ export function reconcileTask(
     ...result,
     start_date: calendar.start_date,
     due_date: calendar.due_date,
-    ...(calendar.schedule ? { schedule: calendar.schedule } : {}),
+    ...(calendar.schedule !== undefined ? { schedule: calendar.schedule } : {}),
     ...(calendar.calendar_revision
       ? { calendar_revision: calendar.calendar_revision }
       : {}),

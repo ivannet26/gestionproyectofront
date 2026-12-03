@@ -122,7 +122,8 @@ export interface DependencyLink {
 }
 
 export interface Task {
-  schedule?: TaskSchedule;
+  quick_revision?: string;
+  schedule?: TaskSchedule | null;
   dependency_links?: DependencyLink[];
   execution?: {
     started_at: string | null;
@@ -148,7 +149,7 @@ export interface Task {
   priority: number | null;
   created_at: string;
   created_by_name?: string | null;
-  start_date: string;
+  start_date: string | null;
   due_date: string | null;
   estimated_minutes?: number | null;
   responsible_id: number | null;

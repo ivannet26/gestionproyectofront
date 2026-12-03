@@ -20,7 +20,7 @@ export interface GanttCalendarOperation {
   base: Task;
   changes: GanttDateChanges;
   proposal: {
-    start_date: string;
+    start_date: string | null;
     due_date: string | null;
     schedule?: Task["schedule"];
   };

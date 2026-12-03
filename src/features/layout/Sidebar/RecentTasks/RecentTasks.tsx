@@ -45,7 +45,7 @@ export default function RecentTasks({ projectId }: RecentTasksProps) {
               )?.color);
 
         return (
-          <li key={task.id}>
+          <li data-task-id={task.id} data-project-id={projectId} key={task.id}>
             <Link
               to={`${projectPath(projectId)}?tarea=${task.id}`}
               title={task.name}

@@ -378,7 +378,7 @@ export default function TaskRelations({
       <ul className="m-0 list-none p-0">
         {page?.items.map((relation) => (
           <li
-            key={relation.id}
+            key={relation.id} data-task-id={relation.target_id} data-project-id={target.projectId}
             className="flex min-w-0 flex-wrap items-center gap-2 border-b border-neutral-200 dark:border-neutral-700 py-2 text-xs"
           >
             <span className="text-neutral-600 dark:text-neutral-300">

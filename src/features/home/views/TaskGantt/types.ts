@@ -41,7 +41,7 @@ export interface GanttRow {
   duration?: number;
   gmHasChildren: boolean;
   gmParentId: number | null;
-  gmStartDate: string;
+  gmStartDate: string | null;
   gmSchedule?: import("../../types").TaskSchedule;
   gmDueDate: string | null;
   gmStateName: string;

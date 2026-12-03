@@ -186,11 +186,13 @@ export async function searchRelatedTasks(
   kind: RelationKind,
   query: string,
   cursor = 0,
+  relationName?: string,
 ): Promise<TaskPage<Task>> {
   const params = new URLSearchParams({
     kind,
     q: query,
     cursor: String(cursor),
+    ...(relationName ? { name: relationName } : {}),
   });
   const { data } = await httpClient.get<TaskPage<Task>>(
     `projects/${target.projectId}/tasks/${target.taskId}/related-candidates/?${params}`,

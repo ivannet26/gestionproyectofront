@@ -14,11 +14,12 @@ export function constrainGanttProgramming(
   const window = toGanttWindow({ ...task, ...proposal });
   if (!window.start || !window.end) return null;
   const hourly = Boolean(proposal.schedule);
-  const startOf = (row: Task) =>
+  const startOf = (row: Task & {start_date: string}) =>
     row.schedule?.precision === "hour"
       ? new Date(row.schedule.start)
       : ganttDay(row.start_date);
-  const parent = tasks.find((row) => row.id === task.parent_id);
+  const dated = tasks.filter((row): row is Task & {start_date: string} => Boolean(row.start_date));
+  const parent = dated.find((row) => row.id === task.parent_id);
   const limits = [
     project.start_date ? ganttDay(project.start_date) : null,
     parent ? startOf(parent) : null,
@@ -29,7 +30,7 @@ export function constrainGanttProgramming(
   ].filter((date): date is Date => date !== null);
   let minimum = limits.length ? Math.max(...limits.map(Number)) : -Infinity;
   let maximum = ends.length ? Math.min(...ends.map(Number)) : Infinity;
-  const children = tasks.filter((row) => row.parent_id === task.id);
+  const children = dated.filter((row) => row.parent_id === task.id);
   let latestStart = children.length
     ? Math.min(...children.map((row) => Number(startOf(row))))
     : Infinity;
@@ -89,5 +90,5 @@ export function constrainGanttProgramming(
         end: result.schedule.end!,
       },
     };
-  return { start_date: result.start_date, due_date: result.due_date! };
+  return result.start_date && result.due_date ? {start_date: result.start_date, due_date: result.due_date} : null;
 }

@@ -84,7 +84,7 @@ function TaskList({
           {tasks.map((task) => {
             const Icon = getIcon(task.icon);
             return (
-              <li key={task.id}>
+              <li key={task.id} data-task-id={task.id} data-project-id={task.projectId}>
                 <Link
                   to={`${projectPath(task.projectId)}?tarea=${task.id}`}
                   className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
@@ -167,7 +167,7 @@ function TaskTable({
                 const Icon = getIcon(task.icon);
                 return (
                   <tr
-                    key={task.id}
+                    key={task.id} data-task-id={task.id} data-project-id={task.projectId}
                     className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40"
                   >
                     <td className="px-3 py-2">

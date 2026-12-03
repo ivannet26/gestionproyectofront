@@ -15,15 +15,13 @@ export default function TaskTitle({
   onPatch,
 }: TaskTitleProps) {
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(task.name);
+  const [draft, setDraft] = useState({ original: task.name, value: task.name });
+  const value = draft.original === task.name ? draft.value : task.name;
+  const setValue = (value: string) => setDraft({ original: task.name, value });
   const [copied, setCopied] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const pending = useRef(false);
-
-  useEffect(() => {
-    setValue(task.name);
-  }, [task.name]);
 
   useEffect(() => {
     if (editing && textareaRef.current) {
@@ -100,7 +98,7 @@ export default function TaskTitle({
           className="w-full resize-none overflow-hidden rounded-md border border-neutral-300 bg-transparent px-2 py-0.5 text-lg font-medium text-neutral-800 outline-none focus:border-neutral-400 dark:border-neutral-700 dark:text-neutral-100"
         />
       ) : (
-        <h1
+        <h1 data-task-id={task.id} tabIndex={0}
           onClick={() => task.permissions.edit && setEditing(true)}
           className="cursor-pointer break-words rounded-md px-2 py-0.5 text-lg font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800"
         >

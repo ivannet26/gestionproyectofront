@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Task, TaskDialogController, TaskIdentity } from "../../types";
 import TaskEditDialog from "../task-form/TaskEditDialog";
 import TaskDetailModal from "./TaskDetailModal";
@@ -22,6 +22,15 @@ export default function TaskDetailController({
   });
   const detail = useTaskDetail(target, onUpdated, gantt);
   const [editing, setEditing] = useState(false);
+  const close = controller.close;
+  useEffect(()=>{
+    function archived(event:Event) {
+      const removed=(event as CustomEvent<TaskIdentity>).detail;
+      if(removed.projectId===target.projectId && removed.taskId===target.taskId) close();
+    }
+    window.addEventListener("gm:task-archived",archived);
+    return ()=>window.removeEventListener("gm:task-archived",archived);
+  },[close,target]);
   const model: TaskDetailModel = {
     ...detail,
     gantt,

@@ -19,7 +19,7 @@ export default function RecentTaskRow({ task }: { task: Task }) {
   const priorityInfo = task.priority ? priorityLabels[task.priority] : null;
 
   return (
-    <tr className="border-b border-neutral-100 dark:border-neutral-800/60 hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40">
+    <tr data-task-id={task.id} tabIndex={0} className="border-b border-neutral-100 dark:border-neutral-800/60 hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40">
       <td className="px-3 py-2 text-xs">
         <div className="flex items-center gap-2.5">
           <span

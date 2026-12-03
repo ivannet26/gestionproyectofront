@@ -149,7 +149,7 @@ export function useTaskGantt(
     );
     setSelection([id]);
     void widget.current?.exec("select-task", { id, show: "y" });
-    navigation.toDate(toGanttWindow(task).start ?? ganttDay(task.start_date));
+    if (task.start_date) navigation.toDate(toGanttWindow(task).start ?? ganttDay(task.start_date));
   }
   function changeScale(scale: GanttScale) {
     navigation.changeScale(scale);

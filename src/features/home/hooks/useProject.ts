@@ -60,6 +60,7 @@ export function useProject(projectId: number) {
     );
     try {
       await setProjectFavorite(projectId, nextFavorite);
+      void queryClient.invalidateQueries({ queryKey: ["favorites"] });
       void queryClient.invalidateQueries({ queryKey: ["projects"] });
     } catch (err) {
       setProject((prev) =>

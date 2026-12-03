@@ -88,6 +88,15 @@ function storeFor(tasks) {
   return store;
 }
 
+test("unscheduled tasks keep their row and contribute no dates to a mixed timeline", () => {
+  const missing = adapter.toGanttWindow(task({start_date:null,due_date:null,schedule:null}));
+  assert.equal(missing.start, undefined);
+  assert.equal(missing.end, undefined);
+  assert.deepEqual(plain(adapter.fromGanttWindow(missing)), {start_date:null,due_date:null});
+  const dated = adapter.toGanttWindow(task());
+  assert.deepEqual(plain(adapter.ganttRange([missing,dated])),plain(adapter.ganttRange([dated])));
+});
+
 test("Gantt calendar round trips calendar days in five zones including DST, leap and year boundaries", () => {
   const transpile = (file) =>
     ts.transpileModule(readFileSync(new URL(file, import.meta.url), "utf8"), {

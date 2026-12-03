@@ -74,7 +74,7 @@ export function createGanttPointerGesture(options: Options) {
       !event.isPrimary ||
       !["mouse", "pen"].includes(event.pointerType) ||
       !options.canStart(task) ||
-      task.due_date === null ||
+      !task.start_date || task.due_date === null ||
       !Number.isFinite(rendered.$x) ||
       !Number.isFinite(rendered.$w)
     )
@@ -96,8 +96,8 @@ export function createGanttPointerGesture(options: Options) {
       lastLeft = left,
       lastWidth = width;
     let stopScroll: (() => void) | undefined;
-    let proposal: ReturnType<typeof fromGanttWindow> = {
-      start_date: base.start_date,
+    let proposal: Pick<GanttPreview, 'start_date' | 'due_date' | 'schedule'> = {
+      start_date: task.start_date,
       due_date: base.due_date,
       ...(base.schedule ? { schedule: base.schedule } : {}),
     };
@@ -194,7 +194,8 @@ export function createGanttPointerGesture(options: Options) {
           JSON.stringify(candidate.schedule) ||
         proposal.start_date !== candidate.start_date ||
         proposal.due_date !== candidate.due_date;
-      proposal = candidate;
+      if (!candidate.start_date) return;
+      proposal = {...candidate, start_date: candidate.start_date};
       lastLeft = nextLeft;
       lastWidth = nextWidth;
       emit(lastLeft, lastWidth);
