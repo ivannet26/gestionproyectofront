@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
+import Skeleton from "../Skeleton/Skeleton";
 import type { IconProps } from "../../icons/types";
 
 export interface TableColumn<T> {
@@ -54,30 +54,28 @@ export default function Table<T>({
           </thead>
           <tbody>
             {isLoading ? (
-              <SkeletonTheme
-                baseColor="var(--skeleton-base)"
-                highlightColor="var(--skeleton-highlight)"
-                enableAnimation={false}
-              >
-                {Array.from({ length: skeletonRows }, (_, rowIndex) => (
-                  <tr
-                    key={rowIndex}
-                    className="border-b border-neutral-200 dark:border-neutral-800 last:border-b-0"
-                  >
-                    {columns.map((col) => (
-                      <td
-                        key={col.key}
-                        className={`px-3 py-2.5 ${col.cellClassName ?? ""}`}
-                      >
-                        <Skeleton
-                          width={col.skeletonWidth ?? "80%"}
-                          height={12}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </SkeletonTheme>
+              Array.from({ length: skeletonRows }, (_, rowIndex) => (
+                <tr
+                  key={rowIndex}
+                  className="border-b border-neutral-200 dark:border-neutral-800 last:border-b-0"
+                >
+                  {columns.map((col) => (
+                    <td
+                      key={col.key}
+                      className={`px-3 py-2.5 ${col.cellClassName ?? ""}`}
+                    >
+                      <Skeleton
+                        className={col.skeletonWidth !== undefined ? "h-3" : "h-3 w-4/5"}
+                        style={
+                          col.skeletonWidth !== undefined
+                            ? { width: col.skeletonWidth }
+                            : undefined
+                        }
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))
             ) : (
               data.map((item) => (
                 <tr

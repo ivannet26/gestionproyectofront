@@ -38,6 +38,11 @@
     background-color: Canvas;
   }
 
+  .dark select option {
+    background-color: var(--color-neutral-900);
+    color: var(--color-neutral-200);
+  }
+
   * {
     scrollbar-color: #d4d4d4 transparent;
     scrollbar-width: thin;

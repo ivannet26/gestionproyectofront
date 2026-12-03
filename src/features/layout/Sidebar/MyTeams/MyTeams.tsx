@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
+import Skeleton from "../../../../shared/components/Skeleton/Skeleton";
 import NavEmptyState from "../../../../shared/states/NavEmptyState/NavEmptyState";
 import TeamsIcon from "../../../../shared/icons/user/TeamsIcon";
 import { useMyTeams } from "../../../teams/useMyTeams";
@@ -14,13 +14,8 @@ export default function MyTeams({ activeTeamId }: MyTeamsProps) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-1 px-1 py-1" aria-busy="true">
-        <SkeletonTheme
-          baseColor="var(--skeleton-base)"
-          highlightColor="var(--skeleton-highlight)"
-          enableAnimation={false}
-        >
-          <Skeleton height={28} count={2} className="rounded-md" />
-        </SkeletonTheme>
+        <Skeleton className="h-7 w-full rounded-md" />
+        <Skeleton className="h-7 w-full rounded-md" />
       </div>
     );
   }

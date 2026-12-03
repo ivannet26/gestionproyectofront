@@ -90,11 +90,13 @@ export default function Sidebar({
         <InviteButton canManage={canManage} />
       </nav>
 
-      {user && (
-        <div className="mt-auto flex w-full justify-center max-md:ml-auto max-md:mt-0 max-md:w-auto">
+      <div className="mt-auto flex w-full justify-center max-md:ml-auto max-md:mt-0 max-md:w-auto">
+        {user ? (
           <ProfileMenu user={user} onLogout={onLogout} isCollapsed />
-        </div>
-      )}
+        ) : (
+          <div className="size-8 rounded-full btn-primary opacity-50" />
+        )}
+      </div>
     </aside>
   );
 }

@@ -1,4 +1,3 @@
-import { scheduleLabel } from "../../utils/taskSchedule";
 import { ganttRangeLabel } from "./ganttRangeLabel";
 import type { Task } from "../../types";
 import type { ConnectionRow } from "./useGanttConnection";
@@ -161,7 +160,7 @@ export default function GanttTimelineRows({ model: m }: { model: Model }) {
                 data-link-source={task.id}
                 className="gm-gantt-connector absolute grid size-6 cursor-grab touch-none place-items-center border-0 bg-transparent p-0 active:cursor-grabbing"
                 style={{ left: x - 12, top: m.header + bar.y - 12 }}
-                title={`${task.name} · ${task.schedule?.precision === "hour" ? scheduleLabel(task) : ganttRangeLabel(task.start_date, task.due_date)}. Arrastrar desde ${side === "start" ? "inicio" : "fin"}; alternativa en detalle.`}
+                title={`${task.name} · ${ganttRangeLabel(task.start_date, task.due_date)}. Arrastrar desde ${side === "start" ? "inicio" : "fin"}; alternativa en detalle.`}
                 aria-label={`Crear dependencia desde ${task.name}, ${side === "start" ? "inicio" : "fin"}`}
                 onPointerDown={(event) =>
                   m.connection.start(event, task.id, side)

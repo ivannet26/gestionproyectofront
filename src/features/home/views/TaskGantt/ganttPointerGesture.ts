@@ -98,7 +98,6 @@ export function createGanttPointerGesture(options: Options) {
     let proposal: ReturnType<typeof fromGanttWindow> = {
       start_date: base.start_date,
       due_date: base.due_date,
-      ...(base.schedule ? { schedule: base.schedule } : {}),
     };
     const emit = (x: number, w: number) => {
       if (!active || !started) return;
@@ -156,7 +155,6 @@ export function createGanttPointerGesture(options: Options) {
         dx,
         current,
         mode,
-        base.schedule?.precision,
       );
       if (!dates) return;
       let candidate: ReturnType<typeof fromGanttWindow>;
@@ -189,8 +187,6 @@ export function createGanttPointerGesture(options: Options) {
       }
       const changed =
         firstPreview ||
-        JSON.stringify(proposal.schedule) !==
-          JSON.stringify(candidate.schedule) ||
         proposal.start_date !== candidate.start_date ||
         proposal.due_date !== candidate.due_date;
       proposal = candidate;
@@ -214,20 +210,15 @@ export function createGanttPointerGesture(options: Options) {
       update(next.clientX);
       if (!active) return;
       const changes: GanttDateChanges =
-        proposal.schedule?.precision === "hour"
-          ? { schedule: proposal.schedule }
-          : mode === "move"
-            ? { start_date: proposal.start_date, due_date: proposal.due_date! }
-            : mode === "start"
-              ? { start_date: proposal.start_date }
-              : { due_date: proposal.due_date! };
+        mode === "move"
+          ? { start_date: proposal.start_date, due_date: proposal.due_date! }
+          : mode === "start"
+            ? { start_date: proposal.start_date }
+            : { due_date: proposal.due_date! };
       const shouldCommit =
         active &&
         started &&
-        ((base.schedule?.precision === "hour" &&
-          JSON.stringify(proposal.schedule) !==
-            JSON.stringify(base.schedule)) ||
-          proposal.start_date !== base.start_date ||
+        (proposal.start_date !== base.start_date ||
           proposal.due_date !== base.due_date);
       remove();
       if (started && enabled) {

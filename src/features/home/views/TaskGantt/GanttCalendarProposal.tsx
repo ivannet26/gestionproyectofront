@@ -1,5 +1,4 @@
 import CalendarEditFeedback from "../../shared/CalendarEditFeedback";
-import { scheduleLabel } from "../../utils/taskSchedule";
 import { formatTaskDate } from "../../utils/taskHierarchy";
 import type { useGanttCalendar } from "./useGanttCalendar";
 import type { GanttCalendarOperation } from "./ganttCalendarOperations";
@@ -22,9 +21,7 @@ export default function GanttCalendarProposal({
     >
       <p className="m-0">
         Propuesta{" "}
-        {operation.proposal.schedule?.precision === "hour"
-          ? scheduleLabel(operation.proposal)
-          : `${formatTaskDate(operation.proposal.start_date)} — ${formatTaskDate(operation.proposal.due_date)}`}
+        {`${formatTaskDate(operation.proposal.start_date)} — ${formatTaskDate(operation.proposal.due_date)}`}
       </p>
       {operation.error && (
         <p role="alert" className="m-0 text-red-700 dark:text-red-300">

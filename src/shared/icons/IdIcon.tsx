@@ -9,7 +9,7 @@ function IdIcon({ className, fill = false }: IconProps) {
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
-      stroke-linecap="round"
+      strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
     >

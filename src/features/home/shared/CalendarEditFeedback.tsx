@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import type { useTaskCalendarEdit } from "../utils/useTaskCalendarEdit";
-import { scheduleLabel } from "../utils/taskSchedule";
 import { formatTaskDate } from "../utils/taskHierarchy";
 
 const button =
@@ -76,9 +75,7 @@ export default function CalendarEditFeedback({
       {editor.current && (
         <div className="grid gap-2">
           <p className="m-0">
-            {editor.current.schedule?.precision === "hour"
-              ? scheduleLabel(editor.current)
-              : `Inicio vigente: ${formatTaskDate(editor.current.start_date)}. Límite vigente: ${formatTaskDate(editor.current.due_date)}.`}{" "}
+            {`Inicio vigente: ${formatTaskDate(editor.current.start_date)}. Límite vigente: ${formatTaskDate(editor.current.due_date)}.`}{" "}
             Revisión {editor.current.calendar_revision}.
           </p>
           {editor.problem !== "pending" && (

@@ -3,7 +3,6 @@ import GanttTimeGrid from "./GanttTimeGrid";
 import { useGanttChartLayout } from "./useGanttChartLayout";
 import { applyGanttBarPresentation } from "./ganttBarPresentation";
 import { ganttRangeLabel } from "./ganttRangeLabel";
-import { scheduleLabel } from "../../utils/taskSchedule";
 import type { useGanttVerticalScroll } from "./useGanttVerticalScroll";
 import { useGanttScheduling } from "./useGanttScheduling";
 import GanttSchedulingPreview from "./GanttSchedulingPreview";
@@ -398,9 +397,7 @@ export default function TaskGanttScene(props: Props) {
               maxWidth: Math.max(0, width - 4),
             }}
           >
-            {task.schedule?.precision === "hour"
-              ? scheduleLabel(task)
-              : ganttRangeLabel(task.start_date, task.due_date)}
+            {ganttRangeLabel(task.start_date, task.due_date)}
           </div>
         ))}
       <GanttSchedulingPreview preview={scheduling} />

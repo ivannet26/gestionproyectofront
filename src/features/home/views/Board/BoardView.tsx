@@ -1,5 +1,6 @@
 ﻿import { useMemo, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+import Button from "../../../../shared/components/Button/Button";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
 import TaskDialog from "../../shared/task-form/TaskDialog";
@@ -13,7 +14,7 @@ import type {
 import TaskGroupExpansionFilter from "../../components/filters/TaskGroupExpansionFilter";
 import TaskGroupingFilter from "../../components/filters/TaskGroupingFilter";
 import TaskSearchFilter from "../../components/filters/TaskSearchFilter";
-import MyTasksToggle from "../../shared/MyTasksToggle";
+import MyTasksToggle from "../../components/filters/MyTasksToggle";
 import { useMyTasksFilter } from "../../hooks/useMyTasksFilter";
 import { useTaskGrouping } from "../../hooks/useTaskGrouping";
 import TaskBoard from "./components/TaskBoard";
@@ -120,25 +121,34 @@ export default function BoardView({
   }
 
   return (
-    <section aria-label="Tablero" className="flex min-h-0 flex-1 flex-col">
+    <section className="flex min-h-0 flex-1 flex-col">
       <ProjectToolbar
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <MyTasksToggle
               user={myTasks.user}
               active={myTasks.mine}
               onToggle={myTasks.toggleMine}
             />
+            <TaskSearchFilter
+              mode="button"
+              value={search}
+              onChange={setSearch}
+            />
+            {canConfigure && (
+              <TaskStatusSettingsControl
+                onClick={() => setConfiguringStates(true)}
+              />
+            )}
             {canCreate && (
-              <button
+              <Button
                 type="button"
-                aria-label="Crear nueva tarea"
+                size="xs"
                 onClick={() => setAction({ kind: "create" })}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
               >
                 <PlusIcon className="size-4" />
                 Tarea
-              </button>
+              </Button>
             )}
           </div>
         }
@@ -154,12 +164,6 @@ export default function BoardView({
             setExpandedParents(allExpanded ? new Set() : new Set(parentIds))
           }
         />
-        <TaskSearchFilter mode="button" value={search} onChange={setSearch} />
-        {canConfigure && (
-          <TaskStatusSettingsControl
-            onClick={() => setConfiguringStates(true)}
-          />
-        )}
       </ProjectToolbar>
 
       <TaskBoard

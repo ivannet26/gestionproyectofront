@@ -12,7 +12,7 @@
 
 .gm-task-gantt .gm-gantt-link:is(:hover, :focus-visible, [data-related]) {
   stroke: currentColor;
-  stroke-width: 2;
+  strokewidth: 2;
 }
 
 .gm-task-gantt .gm-gantt-bar[data-gantt-hairline] {
@@ -237,7 +237,7 @@
 .gm-gantt-link:focus-visible,
 .gm-gantt-link[data-related] {
   stroke: var(--color-sky-700);
-  stroke-width: 2;
+  strokewidth: 2;
 }
 
 .dark .gm-gantt-link:hover,
@@ -548,7 +548,7 @@
 
 .gm-task-gantt .gm-gantt-link:is(:focus, :focus-visible) {
   outline: none !important;
-  stroke-width: 2;
+  strokewidth: 2;
 }
 
 .gm-gantt-range :is(button, input) {
@@ -659,9 +659,9 @@
 }
 
 .gm-gantt-link {
-  stroke-width: 1.25;
+  strokewidth: 1.25;
   strokelinejoin: round;
-  stroke-linecap: round;
+  strokelinecap: round;
 }
 
 .gm-task-gantt .gm-gantt-connector[data-connection-endpoint] span {
@@ -919,7 +919,7 @@
 }
 .gm-task-gantt .gm-gantt-link[data-related] {
   stroke: var(--color-neutral-800);
-  stroke-width: 2;
+  strokewidth: 2;
 }
 .dark .gm-task-gantt .gm-gantt-link[data-related] {
   stroke: var(--color-neutral-100);

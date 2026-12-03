@@ -1,4 +1,4 @@
-﻿import type { Theme } from "../../hooks/useTheme";
+import type { Theme } from "../../hooks/useTheme";
 import type { AccentOption } from "../../hooks/useAccentColor";
 import DarkThemeIcon from "../../shared/icons/theme/DarkThemeIcon";
 import LightThemeIcon from "../../shared/icons/theme/LightThemeIcon";
@@ -77,16 +77,14 @@ export default function AppearanceSettings({
                   <button
                     key={color.id}
                     type="button"
+                    data-accent={isDefault ? undefined : color.id}
                     onClick={() => settings.setAccent(color.id)}
                     aria-label={color.name}
                     aria-pressed={active}
-                    style={
-                      isDefault ? undefined : { backgroundColor: color.hex }
-                    }
                     className={`flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-white dark:ring-offset-neutral-900 ${
                       isDefault
                         ? "bg-neutral-900 border border-neutral-300 dark:bg-neutral-100 dark:border-neutral-700"
-                        : "hover:opacity-90"
+                        : "bg-(--accent-btn) hover:opacity-90"
                     } ${
                       active
                         ? "ring-2 ring-neutral-800 dark:ring-neutral-200"

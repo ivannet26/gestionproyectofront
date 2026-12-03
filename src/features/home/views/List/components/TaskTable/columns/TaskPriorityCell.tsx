@@ -29,7 +29,7 @@ export default function TaskPriorityCell({ view }: { view: TaskFieldView }) {
         >
           <FlagIcon
             className={`size-4 shrink-0 ${tone?.text ?? "text-neutral-400"}`}
-            fill={false}
+            fill={true}
           />
           {tone && <span className="truncate">{tone.texto}</span>}
         </button>

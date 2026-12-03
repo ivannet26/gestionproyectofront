@@ -1,5 +1,6 @@
 ﻿import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import Button from "../../../../shared/components/Button/Button";
 import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
@@ -16,7 +17,7 @@ import type {
 import TaskGroupExpansionFilter from "../../components/filters/TaskGroupExpansionFilter";
 import TaskGroupingFilter from "../../components/filters/TaskGroupingFilter";
 import TaskSearchFilter from "../../components/filters/TaskSearchFilter";
-import MyTasksToggle from "../../shared/MyTasksToggle";
+import MyTasksToggle from "../../components/filters/MyTasksToggle";
 import QuickTaskRow from "../../shared/QuickTaskRow";
 import TaskGroupLabel from "./components/TaskGroupLabel";
 import TaskTableSkeleton from "./components/TaskTableSkeleton";
@@ -45,8 +46,6 @@ export default function ListView({
   const {
     tasks,
     loading,
-    error,
-    refetch,
     catalogs,
     search,
     preferences,
@@ -248,22 +247,31 @@ export default function ListView({
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
       <ProjectToolbar
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <MyTasksToggle
               user={myTasks.user}
               active={myTasks.mine}
               onToggle={myTasks.toggleMine}
             />
+            <TaskSearchFilter
+              mode="button"
+              value={search}
+              onChange={setSearch}
+            />
+            {canConfigure && (
+              <TaskStatusSettingsControl
+                onClick={() => setConfiguringStates(true)}
+              />
+            )}
             {canCreate && (
-              <button
+              <Button
                 type="button"
-                aria-label="Crear nueva tarea"
+                size="xs"
                 onClick={() => setAction({ kind: "create" })}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
               >
                 <PlusIcon className="size-4" />
                 Tarea
-              </button>
+              </Button>
             )}
           </div>
         }
@@ -277,12 +285,6 @@ export default function ListView({
           disabled={groupControls?.disabled ?? true}
           onToggle={() => groupControls?.toggle()}
         />
-        <TaskSearchFilter mode="button" value={search} onChange={setSearch} />
-        {canConfigure && (
-          <TaskStatusSettingsControl
-            onClick={() => setConfiguringStates(true)}
-          />
-        )}
       </ProjectToolbar>
 
       {!loading && hierarchy.roots.length === 0 && !search.trim() && (
@@ -309,17 +311,11 @@ export default function ListView({
               : project.permissions.create_tasks;
 
             return (
-              <section
-                className="relative mb-4"
-                key={group.key}
-                data-group-key={group.key}
-              >
+              <section className="relative mb-4" key={group.key}>
                 <h2 className="sticky top-0 z-10 mb-1 px-3 py-1 text-xs">
                   <button
                     type="button"
                     className="sticky left-0 inline-flex cursor-pointer items-center gap-2 text-xs text-neutral-400"
-                    aria-expanded={open}
-                    aria-controls={groupId}
                     onClick={() =>
                       setCollapsed((current) => {
                         const next = new Set(current);
@@ -342,7 +338,7 @@ export default function ListView({
                             group.stateColor ??
                             "#525252",
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs  text-neutral-100"
+                        className="inline-flex items-center rounded-md px-1.5 py-1 uppercase text-xs text-neutral-100"
                       >
                         <TaskGroupLabel
                           group={group}

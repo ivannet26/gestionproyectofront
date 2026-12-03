@@ -14,16 +14,16 @@
   }
 
   [data-accent="blue"] {
-    --accent-btn: var(--color-sky-600);
-    --accent-btn-hover: var(--color-sky-700);
+    --accent-btn: var(--color-blue-600);
+    --accent-btn-hover: var(--color-blue-700);
     --accent-btn-text: #f5f5f5;
-    --accent-sidebar: var(--color-sky-700);
+    --accent-sidebar: var(--color-blue-700);
   }
   .dark[data-accent="blue"] {
-    --accent-btn: var(--color-sky-600);
-    --accent-btn-hover: var(--color-sky-700);
+    --accent-btn: var(--color-blue-600);
+    --accent-btn-hover: var(--color-blue-700);
     --accent-btn-text: #f5f5f5;
-    --accent-sidebar: var(--color-sky-950);
+    --accent-sidebar: var(--color-blue-950);
   }
 
   [data-accent="indigo"] {

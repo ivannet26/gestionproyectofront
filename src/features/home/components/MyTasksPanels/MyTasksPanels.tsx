@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
+import Skeleton from "../../../../shared/components/Skeleton/Skeleton";
 import { projectPath } from "../../../../routes";
 import { getIcon } from "../../../../shared/icons/icon-catalog";
 import { useMyTasksPanels, type MyTaskRow } from "../../hooks/useMyTasksPanels";
@@ -62,21 +62,15 @@ function TaskList({
   return (
     <Panel title={title} loading={loading}>
       {loading ? (
-        <SkeletonTheme
-          baseColor="var(--skeleton-base)"
-          highlightColor="var(--skeleton-highlight)"
-          enableAnimation={false}
-        >
-          <ul className="flex flex-col gap-1">
-            {Array.from({ length: 5 }, (_, index) => (
-              <li key={index} className="flex items-center gap-2 px-2 py-1.5">
-                <Skeleton circle width={16} height={16} />
-                <Skeleton width="55%" height={10} />
-                <Skeleton width="25%" height={10} className="ml-auto" />
-              </li>
-            ))}
-          </ul>
-        </SkeletonTheme>
+        <ul className="flex flex-col gap-1">
+          {Array.from({ length: 5 }, (_, index) => (
+            <li key={index} className="flex items-center gap-2 px-2 py-1.5">
+              <Skeleton className="size-4 shrink-0 rounded-full" />
+              <Skeleton className="h-2.5 w-[55%]" />
+              <Skeleton className="ml-auto h-2.5 w-1/4" />
+            </li>
+          ))}
+        </ul>
       ) : tasks.length === 0 ? (
         <Empty>Sin tareas</Empty>
       ) : (
@@ -135,24 +129,17 @@ function TaskTable({
           </thead>
           <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
             {loading ? (
-              <SkeletonTheme
-                baseColor="var(--skeleton-base)"
-                highlightColor="var(--skeleton-highlight)"
-                enableAnimation={false}
-              >
-                {Array.from({ length: 5 }, (_, row) => (
-                  <tr key={row}>
-                    {Array.from({ length: 4 }, (_, cell) => (
-                      <td key={cell} className="px-3 py-2">
-                        <Skeleton
-                          width={cell === 0 ? "80%" : "60%"}
-                          height={10}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </SkeletonTheme>
+              Array.from({ length: 5 }, (_, row) => (
+                <tr key={row}>
+                  {Array.from({ length: 4 }, (_, cell) => (
+                    <td key={cell} className="px-3 py-2">
+                      <Skeleton
+                        className={`h-2.5 ${cell === 0 ? "w-4/5" : "w-3/5"}`}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))
             ) : tasks.length === 0 ? (
               <tr>
                 <td

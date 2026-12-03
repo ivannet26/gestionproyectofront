@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router";
+import { Link } from "react-router";
 import Button from "../../../shared/components/Button/Button";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
 import BuildingIcon from "../../../shared/icons/BuildingIcon";
@@ -13,6 +13,7 @@ import TeamsIcon from "../../../shared/icons/user/TeamsIcon";
 import TablerIcon from "../../../shared/icons/TablerIcon";
 import { projectPath } from "../../../routes";
 import type { Project } from "../../../core/interfaces/task.interface";
+import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 
 const VIEWS = [
   { id: "lista", label: "Lista", Icon: FileIcon, color: "bg-sky-500" },
@@ -27,7 +28,7 @@ const VIEWS = [
 ] as const;
 
 interface ProjectHeaderProps {
-  project: Project;
+  project: Project | (ProjectSummary & { is_favorite?: boolean });
   viewKey: string;
   onToggleFavorite: () => void;
   onShare?: () => void;
@@ -74,13 +75,13 @@ export default function ProjectHeader({
             <li className="shrink-0">
               <button
                 type="button"
-                disabled={pending}
+                disabled={pending || project.is_favorite === undefined}
                 onClick={onToggleFavorite}
                 className={`rounded-md p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
                   project.is_favorite ? "text-yellow-400" : "text-neutral-400"
                 }`}
               >
-                <StarIcon className="size-4" fill={project.is_favorite} />
+                <StarIcon className="size-4" fill={Boolean(project.is_favorite)} />
               </button>
             </li>
           </ol>

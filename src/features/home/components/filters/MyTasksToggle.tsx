@@ -1,5 +1,5 @@
-import Avatar from "../../../shared/components/Avatar/Avatar";
-import type { SessionUser } from "../../../core/interfaces/auth.interface";
+import Avatar from "../../../../shared/components/Avatar/Avatar";
+import type { SessionUser } from "../../../../core/interfaces/auth.interface";
 
 export default function MyTasksToggle({
   user,

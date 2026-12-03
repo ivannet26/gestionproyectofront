@@ -105,7 +105,7 @@ export interface Project extends ProjectSummary {
 
 export type DependencyType = "FS" | "SS" | "FF" | "SF";
 export interface TaskSchedule {
-  precision: "day" | "hour";
+  precision: "day";
   start: string;
   end: string | null;
   timezone: "America/Lima";
@@ -288,7 +288,7 @@ export interface CreateTaskPayload extends Partial<
   name: string;
   state_code: string;
   parent_id: number | null;
-  reason: string;
+  reason?: string;
 }
 
 export type TaskFormPayload = CreateTaskPayload | EditTaskPayload;
