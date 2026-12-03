@@ -3,7 +3,10 @@ import type { IApi } from "@svar-ui/react-gantt";
 export function ganttVerticalMetrics(state: ReturnType<IApi["getState"]>, chartHeight: number, headerHeight = state._scales?.height ?? 56) {
   const height = Math.max(0, chartHeight - headerHeight);
   const maximum = Math.max(0, state._tasks.length * (state.cellHeight ?? 40) - height);
-  return { height, maximum, top: Math.max(0, Math.min(maximum, state.scrollTop ?? 0)) };
+  const last = state._tasks.at(-1);
+  const taskCount = state._tasks.length - (last?.id === -1 ? 1 : 0);
+  const hasTaskOverflow = taskCount * (state.cellHeight ?? 40) > height;
+  return { height, maximum, hasTaskOverflow, top: Math.max(0, Math.min(maximum, state.scrollTop ?? 0)) };
 }
 
 export function bindGanttScroll(api: IApi, root: HTMLElement, changed: (value: ReturnType<typeof ganttVerticalMetrics>) => void) {
@@ -29,6 +32,8 @@ export function bindGanttScroll(api: IApi, root: HTMLElement, changed: (value: R
   };
   const wheel = (event: WheelEvent) => {
     if (event.ctrlKey || event.target instanceof Element && event.target.closest("[role=dialog],dialog,[popover],input,textarea,select")) return;
+    const table = event.target instanceof Element && event.target.closest<HTMLElement>(".wx-table-container");
+    if (table && table.scrollWidth > table.clientWidth && (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const state = api.getState(), view = metrics();

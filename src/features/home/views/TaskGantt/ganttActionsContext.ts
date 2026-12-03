@@ -1,5 +1,17 @@
 import { createContext } from "react";
+import type { Task, ProjectCatalogs } from "../../types";
+import type { GanttDateAnchor } from "./types";
+import type { ganttDependencyCounts } from "./ganttQuery";
+
 interface GanttActions {
+  metadata?: {
+    tasks: ReadonlyMap<number, Task>;
+    priorities: ProjectCatalogs["priorities"];
+    dependencies: ReturnType<typeof ganttDependencyCounts>;
+    today: string;
+    canEditDates: (task: Task) => boolean;
+    editDates: (task: Task, anchor: GanttDateAnchor) => void;
+  };
   openTask: (id: number) => void;
   toggleBranch: (id: number, expanded: boolean) => void;
   filtered: boolean;

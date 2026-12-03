@@ -1,43 +1,34 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
-export const ganttColumnChoices = [
-  { id: "gmResponsible", label: "Responsable", width: 180 },
-  { id: "gmStartDate", label: "Inicio", width: 130 },
-  { id: "gmDueDate", label: "Fecha límite", width: 150 },
-  { id: "gmStateName", label: "Estado", width: 150 },
-] as const;
+import { ganttColumnChoices, ganttFieldsButtonWidth, ganttNameColumn } from "./ganttColumns";
+import type { GanttColumnId } from "./ganttColumns";
 
 export function useGanttLayout() {
-  const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
   const [canvasWidth, setCanvasWidth] = useState(0);
-  const [chosen, setChosen] = useState<Set<string> | null>(null);
+  const [chosen, setChosen] = useState<Set<GanttColumnId> | null>(null);
   const [preferredWidth, setPreferredWidth] = useState<number | null>(null);
   useLayoutEffect(() => {
-    const node = container.current,
-      viewport = canvas.current;
-    if (!node || !viewport) return;
+    const viewport = canvas.current;
+    if (!viewport) return;
     let frame = 0;
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        setWidth(Math.round(node.clientWidth));
         setCanvasWidth(Math.round(viewport.clientWidth));
       });
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(node);
     observer.observe(viewport);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
   }, []);
-  const visible = useMemo(() => chosen ?? new Set(["gmStateName"]), [chosen]);
+  const visible = useMemo(() => chosen ?? new Set<GanttColumnId>(["gmStateName"]), [chosen]);
   const columnsWidth =
-    250 +
+    ganttNameColumn.width + ganttFieldsButtonWidth +
     ganttColumnChoices.reduce(
       (total, column) => total + (visible.has(column.id) ? column.width : 0),
       0,
@@ -45,9 +36,9 @@ export function useGanttLayout() {
   const available = Math.max(440, canvasWidth);
   const gridWidth = Math.max(
     220,
-    Math.min(preferredWidth ?? columnsWidth, available - 220),
+    Math.min(preferredWidth ?? Math.min(columnsWidth, Math.floor(available * 0.7)), available - 220),
   );
-  function toggle(id: string) {
+  function toggle(id: GanttColumnId) {
     setChosen((current) => {
       const next = new Set(current ?? visible);
       if (next.has(id)) next.delete(id);
@@ -56,12 +47,11 @@ export function useGanttLayout() {
     });
   }
   return {
-    container,
     canvas,
     visible,
     gridWidth,
     toggle,
-    overlay: width < 1024,
+    canvasWidth,
     available,
     setPreferredWidth,
   };

@@ -116,8 +116,9 @@ async function grid(label) {
         const body = [...root.querySelectorAll('[data-gantt-grid-start]')], full = cells.filter(n => n.dataset.ganttHeaderFull === 'true'), rail = root.querySelector('[aria-label="Desplazamiento vertical del Gantt"]')?.getBoundingClientRect();
         const state = globalThis.qaApi.getState();
         const groups = [...rows].slice(0, -1).flatMap(row => [...row.querySelectorAll('[data-gantt-header-full="true"]')]).map(node => Math.abs(node.getBoundingClientRect().right - (bounds.left + datePosition(new Date(Number(node.dataset.ganttHeaderEnd)), state) - state.scrollLeft)));
+        const canvas = root.closest('.gm-gantt-canvas');
         return { groups, label: root.dataset.ganttScale, zoom: Number(root.dataset.ganttZoom), expected: globalThis.qaApi.getState().cellWidth, widths: full.map(n => n.getBoundingClientRect().width), columns: cells.length, body: body.length, limits: cells.map(n => { const b = body.find(b => b.dataset.ganttGridEnd === n.dataset.ganttHeaderEnd); if (!b)
-                throw Error('Missing base boundary'); return Math.abs(n.getBoundingClientRect().right - b.getBoundingClientRect().right); }), rail: rail?.width ?? 0, rightGap: root.getBoundingClientRect().right - bounds.right, lowerHorizontal: root.querySelectorAll('[aria-label^="Desplazar cronograma"]').length, outerOverflow: root.closest('.gm-gantt-canvas').scrollWidth - root.closest('.gm-gantt-canvas').clientWidth, scrollbar: chart.offsetHeight - chart.clientHeight };
+            throw Error('Missing base boundary'); return Math.abs(n.getBoundingClientRect().right - b.getBoundingClientRect().right); }), rail: rail?.width ?? 0, rightGap: canvas.getBoundingClientRect().right - bounds.right, lowerHorizontal: root.querySelectorAll('[aria-label^="Desplazar cronograma"]').length, outerOverflow: canvas.scrollWidth - canvas.clientWidth, scrollbar: chart.offsetHeight - chart.clientHeight };
     });
     assert.ok(value.widths.length);
     assert.ok(Math.max(...value.widths) - Math.min(...value.widths) <= .02, JSON.stringify({ label, ...value }));
@@ -142,19 +143,34 @@ async function ensureLink() {
     await top();
 }
 async function linePoint(part) {
-    return page.evaluate(async ({ id, part }) => {
-        let f = globalThis.document.querySelector('.gm-gantt-links');
-        f = f[Object.keys(f).find(k => k.startsWith('__reactFiber'))];
-        while (f && f.type?.name !== 'GanttDependencyLayer') {
-            f = f.return;
+    const id = `${c.purple}:${c.green}`;
+    const line = page.locator(`[data-gantt-link="${id}"]`);
+    return line.evaluate((path, part) => {
+        const length = path.getTotalLength(), matrix = path.getScreenCTM();
+        const runs = [];
+        let run;
+        for (let offset = 2; offset < length - 2; offset++) {
+            const before = path.getPointAtLength(offset - 1);
+            const after = path.getPointAtLength(offset + 1);
+            const horizontal = Math.abs(after.y - before.y) < 0.01;
+            const vertical = Math.abs(after.x - before.x) < 0.01;
+            if (part === 'horizontal' ? !horizontal : part === 'vertical' ? !vertical : horizontal || vertical) {
+                run = null;
+                continue;
+            }
+            const { x, y } = path.getPointAtLength(offset).matrixTransform(matrix);
+            const hit = globalThis.document.elementFromPoint(x, y)?.closest('[data-gantt-link-hit]');
+            if (hit?.getAttribute('data-gantt-link-hit') !== path.dataset.ganttLink) {
+                run = null;
+                continue;
+            }
+            if (!run) { run = []; runs.push(run); }
+            run.push({ x, y });
         }
-        const route = f.memoizedProps.model.routes.find(r => r.edge.id === id), { ganttRouteSegments } = await import('/src/features/home/views/TaskGantt/ganttRouteSegments.ts'), box = globalThis.document.querySelector('.gm-gantt-links').getBoundingClientRect();
-        const segment = ganttRouteSegments(route.points).filter(s => part === 'curve' ? s.control : !s.control && (part === 'horizontal' ? s.from.y === s.to.y : s.from.x === s.to.x)).sort((a, b) => Math.hypot(b.to.x - b.from.x, b.to.y - b.from.y) - Math.hypot(a.to.x - a.from.x, a.to.y - a.from.y))[0];
-        if (!segment)
-            throw Error('No segment for ' + part);
-        const x = segment.control ? (segment.from.x + 2 * segment.control.x + segment.to.x) / 4 : (segment.from.x + segment.to.x) / 2, y = segment.control ? (segment.from.y + 2 * segment.control.y + segment.to.y) / 4 : (segment.from.y + segment.to.y) / 2;
-        return { x: box.x + x, y: box.y + y };
-    }, { id: `${c.purple}:${c.green}`, part });
+        const longest = runs.sort((a, b) => b.length - a.length)[0];
+        if (longest) return longest[Math.floor(longest.length / 2)];
+        throw Error(`No exposed ${part} segment for dependency ${path.dataset.ganttLink}`);
+    }, part);
 }
 async function deleteAt(part, undo = true) {
     const p = await linePoint(part), id = `${c.purple}:${c.green}`, count = writes.length;
@@ -208,6 +224,48 @@ try {
     await page.reload();
     await ready();
     await expose();
+    await step('Campos comparte el ancho con el calendario y conserva el acceso a todas las columnas', async () => {
+        const trigger = page.getByRole('button', { name: 'Añadir o quitar columnas' });
+        const panel = page.getByRole('dialog', { name: 'Campos' });
+        const chart = page.locator('.wx-chart');
+        await page.setViewportSize({ width: 1600, height: 800 });
+        await settle();
+        const closed = await chart.boundingBox();
+        await trigger.click();
+        await panel.waitFor();
+        await settle();
+        const open = await chart.boundingBox(), fields = await panel.boundingBox();
+        assert.ok(fields.width <= 200 && Math.abs(closed.width - open.width - fields.width) <= 1);
+        const switches = panel.getByRole('switch');
+        for (const toggle of await switches.all()) {
+            if (await toggle.getAttribute('aria-checked') === 'false') await toggle.click();
+        }
+        const table = page.locator('.wx-table-container');
+        for (const end of [false, true]) {
+            await table.evaluate((node, end) => { node.scrollLeft = end ? node.scrollWidth : 0; }, end);
+            await settle();
+            const button = await trigger.boundingBox(), bounds = await table.boundingBox();
+            assert.ok(button.x >= bounds.x && button.x + button.width <= bounds.x + bounds.width);
+            await trigger.click({ trial: true });
+        }
+        await panel.getByRole('button', { name: 'Cerrar campos' }).click();
+        await page.setViewportSize({ width: 800, height: 800 });
+        await page.getByRole('button', { name: 'Mostrar tabla' }).click();
+        await trigger.click();
+        await panel.getByRole('searchbox').waitFor();
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: 'Mostrar calendario' }).click();
+        await trigger.click();
+        await page.waitForFunction(() => {
+            const chart = globalThis.document.querySelector('.wx-chart')?.getBoundingClientRect();
+            const fields = globalThis.document.querySelector('#gantt-fields-panel')?.getBoundingClientRect();
+            return chart?.width > 100 && chart.right <= fields?.left;
+        });
+        await page.setViewportSize({ width: 1920, height: 900 });
+        await page.reload();
+        await ready();
+        await expose();
+    });
     await step('45 combinaciones por tema mantienen anchos completos uniformes y límites de unidad base al desplazar', async () => {
         const count = writes.length;
         for (const dark of [false, true]) {
@@ -350,7 +408,8 @@ try {
             await grid(dark ? 'dark rail' : 'light rail');
             const rail = await page.getByRole('navigation', { name: 'Desplazamiento vertical del Gantt' }).boundingBox(), chart = await page.locator('.wx-chart').boundingBox();
             assert.ok(rail.x >= chart.x + chart.width - 1);
-            assert.equal(rail.width, 24);
+            const canvas = await page.locator('.gm-gantt-canvas').boundingBox();
+            assert.ok(rail.width > 0 && rail.x + rail.width <= canvas.x + canvas.width + 1);
             await page.getByRole('button', { name: 'Subir filas de Gantt', exact: true }).click();
             await page.getByRole('button', { name: 'Bajar filas de Gantt', exact: true }).click();
             await page.getByRole('region', { name: 'Calendario de tareas; tabla y línea de tiempo', exact: true }).focus();

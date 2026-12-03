@@ -214,7 +214,7 @@ export function routeGanttDependencies(
     }
     return total;
   }
-  function portDistance(id: number, end: boolean, slot: number, active: boolean) {
+  function portDistance(id: number, end: boolean, slot: number) {
     const bar = positions.get(id)!;
     const labelLeft = bar.labelLeft;
     const labelGap =
@@ -223,15 +223,11 @@ export function routeGanttDependencies(
         : !end && bar.labelSide === "before"
           ? (bar.displayLeft ?? bar.left!) - bar.labelRight
           : Infinity;
-    const showConnector = active && bar.showConnectors;
-    const gap = !active && bar.showConnectors && Number.isFinite(labelGap)
-      ? bar.restingLabelGap
-      : labelGap;
     const connector = end ? bar.endConnector : bar.startConnector;
     const edgeX = end ? (bar.displayRight ?? bar.right!) : (bar.displayLeft ?? bar.left!);
     // Keep the rounded turn beyond the visible circle while leaving the arrow at the task.
-    const lead = showConnector && connector != null ? Math.abs(connector - edgeX) + 6 : 0;
-    return Math.min(Math.max(exit + slot * 2, lead), Math.max(1, gap - 1));
+    const lead = connector != null ? Math.abs(connector - edgeX) + 6 : 0;
+    return Math.min(Math.max(exit + slot * 2, lead), Math.max(1, labelGap - 1));
   }
   for (const edge of visible) {
     const a = port(edge, true),
@@ -241,12 +237,8 @@ export function routeGanttDependencies(
     const slot = routes.length % 7;
     const sourceDirection = sourceEnd ? 1 : -1;
     const targetDirection = targetEnd ? 1 : -1;
-    const sourceLead = (active: boolean) => a.x + sourceDirection *
-      portDistance(edge.predecessor.id, sourceEnd, slot, active);
-    const targetLead = (active: boolean) => b.x + targetDirection *
-      portDistance(edge.successor.id, targetEnd, slot, active);
-    const aOut = { x: sourceLead(true), y: a.y };
-    const bOut = { x: targetLead(true), y: b.y };
+    const aOut = { x: a.x + sourceDirection * portDistance(edge.predecessor.id, sourceEnd, slot), y: a.y };
+    const bOut = { x: b.x + targetDirection * portDistance(edge.successor.id, targetEnd, slot), y: b.y };
     const sourceCenter = positions.get(edge.predecessor.id)!.y,
       targetCenter = positions.get(edge.successor.id)!.y;
     const direction = sourceCenter < targetCenter ? 1 : -1;
@@ -265,9 +257,9 @@ export function routeGanttDependencies(
         aOut.x + 6,
         bOut.x - 6,
         bOut.x + 6,
-        // An extended lead can still turn into the row's resting lane.
-        sourceLead(false),
-        targetLead(false),
+        // A close parallel row may leave a lane only just outside the bar margin.
+        a.x + sourceDirection * (margin + 1),
+        b.x + targetDirection * (margin + 1),
         leftLane - slot * 3,
         rightLane + slot * 3,
         ...(visibleEndpoints ? [inset, width - inset] : []),
@@ -337,15 +329,19 @@ export function routeGanttDependencies(
           Math.hypot(b.a.x - b.b.x, b.a.y - b.b.y) -
           Math.hypot(a.a.x - a.b.x, a.a.y - a.b.y),
       );
-    const longest = segments[0];
-    if (!longest) continue;
+    // The row label can cover a connector within a task row. Prefer an exposed
+    // segment between rows for the keyboard-focused remove button.
+    const actionSegment = segments.find(({ a, b }) =>
+      a.x !== b.x && a.y === b.y && (a.y === sourceGap || a.y === targetGap),
+    ) ?? segments[0];
+    if (!actionSegment) continue;
     routes.push({
       edge,
       points,
       path: roundedRoute(points),
       action: {
-        x: (longest.a.x + longest.b.x) / 2,
-        y: (longest.a.y + longest.b.y) / 2,
+        x: (actionSegment.a.x + actionSegment.b.x) / 2,
+        y: (actionSegment.a.y + actionSegment.b.y) / 2,
       },
     });
   }

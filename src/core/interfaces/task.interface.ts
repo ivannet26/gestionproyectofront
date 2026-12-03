@@ -147,6 +147,7 @@ export interface Task {
   state_tema: Tema | null;
   priority: number | null;
   created_at: string;
+  created_by_name?: string | null;
   start_date: string;
   due_date: string | null;
   estimated_minutes?: number | null;

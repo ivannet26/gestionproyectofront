@@ -1,3 +1,5 @@
+import GanttRangeHint from "./GanttRangeHint";
+import GanttConnectionPreview from "./GanttConnectionPreview";
 import GanttDependencyLayer from "./GanttDependencyLayer";
 import GanttTimeGrid from "./GanttTimeGrid";
 import { useGanttChartLayout } from "./useGanttChartLayout";
@@ -24,6 +26,7 @@ import type { GanttNavigation } from "./ganttNavigation";
 import { toGanttWindow } from "./ganttCalendar";
 import type { GanttDateAnchor } from "./types";
 interface Props {
+    hintHost: HTMLSpanElement | null;
     vertical: ReturnType<typeof useGanttVerticalScroll>;
     project: Project;
     api: IApi | null;
@@ -50,6 +53,7 @@ export default function TaskGanttScene(props: Props) {
     const region = useRef<HTMLDivElement>(null);
     const chartLayout = useGanttChartLayout(api, region);
     const [hovered, setHovered] = useState<number | null>(null);
+    const [reading, setReading] = useState<number | null>(null);
     const [focused, setFocused] = useState<number | null>(null);
     const scheduling = useGanttScheduling(region, {
         api,
@@ -96,9 +100,6 @@ export default function TaskGanttScene(props: Props) {
             const end = hasGanttInterval(rendered) && window.end
                 ? datePosition(window.end, state)
                 : undefined;
-            const showConnectors = props.canLink && (active === task.id ||
-                props.calendar.preview?.id === task.id || connection.draft?.source === task.id ||
-                connection.draft?.target === task.id);
             const geometry = ganttBarGeometry(rendered, {
                 $x: x,
                 $w: x !== undefined && end !== undefined ? end - x : undefined,
@@ -109,7 +110,7 @@ export default function TaskGanttScene(props: Props) {
                 width: chartLayout.width || state._chartWidth || 0,
                 height: props.vertical.height,
                 cellHeight,
-            }, showConnectors);
+            }, props.canLink, !props.protectedView && task.permissions.edit);
             return geometry ? [{
                 task: rendered,
                 geometry,
@@ -126,9 +127,16 @@ export default function TaskGanttScene(props: Props) {
         if (!api)
             return;
         let frame = 0;
+        let lastPointer: { x: number; y: number } | null = null;
         const update = () => {
             cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => paint((value) => value + 1));
+            frame = requestAnimationFrame(() => {
+                if (lastPointer) {
+                    const target = document.elementFromPoint(lastPointer.x, lastPointer.y);
+                    track(lastPointer.x, lastPointer.y, target);
+                }
+                paint((value) => value + 1);
+            });
         };
         const tag = Symbol("gm-gantt-scene");
         const reactive = api.getReactiveState();
@@ -153,37 +161,62 @@ export default function TaskGanttScene(props: Props) {
         ])
             api.on(action, update, { tag });
         const node = region.current?.parentElement;
-        const move = (event: globalThis.PointerEvent) => {
+        function track(clientX: number, clientY: number, target: Element | null) {
             const bounds = region.current?.getBoundingClientRect();
-            if (!bounds || event.clientX < bounds.left || event.clientX >= bounds.right) {
+            if (!bounds) return;
+            const view = api?.getState();
+            if (!view) return;
+            const header = view._scales?.height ?? 56;
+            const y = clientY - bounds.top - header;
+            const index = Math.floor((y + view.scrollTop) / (view.cellHeight ?? 40));
+            const rowId = Number(view._tasks[index]?.id);
+            const onLink = target?.closest("[data-gantt-link-hit],[data-remove-link]");
+            setReading(!onLink && y >= 0 && clientY < bounds.bottom && rowId > 0 ? rowId : null);
+            if (onLink || clientX < bounds.left || clientX >= bounds.right) {
                 setHovered(null);
                 return;
             }
-            const label = event.target instanceof Element && event.target.closest<HTMLElement>("[data-gantt-label-task]");
+            const label = target?.closest<HTMLElement>("[data-gantt-label-task]");
             if (label) {
                 setHovered(Number(label.dataset.ganttLabelTask));
                 return;
             }
-            const hit = event.target instanceof Element && event.target.closest<HTMLElement>("[data-gantt-calendar-task],[data-gantt-edit-task],[data-connector-task]");
+            const hit = target?.closest<HTMLElement>("[data-gantt-calendar-task],[data-gantt-edit-task],[data-connector-task]");
             if (hit) {
                 setHovered(Number(hit.dataset.ganttCalendarTask ?? hit.dataset.ganttEditTask ?? hit.dataset.connectorTask));
                 return;
             }
-            const header = api.getState()._scales?.height ?? 56;
-            const x = event.clientX - bounds.left, y = event.clientY - bounds.top - header;
-            const row = currentRows.current.find(({ geometry: bar }) => bar.real &&
-                bar.left !== null && bar.right !== null &&
-                Math.abs(bar.y - y) < 20 && x >= bar.left - 26 && x <= bar.right + 26);
-            setHovered(row?.task.id ?? null);
+            const x = clientX - bounds.left;
+            // Bridge the short gaps only after the pointer has entered this task.
+            setHovered(previous => {
+                const bar = currentRows.current.find(row => row.task.id === previous)?.geometry;
+                if (!bar || bar.controlLeft === null || bar.controlRight === null) return null;
+                const start = Math.min(bar.controlLeft, (bar.startConnector ?? bar.controlLeft) - 12);
+                const end = Math.max(bar.controlRight, (bar.endConnector ?? bar.controlRight) + 12);
+                return Math.abs(bar.y - y) <= 12 && x >= start && x <= end ? previous : null;
+            });
+        };
+        const move = (event: globalThis.PointerEvent) => {
+            lastPointer = { x: event.clientX, y: event.clientY };
+            track(event.clientX, event.clientY, event.target instanceof Element ? event.target : null);
+        };
+        const leave = () => {
+            lastPointer = null;
+            setReading(null);
+            setHovered(null);
         };
         const focus = (event: FocusEvent) => {
             if (!(event.target instanceof Element))
                 return;
+            if (!event.target.matches(":focus-visible")) return;
+            setHovered(null);
             const bar = event.target.closest("[data-gantt-calendar-task],[data-gantt-edit-task],[data-connector-task],[data-gantt-label-task]") ?? event.target.querySelector("[data-gantt-calendar-task]");
             if (bar instanceof HTMLElement)
                 setFocused(Number(bar.dataset.ganttCalendarTask ?? bar.dataset.ganttEditTask ?? bar.dataset.connectorTask ?? bar.dataset.ganttLabelTask));
         };
         const blur = () => setFocused(null);
+        node?.addEventListener("lostpointercapture", update);
+        node?.addEventListener("pointerleave", leave);
         node?.addEventListener("focusin", focus);
         node?.addEventListener("focusout", blur);
         node?.addEventListener("pointermove", move, true);
@@ -194,6 +227,8 @@ export default function TaskGanttScene(props: Props) {
             cancelAnimationFrame(frame);
             api.detach(tag);
             node?.removeEventListener("pointermove", move, true);
+            node?.removeEventListener("lostpointercapture", update);
+            node?.removeEventListener("pointerleave", leave);
             node?.removeEventListener("focusin", focus);
             node?.removeEventListener("focusout", blur);
         };
@@ -211,9 +246,25 @@ export default function TaskGanttScene(props: Props) {
         state._scales &&
         ganttDay(today) >= state._scales.start &&
         ganttDay(today) < state._scales.end;
-    return (<div ref={region} className="gm-gantt-scene" onPointerLeave={() => {
-            setHovered(null);
-        }} style={{
+    const draft = connection.draft;
+    const program = !draft && !props.calendar.preview ? scheduling : null;
+    const edit = props.calendar.preview;
+    const editingRow = edit && rows.find(row => row.task.id === edit.id);
+    const hintRow = !draft && !program
+        ? editingRow ?? rows.find(row => row.task.id === active && row.geometry.real && !row.geometry.outside)
+        : undefined;
+    const original = edit?.mode === "move" ? byId.get(edit.id) : undefined;
+    const originalWindow = original && toGanttWindow(original);
+    const extent = editingRow?.geometry;
+    const guideRow = rows.find(row => row.task.id === (draft ? draft.target : edit?.id ?? reading));
+    const cellHeight = state.cellHeight ?? 40;
+    const guideTop = guideRow ? guideRow.geometry.y - cellHeight / 2 : 0;
+    return (<>
+      {guideRow && <div aria-hidden="true" className="gm-gantt-row-guide pointer-events-none absolute inset-x-0 z-1 bg-sky-800/5 dark:bg-sky-200/6" style={{
+        top: header + Math.max(0, guideTop),
+        height: Math.min(height, guideTop + cellHeight) - Math.max(0, guideTop),
+      }} />}
+      <div ref={region} className="gm-gantt-scene" style={{
             left: chartLayout.left,
             top: 0,
             width,
@@ -221,25 +272,24 @@ export default function TaskGanttScene(props: Props) {
         }}>
       <GanttTimeGrid state={state} host={chartLayout.grid} height={height}/>
       <GanttTimeHeader state={state}/>
-      {todayVisible && (<div className="gm-gantt-today pointer-events-none z-10" style={{ left: todayX, top: header }} role="img" aria-label={"Hoy: " + today} title={"Hoy: " + today}>
+      {todayVisible && (<div className="gm-gantt-today pointer-events-none z-10 opacity-80 before:outline before:outline-white dark:before:outline-neutral-900" style={{ left: todayX, top: header }} role="img" aria-label={"Hoy: " + today} title={"Hoy: " + today}>
           <span hidden>Hoy</span>
         </div>)}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden" style={{ top: header }}>
-      <GanttDependencyLayer model={{ routes: routed.routes, rows, width, height, header: 0, activeTask: active, canRemove: props.canLink, onInspect: props.onInspect, onRemove: props.onRemove }}>
-        {connection.draft &&
-            (() => {
-                const source = rows.find(row => row.task.id === connection.draft!.source)?.geometry;
-                const x = connection.draft.side === "start" ? source?.startConnector : source?.endConnector;
-                const y = source?.y;
-                return (x != null && y != null && (<path className="gm-gantt-link-preview pointer-events-none fill-none stroke-neutral-600 stroke-[1.25] [stroke-dasharray:5_4] dark:stroke-neutral-400" d={`M${x},${y}L${connection.draft.x},${connection.draft.y - header}`}/>));
-            })()}
-      </GanttDependencyLayer>
+      {extent && originalWindow?.start && originalWindow.end && (
+        <div aria-hidden="true" data-gantt-original-interval=""
+          className="pointer-events-none absolute h-6 -translate-y-1/2 rounded-md border border-dashed border-neutral-500 bg-neutral-100/30 dark:border-neutral-400 dark:bg-neutral-800/35"
+          style={{ left: datePosition(originalWindow.start, state) - state.scrollLeft, top: extent.y,
+            width: datePosition(originalWindow.end, state) - datePosition(originalWindow.start, state) }} />
+      )}
+      <GanttDependencyLayer model={{ routes: routed.routes, rows, width, height, header: 0, activeTask: active, gesturing: Boolean(edit || draft || program?.width !== undefined), canRemove: props.canLink, onInspect: props.onInspect, onRemove: props.onRemove }} />
       <GanttTimelineRows model={{
             rows,
             width,
             active,
-            dragging: props.calendar.preview?.id ?? null,
-            programming: scheduling?.id ?? null,
+            selected: state.selected ?? [],
+            edit,
+            programming: program?.id ?? null,
             connection,
             canLink: props.canLink,
             protectedView: props.protectedView,
@@ -248,8 +298,13 @@ export default function TaskGanttScene(props: Props) {
             onLocate: props.onLocate,
             canEdit: props.calendar.operations.canStart,
         }}/>
+      {draft && <GanttConnectionPreview draft={draft} rows={rows} header={header} hintHost={props.hintHost} />}
       </div>
-      {rows.filter(row => row.task.id === (hovered ?? focused) && row.geometry.real).map(({ task, geometry }) => <div key={task.id} role="tooltip" className="pointer-events-none absolute z-30 truncate rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-700 dark:bg-neutral-700 dark:text-neutral-100" style={{ left: Math.max(2, Math.min(width - 220, geometry.displayLeft ?? 0)), top: Math.max(2, header + geometry.y - 42), maxWidth: Math.max(0, width - 4) }}>{task.schedule?.precision === "hour" ? scheduleLabel(task) : ganttRangeLabel(task.start_date, task.due_date)}</div>)}
-      <GanttSchedulingPreview preview={scheduling}/>
-    </div>);
+      {hintRow && <GanttRangeHint
+        x={(edit?.mode === "end" ? hintRow.geometry.right : hintRow.geometry.left) ?? 0}
+        y={header + hintRow.geometry.y - 17} width={width}>
+        {hintRow.task.schedule?.precision === "hour" ? scheduleLabel(hintRow.task) : ganttRangeLabel(hintRow.task.start_date, hintRow.task.due_date)}
+      </GanttRangeHint>}
+      <GanttSchedulingPreview preview={program} width={width}/>
+    </div></>);
 }

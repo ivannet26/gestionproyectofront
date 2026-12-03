@@ -1,13 +1,14 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { errorText } from "../../../../core/api/httpClient";
-import type { Task } from "../../../../core/interfaces/task.interface";
+import DependencyTypeSelect from "../task-fields/DependencyTypeSelect";
+import type { DependencyType, Task } from "../../../../core/interfaces/task.interface";
 import ProjectForm from "./ProjectForm";
 
 interface DependencyFormProps {
   task: Task;
   tasks: Task[];
-  onChange: (id: number, remove: boolean) => Promise<void>;
+  onChange: (id: number, remove: boolean, type?: DependencyType) => Promise<void>;
 }
 
 export default function DependencyForm({
@@ -16,23 +17,26 @@ export default function DependencyForm({
   onChange,
 }: DependencyFormProps) {
   const [selected, setSelected] = useState("");
+  const [type, setType] = useState<DependencyType | "">("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
   const candidates = tasks.filter(
     (item) =>
-      item.parent_id === null &&
+      item.permissions.dependencies &&
       item.id !== task.id &&
       !task.dependencies.includes(item.id),
   );
 
   async function change(id: number, remove: boolean) {
+    if (!task.permissions.dependencies || (!remove && !type)) return;
     setBusy(true);
     setError("");
     setMessage("");
     try {
-      await onChange(id, remove);
+      await onChange(id, remove, remove ? undefined : type || undefined);
+      setType("");
       setSelected("");
       setMessage(remove ? "Dependencia retirada" : "Dependencia agregada");
     } catch (failure) {
@@ -48,10 +52,9 @@ export default function DependencyForm({
   }
 
   return (
-    <ProjectForm busy={busy} error={error} onSubmit={submit}>
+    <ProjectForm readOnly={!task.permissions.dependencies} busy={busy} error={error} onSubmit={submit}>
       <p className="m-0 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-        Elige una tarea que deba completarse antes de «{task.name}». El orden y
-        las fechas no restringen esta selección.
+        Elige la tarea predecesora de «{task.name}» y los eventos que relaciona.
       </p>
       <div className="grid min-w-0 content-start gap-1.5">
         <label
@@ -73,9 +76,10 @@ export default function DependencyForm({
             </option>
           ))}
         </select>
+        <DependencyTypeSelect value={type} onChange={setType} />
         <button
           className="mt-2 inline-flex cursor-pointer items-center justify-center rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs  text-neutral-800 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700"
-          disabled={busy || !selected}
+          disabled={busy || !selected || !type}
           type="submit"
         >
           {busy ? "Guardando…" : "Agregar dependencia"}

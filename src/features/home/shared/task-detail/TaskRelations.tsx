@@ -257,19 +257,13 @@ function RelationChooser({
         <button
           type="button"
           key={mode}
-          disabled={Boolean(task.parent_id) && mode !== "custom"}
+          disabled={mode === "custom" ? !task.permissions.relations : !task.permissions.dependencies}
           className={`${button} disabled:cursor-default disabled:opacity-50`}
           onClick={() => setKind(mode)}
         >
           {labels[mode]}
         </button>
       ))}
-      {task.parent_id && (
-        <p className="m-0 px-3 py-2 text-xs text-neutral-600 dark:text-neutral-300">
-          Las dependencias solo están disponibles entre tareas principales. Las
-          relaciones informativas sí admiten subtareas.
-        </p>
-      )}
     </div>
   );
 }
@@ -325,7 +319,7 @@ export default function TaskRelations({
         icon={RelationIcon}
         label="Relacionar elementos o añadir dependencias"
         value=""
-        disabled={!task.permissions.relations}
+        disabled={!task.permissions.relations && !task.permissions.dependencies}
         content={
           <span className="flex min-w-0 max-w-full! items-center gap-2 rounded-md bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-800 dark:text-neutral-100">
             <RelationIcon className="size-4" />
@@ -416,7 +410,7 @@ export default function TaskRelations({
                 onConvert={mutation.convert}
               />
             )}
-            {task.permissions.relations &&
+            {(relation.kind === "custom" ? task.permissions.relations : task.permissions.dependencies) &&
               (removing === relation.id ? (
                 <>
                   <button

@@ -5,11 +5,13 @@ export default function TaskGanttBar({
   row,
   editable,
   active,
+  showCompactControls,
   onOpen,
 }: {
   row: ConnectionRow;
   editable: boolean;
   active: boolean;
+  showCompactControls: boolean;
   onOpen: (id: number) => void;
 }) {
   const { task, geometry: bar } = row;
@@ -33,8 +35,17 @@ export default function TaskGanttBar({
         top: bar.y,
         width,
       } as CSSProperties}
-      className="gm-gantt-bar pointer-events-auto absolute h-6 -translate-y-1/2 select-none overflow-hidden rounded-md p-0 focus-visible:outline-2 focus-visible:outline-offset-1"
+      className="gm-gantt-bar pointer-events-auto absolute h-6 -translate-y-1/2 select-none overflow-visible rounded-md p-0 motion-safe:transition-colors! motion-safe:duration-100! focus-visible:outline-2 focus-visible:outline-offset-1"
       onClick={() => onOpen(task.id)}
-    />
+    >
+      {bar.small && showCompactControls && bar.controlLeft !== null && bar.controlRight !== null && (
+        <span
+          aria-hidden="true"
+          data-gantt-compact-controls={task.id}
+          className="gm-gantt-compact-surface absolute top-1/2 hidden h-6 -translate-y-1/2 rounded-md group-data-[connection-visible]/gantt-row:block"
+          style={{ left: `calc(${bar.controlLeft - bar.left}px - var(--gm-body-border))`, width: bar.controlRight - bar.controlLeft }}
+        />
+      )}
+    </button>
   );
 }

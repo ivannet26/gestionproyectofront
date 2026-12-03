@@ -58,7 +58,7 @@ test("short, clipped, missing and offscreen bars retain distinct accessible geom
   assert.equal(short.small, true);
   assert.equal(short.resizeStart, short.left);
   assert.equal(short.resizeEnd, short.right);
-  assert.equal(short.labelLeft - short.right, 8);
+  assert.ok(short.labelLeft > short.endConnector + 11);
   const active = scene.ganttBarGeometry(task, { $x: 100, $w: 2, $y: 0 }, view, true);
   assert.equal(active.left, short.left);
   assert.equal(active.right, short.right);

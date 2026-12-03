@@ -10,6 +10,7 @@ export type GanttGestureMode = "move" | "start" | "end";
 export interface GanttPreview {
   id: number;
   name: string;
+  mode: GanttGestureMode;
   start_date: string;
   due_date: string | null;
   schedule?: Task["schedule"];
@@ -198,7 +199,7 @@ export function createGanttPointerGesture(options: Options) {
       lastWidth = nextWidth;
       emit(lastLeft, lastWidth);
       if (changed)
-        options.preview({ id: base.id, name: base.name, ...proposal });
+        options.preview({ id: base.id, name: base.name, mode, ...proposal });
     }
     function move(next: PointerEvent) {
       if (!active || next.pointerId !== pointerId) return;

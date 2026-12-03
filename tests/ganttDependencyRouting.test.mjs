@@ -151,3 +151,12 @@ test("a longer active lead can keep the shorter resting lane around intervening 
     inspect(result, 1);
     assert.ok(result.routes[0].points.every(({ x }) => x >= 470 && x <= 536));
 });
+
+test("the focused delete action uses the gap between adjacent rows with several outgoing links", () => {
+    const rows = Array.from({ length: 7 }, (_, i) =>
+        row(i + 1, i === 0 ? 500 : 649, i === 0 ? 592 : 735, 20 + 40 * i));
+    const edges = rows.slice(1).map(target => edge(1, target.task.id, "FS"));
+    const { routes } = routeGanttDependencies(rows, edges, 900, 320);
+    const { action } = routes.find(route => route.edge.id === "1:2");
+    assert.ok(action.y > 32 && action.y < 48, "the action must clear both row labels");
+});

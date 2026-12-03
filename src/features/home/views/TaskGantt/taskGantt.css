@@ -1,5 +1,6 @@
 
 .gm-task-gantt .gm-gantt-bar[data-gantt-hairline] {
+  --gm-body-border: 0px;
   border-inline-width: 0;
   border-radius: 1px;
 }
@@ -81,8 +82,7 @@
 }
 
 .gm-gantt-controls input:hover,
-.gm-gantt-controls input:focus,
-.gm-gantt-controls .gm-gantt-control:focus,
+.gm-gantt-controls input:focus-visible,
 .gm-gantt-controls .gm-gantt-control[aria-expanded="true"] {
   border-color: var(--color-neutral-400);
 }
@@ -241,19 +241,6 @@
   color: var(--color-neutral-200);
 }
 
-.gm-gantt-fields {
-  inline-size: 18rem;
-  flex: 0 0 18rem;
-}
-
-.gm-gantt-body:has(.gm-gantt-fields[data-overlay]) .gm-gantt-fields {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 20;
-  max-inline-size: 100%;
-}
-
 .gm-gantt-fields :focus-visible {
   outline: 2px solid var(--color-sky-700);
   outline-offset: 2px;
@@ -363,38 +350,6 @@
   padding: 0.625rem;
 }
 
-.gm-gantt-project-progress {
-  appearance: none;
-  block-size: 12px;
-  border: 0;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--color-sky-100);
-}
-
-.gm-gantt-project-progress::-webkit-progress-bar {
-  background: var(--color-sky-100);
-  border-radius: 4px;
-}
-
-.gm-gantt-project-progress::-webkit-progress-value {
-  background: var(--color-sky-600);
-  border-radius: 4px;
-}
-
-.gm-gantt-project-progress::-moz-progress-bar {
-  background: var(--color-sky-600);
-}
-
-.dark .gm-gantt-project-progress,
-.dark .gm-gantt-project-progress::-webkit-progress-bar {
-  background: var(--color-sky-950);
-}
-
-.dark .gm-gantt-project-progress::-webkit-progress-value {
-  background: var(--color-sky-400);
-}
-
 .gm-task-gantt .gm-gantt-row-actions {
   opacity: 0;
   pointer-events: none;
@@ -433,19 +388,6 @@
   border-radius: 6px;
   block-size: 26px;
   border-color: var(--color-neutral-700);
-}
-
-.gm-gantt-program-preview span {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  max-inline-size: 250px;
-  inline-size: max-content;
-  padding: 5px 8px;
-  background: var(--color-neutral-900);
-  color: white;
-  border-radius: 6px;
-  font-size: 11px;
 }
 
 .gm-task-gantt:has(.gm-gantt-program-preview) .wx-chart {
@@ -518,27 +460,34 @@
 }
 
 .gm-task-gantt .gm-gantt-bar {
-  border: 1px solid color-mix(in srgb, var(--gm-state-color) 60%, white);
-  background: color-mix(in srgb, var(--gm-state-color) 26%, white);
-  color: var(--color-neutral-800);
+  --gm-bar-base: white;
+  --gm-bar-fill: 27%;
+  --gm-bar-stroke: 45%;
+  --gm-body-border: 1px;
+  border: var(--gm-body-border) solid color-mix(in srgb, var(--gm-state-color) var(--gm-bar-stroke), var(--gm-bar-base));
+  background: color-mix(in srgb, var(--gm-state-color) var(--gm-bar-fill), var(--gm-bar-base));
 }
 
 .dark .gm-task-gantt .gm-gantt-bar {
-  background: color-mix(
-    in srgb,
-    var(--gm-state-color) 32%,
-    var(--color-neutral-900)
-  );
-  border-color: color-mix(
-    in srgb,
-    var(--gm-state-color) 65%,
-    var(--color-neutral-700)
-  );
-  color: var(--color-neutral-200);
+  --gm-bar-base: var(--color-neutral-900);
+  --gm-bar-fill: 36%;
+  --gm-bar-stroke: 58%;
 }
 
-.gm-task-gantt .gm-gantt-bar[data-calendar-active] {
-  border-style: dashed;
+.gm-task-gantt [data-connection-visible] .gm-gantt-bar {
+  --gm-bar-fill: 37%;
+  --gm-bar-stroke: 78%;
+}
+
+.gm-task-gantt .gm-gantt-row-overlay .gm-gantt-bar[data-calendar-active] {
+  --gm-bar-fill: 49%;
+  --gm-bar-stroke: 100%;
+  outline: 1px solid var(--gm-state-color);
+}
+
+.gm-task-gantt .gm-gantt-compact-surface {
+  border: 1px solid color-mix(in srgb, var(--gm-state-color) 75%, var(--gm-bar-base));
+  background: color-mix(in srgb, var(--gm-state-color) 22%, transparent);
 }
 
 .gm-task-gantt .gm-gantt-offscreen {

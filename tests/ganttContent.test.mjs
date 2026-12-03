@@ -344,6 +344,7 @@ test("diagram subscriptions coalesce public geometry changes and fully detach on
   const scene = new vm.SourceTextModule(code, { context });
   await scene.link((name) => {
     const dependencies = {
+      "./GanttConnectionPreview": { default: () => null },
       react: {
         useMemo: (fn) => fn(),
         useRef: (initial) => ({ current: initial }),
@@ -353,6 +354,7 @@ test("diagram subscriptions coalesce public geometry changes and fully detach on
         useId: () => "scene",
       },
       "react/jsx-runtime": {
+        Fragment: Symbol("Fragment"),
         jsx: (type, props) => ({ type, props }),
         jsxs: (type, props) => ({ type, props }),
       },
@@ -366,6 +368,7 @@ test("diagram subscriptions coalesce public geometry changes and fully detach on
         useGanttConnection: () => ({ draft: null, start() {} }),
       },
       "./useGanttScheduling": { useGanttScheduling: () => null },
+      "./GanttRangeHint": { default: () => null },
       "./GanttSchedulingPreview": { default: () => null },
       "./GanttTimelineRows": { default: () => null },
       "./GanttTimeHeader": { default: () => null },

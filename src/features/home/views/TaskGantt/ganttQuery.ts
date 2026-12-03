@@ -83,3 +83,16 @@ export function ganttDependencies(tasks: Task[]): GanttDependency[] {
     }
   return [...edges.values()];
 }
+
+export function ganttDependencyCounts(edges: GanttDependency[]) {
+  const counts = new Map<number, { incoming: number; outgoing: number }>();
+  for (const { predecessor, successor } of edges) {
+    const source = counts.get(predecessor.id) ?? { incoming: 0, outgoing: 0 };
+    const target = counts.get(successor.id) ?? { incoming: 0, outgoing: 0 };
+    source.outgoing++;
+    target.incoming++;
+    counts.set(predecessor.id, source);
+    counts.set(successor.id, target);
+  }
+  return counts;
+}

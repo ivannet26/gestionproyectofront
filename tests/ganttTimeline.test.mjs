@@ -39,11 +39,19 @@ test("missing date labels distinguish all missing endpoints without inventing on
   assert.equal(hasGanttInterval({ ...task, start_date: "2027-01-01" }), false);
 });
 
-test("hover reserves label space and keeps both connection axes and short bars fixed", () => {
+test("labels start next to the true interval and open room for the surface and ports on the active side", () => {
   for (const x of [0, 2, 150, 490]) {
     const logical = { $x: x, $w: 3, $y: 40 };
     const idle = ganttBarGeometry(task, logical, view);
+    const readOnly = ganttBarGeometry(task, logical, view, false);
     const active = ganttBarGeometry(task, logical, view, true);
+    assert.equal(active.labelEdge, active.labelSide === "before" ? x - 8 : x + 3 + 8);
+    assert.equal(readOnly.portShift, 0);
+    if (x === 0 || x === 490) {
+      const start = x === 0;
+      assert.notEqual(start ? active.startConnectorY : active.endConnectorY, active.y);
+      assert.ok(start ? active.startConnector >= 12 : active.endConnector <= view.width - 12);
+    }
     assert.equal(active.displayLeft, x);
     assert.equal(active.displayRight, x + 3);
     assert.equal(active.resizeStart, x);
@@ -52,8 +60,15 @@ test("hover reserves label space and keeps both connection axes and short bars f
     assert.equal(active.endConnector, idle.endConnector);
     assert.equal(active.y, idle.y);
     if (x === 150) {
-      assert.equal(active.labelLeft - active.right, 26);
-      assert.equal(idle.labelLeft - idle.right, 8);
+      assert.equal(active.controlRight - active.controlLeft, 32);
+      assert.equal((active.controlLeft + active.controlRight) / 2, x + 1.5);
+      assert.equal(active.startConnector, active.controlLeft - 12);
+      assert.equal(active.endConnector, active.controlRight + 12);
+      assert.equal(active.surfaceShift, 14.5);
+      assert.equal(active.labelEdge + active.portShift, active.endConnector + 12);
+      assert.equal(active.labelLeft, idle.labelLeft);
+      assert.ok(active.labelLeft > active.endConnector + 11);
+      assert.equal(readOnly.labelLeft - readOnly.right, 8);
     }
     if (x > 400) assert.equal(active.labelSide, "before");
   }
