@@ -32,7 +32,7 @@ export default function TaskGanttFields({ layout, onClose }: {
         <h3 id="gantt-fields-title" className="m-0 text-sm font-medium text-neutral-900 dark:text-neutral-100">Campos</h3>
         <GanttIconButton label="Cerrar campos" onClick={onClose}><XIcon className="size-4" /></GanttIconButton>
       </header>
-      <div className="relative mx-3 my-3">
+      <div className="relative mx-3 my-4">
         <label className="sr-only" htmlFor="gantt-field-search">Buscar campos de tarea</label>
         <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-neutral-500 dark:text-neutral-400" />
         <input id="gantt-field-search" ref={input} name="gantt_field_search" type="search" autoComplete="off"
@@ -54,7 +54,7 @@ export default function TaskGanttFields({ layout, onClose }: {
             className="group flex items-center gap-2 rounded-md px-2 py-2 text-left hover:bg-neutral-100 focus-visible:-outline-offset-2! dark:hover:bg-neutral-800"
             onClick={() => layout.toggle(id)}>
             <Icon className="size-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
-            <span className="flex-1">{label}</span>
+            <span className="mr-2 flex-1">{label}</span>
             <span aria-hidden="true" className="inline-flex w-7 shrink-0 rounded-full border border-neutral-400 bg-neutral-100 p-0.5 group-aria-checked:border-sky-700 group-aria-checked:bg-sky-700 dark:border-neutral-500 dark:bg-neutral-800 dark:group-aria-checked:border-sky-400 dark:group-aria-checked:bg-sky-400">
               <span className="size-2.5 rounded-full bg-neutral-500 group-aria-checked:translate-x-3 group-aria-checked:bg-neutral-50 dark:bg-neutral-400 dark:group-aria-checked:bg-neutral-900" />
             </span>

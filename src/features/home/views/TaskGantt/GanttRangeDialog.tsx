@@ -149,7 +149,7 @@ export default function GanttRangeDialog({
           <h2 id={panelId + "-title"} className="m-0 text-sm font-medium text-neutral-900 dark:text-neutral-100">Definir fechas</h2>
           <p className="m-0 truncate text-neutral-600 dark:text-neutral-400">{task.name}</p>
         </header>
-        <div data-popover-scroll-area className="grid min-h-0 gap-2 overflow-y-auto overscroll-contain px-4 pb-2">
+        <div data-popover-scroll-area className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-4 pb-2">
           <GanttRangeFields
             active={field}
             setActive={setField}

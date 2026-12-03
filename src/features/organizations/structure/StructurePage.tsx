@@ -42,8 +42,9 @@ export default function StructurePage() {
         action={
           <Button
             type="button"
-            size="sm"
-            onClick={() => navigate("/organizaciones/estructura?modal=proyecto")}
+            onClick={() =>
+              navigate("/organizaciones/estructura?modal=proyecto")
+            }
           >
             <PlusIcon className="size-4" />
             <span>Nuevo proyecto</span>
