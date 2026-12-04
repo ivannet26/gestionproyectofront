@@ -1,6 +1,9 @@
+import { useToast } from "../../../../hooks/useToast";
+import { errorText } from "../../../../core/api/httpClient";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  setProjectContribution,
   getProjectTeamCandidates,
   getWorkerCandidates,
 } from "../../../../core/services/projectService";
@@ -37,6 +40,17 @@ export function useShareProjectModal({
   project,
   onAddParticipants,
 }: UseShareProjectModalOptions) {
+  const client = useQueryClient();
+  const { addToast } = useToast();
+  const contribution = useMutation({
+    mutationFn: (enabled: boolean) => setProjectContribution(project.id, enabled),
+    onSuccess: (updated) => {
+      client.setQueryData(["project", project.id], updated);
+      void client.invalidateQueries({ queryKey: ["projects"] });
+      void client.invalidateQueries({ queryKey: ["tasks", project.id] });
+    },
+    onError: (error) => addToast({ icon: "error", title: "No se pudo guardar el permiso", message: errorText(error) }),
+  });
   const [search, setSearch] = useState("");
   const [querySearch, setQuerySearch] = useState("");
   const [addingKey, setAddingKey] = useState<string | null>(null);
@@ -144,6 +158,7 @@ export function useShareProjectModal({
   };
 
   return {
+    contribution,
     search,
     setSearch,
     handleSearchSubmit,

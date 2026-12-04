@@ -1,3 +1,4 @@
+import ProjectPermissions from "../../shared/project-create/ProjectPermissions";
 import Modal from "../../../../shared/components/Modal/Modal";
 import Input from "../../../../shared/components/Input/Input";
 import Button from "../../../../shared/components/Button/Button";
@@ -26,6 +27,7 @@ export default function ShareProjectModal({
     handleSearchSubmit,
     workersList,
     teamsList,
+    contribution,
     handleAddWorker,
     handleAddTeam,
     addingKey,
@@ -33,6 +35,15 @@ export default function ShareProjectModal({
 
   return (
     <Modal title="Compartir proyecto" onClose={onClose} compact={true}>
+      {project.permissions.manage && (
+        <div className="px-6">
+          <ProjectPermissions
+            enabled={project.worker_create && project.worker_state}
+            disabled={contribution.isPending}
+            onChange={(enabled) => contribution.mutate(enabled)}
+          />
+        </div>
+      )}
       <form
         onSubmit={handleSearchSubmit}
         className="flex items-center gap-2 px-6 pt-3"

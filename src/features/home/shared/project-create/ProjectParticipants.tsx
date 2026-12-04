@@ -6,7 +6,7 @@ export default function ProjectParticipants({
 }: {
   editor: ProjectCreationEditor;
 }) {
-  const { draft, update, fields } = editor;
+  const { draft } = editor;
   return (
     <>
       <div className="grid min-w-0 gap-1 break-words">
@@ -19,55 +19,17 @@ export default function ProjectParticipants({
           }
         </p>
       </div>
-      <ProjectPermissions editor={editor} />
-      <div
-        className={
-          draft.mode === "assigned"
-            ? "grid items-start gap-4 sm:grid-cols-2"
-            : "grid items-start gap-4"
-        }
-      >
-        <fieldset
-          id="project-mode"
-          tabIndex={-1}
-          aria-invalid={!!fields.mode}
-          className="grid min-w-0 content-start gap-2.5 rounded-md border border-neutral-200 p-3 dark:border-neutral-700"
-        >
-          <legend className="px-1 font-medium">Modalidad</legend>
-          <label className="flex cursor-pointer items-start gap-2">
-            <input
-              type="radio"
-              name="mode"
-              checked={draft.mode === "available"}
-              onChange={() =>
-                update({ mode: "available", workerIds: [], teamIds: [] })
-              }
-            />
-            <span>
-              Publicar proyecto disponible
-              <small className="mt-1 block text-neutral-600 dark:text-neutral-400">
-                Visible para trabajadores autorizados del área seleccionada. Sin
-                asignaciones automáticas.
-              </small>
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-2">
-            <input
-              type="radio"
-              name="mode"
-              checked={draft.mode === "assigned"}
-              onChange={() => update({ mode: "assigned" })}
-            />
-            <span>Crear proyecto con trabajadores asignados</span>
-          </label>
-          {fields.mode && (
-            <p role="alert" className="text-red-700 dark:text-red-400">
-              {fields.mode}
-            </p>
-          )}
-        </fieldset>
-        {draft.mode === "assigned" && <ProjectMemberPicker editor={editor} />}
-      </div>
+      <ProjectPermissions
+        enabled={draft.workerContribute}
+        onChange={(workerContribute) => editor.update({ workerContribute })}
+        error={editor.fields.worker_contribute}
+      />
+      <ProjectMemberPicker editor={editor} />
+      <p role="status" className="text-xs text-neutral-600 dark:text-neutral-400">
+        {draft.mode === "available"
+          ? "Sin participantes, aparecerá como aviso en Publicaciones para esta área."
+          : "El proyecto se registrará con los participantes seleccionados."}
+      </p>
     </>
   );
 }

@@ -49,7 +49,7 @@ export default function ProjectCreationFooter({
             : editor.step === 1
               ? "Continuar"
               : editor.draft.mode === "available"
-                ? "Publicar dentro del sistema"
+                ? "Publicar proyecto"
                 : "Crear con asignados"}
         </Button>
       </div>

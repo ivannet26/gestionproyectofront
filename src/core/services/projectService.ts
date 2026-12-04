@@ -16,6 +16,10 @@ import type {
 } from "../interfaces/task.interface";
 import type { ProjectChartsResponse } from "../interfaces/projectOverview.interface";
 
+export function isProjectNotice(project: ProjectSummary): boolean {
+  return project.available && project.has_associated_workers === false;
+}
+
 export async function getProjects(): Promise<ProjectSummary[]> {
   const projects: ProjectSummary[] = [];
   let cursor: string | null = null;
@@ -142,6 +146,17 @@ export async function createProject(
   payload: CreateProjectPayload,
 ): Promise<Project> {
   const { data } = await httpClient.post<Project>("projects/", payload);
+  return data;
+}
+
+export async function setProjectContribution(
+  projectId: number,
+  enabled: boolean,
+): Promise<Project> {
+  const { data } = await httpClient.put<Project>(
+    `projects/${projectId}/contribution/`,
+    { worker_contribute: enabled },
+  );
   return data;
 }
 
