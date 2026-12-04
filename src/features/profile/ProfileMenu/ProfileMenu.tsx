@@ -10,47 +10,33 @@ const SettingsModal = lazy(() => import("../../SettingsModal/SettingsModal"));
 interface ProfileMenuProps {
   user: SessionUser;
   onLogout: () => void;
-  isCollapsed: boolean;
 }
 
-function ProfileMenu({ user, onLogout, isCollapsed }: ProfileMenuProps) {
+function ProfileMenu({ user, onLogout }: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const item =
     "w-full flex items-center gap-2 px-3 py-2 text-xs text-neutral-700 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-md cursor-pointer text-left";
 
   return (
-    <div
-      className={`relative w-full ${isCollapsed ? "flex justify-center" : ""}`}
-    >
+    <div className="relative">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Abrir menú de perfil"
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`flex min-w-0 cursor-pointer ${
-          isCollapsed
-            ? "justify-center"
-            : "w-full items-start gap-2.5 p-1 text-left"
-        }`}
+        className="flex items-center gap-2 rounded-md px-1.5 py-0.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
       >
         <Avatar
           name={user.name}
-          size="lg"
+          size="sm"
           className="rounded-full"
           aria-hidden="true"
         />
-        {!isCollapsed && (
-          <div className="flex flex-1 flex-col items-start min-w-0 text-left">
-            <span className="line-clamp-1 text-sm text-neutral-700 dark:text-neutral-100 leading-tight">
-              {user.name}
-            </span>
-            <span className="line-clamp-1 text-xs text-neutral-600 dark:text-neutral-400 leading-tight mt-0.5">
-              {roleLabel(user.role)}
-            </span>
-          </div>
-        )}
+        <span className="max-sm:hidden text-xs font-medium text-neutral-700 dark:text-neutral-200">
+          {user.name}
+        </span>
       </button>
 
       {open && (
@@ -61,11 +47,17 @@ function ProfileMenu({ user, onLogout, isCollapsed }: ProfileMenuProps) {
           />
           <div
             role="menu"
-            className="absolute bottom-full left-0 z-50 mb-4 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-2"
+            className="absolute top-full right-0 z-50 mt-1.5 w-56 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-2"
           >
+            <div className="px-3 py-1.5 mb-1 border-b border-neutral-200 dark:border-neutral-800">
+              <p className="truncate text-xs font-medium text-neutral-800 dark:text-neutral-100">
+                {user.name}
+              </p>
+              <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+                {roleLabel(user.role)}
+              </p>
+            </div>
             <button
-              type="button"
-              role="menuitem"
               onClick={() => {
                 setOpen(false);
                 setSettingsOpen(true);
@@ -76,8 +68,6 @@ function ProfileMenu({ user, onLogout, isCollapsed }: ProfileMenuProps) {
               Configuración
             </button>
             <button
-              type="button"
-              role="menuitem"
               onClick={() => {
                 setOpen(false);
                 onLogout();
