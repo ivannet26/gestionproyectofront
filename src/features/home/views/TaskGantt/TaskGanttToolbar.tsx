@@ -10,6 +10,7 @@ type Controls = ReturnType<typeof useTaskGantt>;
 
 export default function TaskGanttToolbar({
   controls,
+  children,
   onRefresh,
   loading,
   createAction,
@@ -17,6 +18,7 @@ export default function TaskGanttToolbar({
   onProtect,
 }: {
   controls: Controls;
+  children?: ReactNode;
   onRefresh: () => void;
   loading: boolean;
   createAction?: ReactNode;
@@ -34,7 +36,7 @@ export default function TaskGanttToolbar({
     Number(Boolean(filters.due));
   return (
     <div
-      className="gm-gantt-controls flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-200 py-2 dark:border-neutral-700"
+      className="gm-gantt-controls flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-200 py-px dark:border-neutral-700"
       role="group"
       aria-label="Consulta de Gantt"
     >
@@ -56,6 +58,7 @@ export default function TaskGanttToolbar({
         </button>
       </div>
       <div className="gm-gantt-toolbar-actions ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
+        {children}
         <GanttIconButton
           label={
             protectedView
@@ -132,7 +135,7 @@ export default function TaskGanttToolbar({
                 </svg>
               </span>
               {active > 0 && (
-                <span className="text-[10px] tabular-nums">{active}</span>
+                <span className="text-xs tabular-nums">{active}</span>
               )}
             </>
           }

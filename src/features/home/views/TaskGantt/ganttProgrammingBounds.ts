@@ -13,8 +13,9 @@ export function constrainGanttProgramming(
 ): Proposal | null {
   const window = toGanttWindow({ ...task, ...proposal });
   if (!window.start || !window.end) return null;
-  const startOf = (row: Task) => ganttDay(row.start_date);
-  const parent = tasks.find((row) => row.id === task.parent_id);
+  const startOf = (row: Task) => ganttDay(row.start_date!);
+  const dated = tasks.filter((row) => Boolean(row.start_date));
+  const parent = dated.find((row) => row.id === task.parent_id);
   const limits = [
     project.start_date ? ganttDay(project.start_date) : null,
     parent ? startOf(parent) : null,
@@ -25,7 +26,7 @@ export function constrainGanttProgramming(
   ].filter((date): date is Date => date !== null);
   let minimum = limits.length ? Math.max(...limits.map(Number)) : -Infinity;
   let maximum = ends.length ? Math.min(...ends.map(Number)) : Infinity;
-  const children = tasks.filter((row) => row.parent_id === task.id);
+  const children = dated.filter((row) => row.parent_id === task.id);
   let latestStart = children.length
     ? Math.min(...children.map((row) => Number(startOf(row))))
     : Infinity;
@@ -71,5 +72,6 @@ export function constrainGanttProgramming(
     start: new Date(start),
     end: new Date(end),
   });
-  return { start_date: result.start_date, due_date: result.due_date! };
+  if (!result.start_date || !result.due_date) return null;
+  return { start_date: result.start_date, due_date: result.due_date };
 }

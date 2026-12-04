@@ -31,7 +31,7 @@ export function toGanttWindow(window: DomainWindow): WidgetWindow {
     gmStartDate: window.start_date,
     gmDueDate: window.due_date,
   };
-  if (!start || !window.due_date) return metadata;
+  if (!window.start_date || !start || !window.due_date) return metadata;
   const due = localDay(window.due_date);
   if (window.due_date < window.start_date)
     throw new Error("La fecha límite es anterior al inicio.");
@@ -48,7 +48,7 @@ export function fromGanttWindow(window: WidgetWindow): DomainWindow {
       throw new Error(
         "Una tarea sin límite no debe tener un intervalo temporal calculado.",
       );
-    localDay(window.gmStartDate);
+    if (window.gmStartDate) localDay(window.gmStartDate);
     return { start_date: window.gmStartDate, due_date: null };
   }
   if (
@@ -100,13 +100,9 @@ export function toGanttRows(
 
 export function ganttRange(rows: GanttRow[]): { start: Date; end: Date } {
   if (!rows.length) throw new Error("No hay tareas para representar.");
-  let first = rows[0].gmStartDate;
-  let last = rows[0].gmDueDate ?? rows[0].gmStartDate;
-  for (const row of rows) {
-    if (row.gmStartDate < first) first = row.gmStartDate;
-    const end = row.gmDueDate ?? row.gmStartDate;
-    if (end > last) last = end;
-  }
+  const dated = rows.flatMap(row => row.gmStartDate ? [row.gmStartDate, row.gmDueDate ?? row.gmStartDate] : []).sort();
+  const first = dated[0] ?? calendarDateKey(new Date());
+  const last = dated.at(-1) ?? first;
   return {
     start: nextDay(localDay(first), -2),
     end: nextDay(localDay(last), 3),

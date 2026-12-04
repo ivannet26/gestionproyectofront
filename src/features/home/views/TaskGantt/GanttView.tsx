@@ -39,6 +39,7 @@ export default function GanttView({
         }
         onCreated={view.acceptTask}
         onMoved={view.replaceTasks}
+        onMoveTask={view.moveTask}
         actionsDisabled={view.busy}
         onOpenTask={(taskId, section) =>
           view.setAction({

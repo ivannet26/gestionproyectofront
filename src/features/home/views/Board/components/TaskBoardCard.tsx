@@ -1,6 +1,5 @@
 import { useDraggable } from "@dnd-kit/core";
 import type {
-  EditTaskPayload,
   Project,
   TaskPatchPayload,
   ProjectCatalogs,
@@ -70,7 +69,7 @@ export default function TaskBoardCard({
   return (
     <>
       <div
-        ref={setNodeRef}
+        ref={setNodeRef} data-task-id={task.id} data-project-id={project.id} tabIndex={0}
         {...listeners}
         onClick={(e) => {
           e.stopPropagation();

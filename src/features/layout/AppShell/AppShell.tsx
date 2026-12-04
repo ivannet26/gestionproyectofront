@@ -37,7 +37,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
   }, [pathname]);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white p-2 text-neutral-900 dark:bg-neutral-950/50 dark:text-neutral-100 gap-2">
+    <div className="flex h-screen w-screen max-md:flex-col overflow-hidden bg-white p-2 text-neutral-900 dark:bg-neutral-950/50 dark:text-neutral-100 gap-2">
       <Sidebar
         modules={appModules}
         activePath={activeModule.path}

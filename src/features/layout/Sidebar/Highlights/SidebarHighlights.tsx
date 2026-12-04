@@ -37,7 +37,7 @@ export default function SidebarHighlights() {
             const Icon = getIcon(state_tema?.icono);
 
             return (
-              <li key={id} className="shrink-0">
+              <li data-task-id={id} data-project-id={projectId} key={id} className="shrink-0">
                 <Link
                   to={`${projectPath(projectId)}?tarea=${id}`}
                   className="flex cursor-pointer items-center gap-1.5 rounded-md bg-white px-2 py-1.5 hover:bg-neutral-100 dark:bg-neutral-900 dark:hover:bg-neutral-800"

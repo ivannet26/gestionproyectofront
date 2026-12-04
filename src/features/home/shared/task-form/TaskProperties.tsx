@@ -24,6 +24,7 @@ interface TaskPropertiesProps {
   hideCalendar?: boolean;
   project: Project;
   catalogs: ProjectCatalogs;
+  task?: Task;
   parent?: Task;
   stateCode: string;
   responsible: number[];
@@ -43,6 +44,7 @@ interface TaskPropertiesProps {
 
 export default function TaskProperties({
   hideCalendar = false,
+  task,
   project,
   catalogs,
   parent,
@@ -62,7 +64,7 @@ export default function TaskProperties({
   creationMin,
 }: TaskPropertiesProps) {
   const [stateSearch, setStateSearch] = useState("");
-  const canAssign = project.permissions.assign_tasks;
+  const canAssign = project.permissions.assign_tasks && (!task || task.permissions.assign);
   const canConfigure =
     project.permissions.manage && project.task_states.can_configure;
   const selectedState = stateCode;
@@ -87,7 +89,7 @@ export default function TaskProperties({
       className="flex flex-wrap items-center gap-2"
       aria-label="Propiedades de la tarea"
     >
-      <TaskProperty
+      {!task && (<TaskProperty
         id="task-initial-state"
         label="Estado inicial"
         value={stateName}
@@ -179,7 +181,7 @@ export default function TaskProperties({
             )}
           </>
         )}
-      </TaskProperty>
+      </TaskProperty>)}
       {!hideCalendar && (
         <TaskProperty
           id="task-start"

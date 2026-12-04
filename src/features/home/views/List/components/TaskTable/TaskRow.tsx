@@ -31,7 +31,7 @@ export default function TaskRow({
 
   return (
     <tr
-      data-task-id={task.id}
+      data-task-id={task.id} tabIndex={0}
       className="group/row h-12 border-b border-neutral-200 dark:border-neutral-800 cursor-pointer"
     >
       <TaskNameCell

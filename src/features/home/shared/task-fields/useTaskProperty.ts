@@ -1,6 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 
-export function useTaskProperty(id: string, fitViewport = false) {
+export function useTaskProperty(
+  id: string,
+  fitViewport = false,
+  placement?: "side-when-clipped",
+) {
   const panelId = useId(),
     panel = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
@@ -18,20 +22,33 @@ export function useTaskProperty(id: string, fitViewport = false) {
         height = viewport?.height ?? window.innerHeight,
         left = viewport?.offsetLeft ?? 0,
         top = viewport?.offsetTop ?? 0;
-      const below = height + top - box.bottom - 12,
-        above = box.top - top - 12,
-        down = below >= Math.min(node.scrollHeight, 300) || below >= above;
+      const below = height + top - box.bottom - 12;
+      const above = box.top - top - 12;
+      const sideWhenClipped = placement === "side-when-clipped";
+      const scrollArea = sideWhenClipped
+        ? node.querySelector<HTMLElement>("[data-popover-scroll-area]")
+        : null;
+      const desiredHeight = node.scrollHeight + (scrollArea
+        ? scrollArea.scrollHeight - scrollArea.clientHeight
+        : 0);
+      const panelWidth = node.offsetWidth;
+      const beside = sideWhenClipped && desiredHeight > Math.max(below, above);
+      const onRight = beside && box.right + 12 + panelWidth <= left + width;
+      const onLeft = beside && box.left - 12 - panelWidth >= left;
+      const sideways = onRight || onLeft;
+      const down = below >= (sideWhenClipped ? desiredHeight : Math.min(desiredHeight, 300)) || below >= above;
       node.style.maxHeight =
-        Math.max(80, fitViewport ? height - 16 : down ? below : above) + "px";
+        Math.max(80, fitViewport || sideways ? height - 16 : down ? below : above) + "px";
       const size = node.getBoundingClientRect();
+      const preferredLeft = onRight ? box.right + 4 : onLeft ? box.left - size.width - 4 : box.left;
       node.style.left =
-        Math.max(left + 8, Math.min(box.left, left + width - size.width - 8)) +
+        Math.max(left + 8, Math.min(preferredLeft, left + width - size.width - 8)) +
         "px";
-      const preferredTop = down ? box.bottom + 4 : box.top - size.height - 4;
+      const preferredTop = sideways ? box.top : down ? box.bottom + 4 : box.top - size.height - 4;
       node.style.top =
         Math.max(
           top + 8,
-          fitViewport
+          fitViewport || sideways
             ? Math.min(preferredTop, top + height - size.height - 8)
             : preferredTop,
         ) + "px";
@@ -55,7 +72,7 @@ export function useTaskProperty(id: string, fitViewport = false) {
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
     };
-  }, [open, fitViewport]);
+  }, [open, fitViewport, placement]);
   function close() {
     panel.current?.hidePopover();
     trigger.current?.focus({ preventScroll: true });

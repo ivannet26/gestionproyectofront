@@ -134,10 +134,11 @@ export function routeGanttDependencies(
       top: b.y - 12 - margin,
       bottom: b.y + 12 + margin,
     });
-    if (b.labelLeft !== null && b.labelLeft < width)
+    const labelLeft = b.labelLeft;
+    if (labelLeft !== null && labelLeft < width)
       obstacles.push({
-        left: b.labelLeft - margin,
-        right: (b.labelSide === "before" ? b.labelRight : width) + margin,
+        left: labelLeft,
+        right: b.labelSide === "before" ? b.labelRight : width,
         top: b.y - 12 - margin,
         bottom: b.y + 12 + margin,
       });
@@ -215,13 +216,18 @@ export function routeGanttDependencies(
   }
   function portDistance(id: number, end: boolean, slot: number) {
     const bar = positions.get(id)!;
-    const gap =
-      end && bar.labelSide !== "before" && bar.labelLeft !== null
-        ? bar.labelLeft - (bar.displayRight ?? bar.right!)
+    const labelLeft = bar.labelLeft;
+    const labelGap =
+      end && bar.labelSide !== "before" && labelLeft !== null
+        ? labelLeft - (bar.displayRight ?? bar.right!)
         : !end && bar.labelSide === "before"
           ? (bar.displayLeft ?? bar.left!) - bar.labelRight
           : Infinity;
-    return Math.min(exit + slot * 2, Math.max(1, gap - margin - 1));
+    const connector = end ? bar.endConnector : bar.startConnector;
+    const edgeX = end ? (bar.displayRight ?? bar.right!) : (bar.displayLeft ?? bar.left!);
+    // Keep the rounded turn beyond the visible circle while leaving the arrow at the task.
+    const lead = connector != null ? Math.abs(connector - edgeX) + 6 : 0;
+    return Math.min(Math.max(exit + slot * 2, lead), Math.max(1, labelGap - 1));
   }
   for (const edge of visible) {
     const a = port(edge, true),
@@ -229,25 +235,19 @@ export function routeGanttDependencies(
     const sourceEnd = edge.type?.[0] !== "S",
       targetEnd = edge.type?.[1] === "F";
     const slot = routes.length % 7;
-    const aOut = {
-      x:
-        a.x +
-        (sourceEnd ? 1 : -1) *
-          portDistance(edge.predecessor.id, sourceEnd, slot),
-      y: a.y,
-    };
-    const bOut = {
-      x:
-        b.x +
-        (targetEnd ? 1 : -1) * portDistance(edge.successor.id, targetEnd, slot),
-      y: b.y,
-    };
+    const sourceDirection = sourceEnd ? 1 : -1;
+    const targetDirection = targetEnd ? 1 : -1;
+    const aOut = { x: a.x + sourceDirection * portDistance(edge.predecessor.id, sourceEnd, slot), y: a.y };
+    const bOut = { x: b.x + targetDirection * portDistance(edge.successor.id, targetEnd, slot), y: b.y };
     const sourceCenter = positions.get(edge.predecessor.id)!.y,
       targetCenter = positions.get(edge.successor.id)!.y;
     const direction = sourceCenter < targetCenter ? 1 : -1;
     const gapOffset = ((slot % 3) - 1) * 1.5;
     const sourceGap = sourceCenter + (direction * rowHeight) / 2 + gapOffset;
     const targetGap = targetCenter - (direction * rowHeight) / 2 + gapOffset;
+    const insideViewport = (x: number) => x >= 0 && x <= width;
+    const visibleEndpoints = insideViewport(a.x) && insideViewport(b.x);
+    const inset = Math.min(12, width / 2);
     const candidates = [
       ...new Set([
         aOut.x,
@@ -257,8 +257,12 @@ export function routeGanttDependencies(
         aOut.x + 6,
         bOut.x - 6,
         bOut.x + 6,
+        // A close parallel row may leave a lane only just outside the bar margin.
+        a.x + sourceDirection * (margin + 1),
+        b.x + targetDirection * (margin + 1),
         leftLane - slot * 3,
         rightLane + slot * 3,
+        ...(visibleEndpoints ? [inset, width - inset] : []),
       ]),
     ];
     let best: RoutePoint[] | null = null,
@@ -276,7 +280,8 @@ export function routeGanttDependencies(
         b,
       ];
       if (!usable(points)) continue;
-      const score = cost(points);
+      const clipped = visibleEndpoints && points.some((p) => !insideViewport(p.x));
+      const score = cost(points) + (clipped ? width * 3 : 0);
       if (score < bestCost) {
         bestCost = score;
         best = points;
@@ -324,15 +329,19 @@ export function routeGanttDependencies(
           Math.hypot(b.a.x - b.b.x, b.a.y - b.b.y) -
           Math.hypot(a.a.x - a.b.x, a.a.y - a.b.y),
       );
-    const longest = segments[0];
-    if (!longest) continue;
+    // The row label can cover a connector within a task row. Prefer an exposed
+    // segment between rows for the keyboard-focused remove button.
+    const actionSegment = segments.find(({ a, b }) =>
+      a.x !== b.x && a.y === b.y && (a.y === sourceGap || a.y === targetGap),
+    ) ?? segments[0];
+    if (!actionSegment) continue;
     routes.push({
       edge,
       points,
       path: roundedRoute(points),
       action: {
-        x: (longest.a.x + longest.b.x) / 2,
-        y: (longest.a.y + longest.b.y) / 2,
+        x: (actionSegment.a.x + actionSegment.b.x) / 2,
+        y: (actionSegment.a.y + actionSegment.b.y) / 2,
       },
     });
   }

@@ -224,7 +224,10 @@ export default function GanttDependencyOperation({
           type="button"
           className={ganttControl}
           disabled={mutation.busy}
-          onClick={() => props.onOpenTask(target.id, "relations")}
+          onClick={() => {
+            onClose();
+            props.onOpenTask(target.id, "relations");
+          }}
         >
           Abrir relaciones
         </button>

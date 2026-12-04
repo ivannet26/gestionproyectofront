@@ -122,7 +122,8 @@ export interface DependencyLink {
 }
 
 export interface Task {
-  schedule?: TaskSchedule;
+  quick_revision?: string;
+  schedule?: TaskSchedule | null;
   dependency_links?: DependencyLink[];
   execution?: {
     started_at: string | null;
@@ -147,7 +148,8 @@ export interface Task {
   state_tema: Tema | null;
   priority: number | null;
   created_at: string;
-  start_date: string;
+  created_by_name?: string | null;
+  start_date: string | null;
   due_date: string | null;
   estimated_minutes?: number | null;
   responsible_id: number | null;
@@ -298,7 +300,13 @@ export interface TaskStatePayload {
   reason?: string;
 }
 
-export type TaskActionKind = "state" | "child" | "dependencies" | "detail";
+export type TaskMovePayload = TaskStatePayload & {
+  before_id: number | null;
+  expected_revision: string;
+} & ({ mode: "hierarchy"; parent_id: number | null } | { mode?: "board" });
+
+export type TaskActionKind =
+  "state" | "child" | "dependencies" | "detail";
 
 export type TaskAction =
   | { kind: "create"; stateCode?: string }

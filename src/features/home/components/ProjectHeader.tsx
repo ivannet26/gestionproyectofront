@@ -81,7 +81,10 @@ export default function ProjectHeader({
                   project.is_favorite ? "text-yellow-400" : "text-neutral-400"
                 }`}
               >
-                <StarIcon className="size-4" fill={Boolean(project.is_favorite)} />
+                <StarIcon
+                  className="size-4"
+                  fill={Boolean(project.is_favorite)}
+                />
               </button>
             </li>
           </ol>

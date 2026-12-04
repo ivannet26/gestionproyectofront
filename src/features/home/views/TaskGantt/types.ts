@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TaskMovePayload } from "../../../../core/interfaces/task.interface";
 import type {
   Task,
   Project,
@@ -7,11 +8,17 @@ import type {
   ProjectTaskState,
 } from "../../types";
 
+export interface GanttDateAnchor {
+  node: HTMLButtonElement;
+  field: "start" | "end";
+}
+
 export interface TaskGanttProps {
   project: Project;
   catalogs: ProjectCatalogs;
   onCreated: (task: Task) => void;
   onMoved?: (tasks: Task[]) => void;
+  onMoveTask?: (taskId: number, payload: TaskMovePayload) => Promise<Task[]>;
   tasks: Task[];
   loading: boolean;
   error: string;
@@ -34,7 +41,7 @@ export interface GanttRow {
   duration?: number;
   gmHasChildren: boolean;
   gmParentId: number | null;
-  gmStartDate: string;
+  gmStartDate: string | null;
   gmSchedule?: import("../../types").TaskSchedule;
   gmDueDate: string | null;
   gmStateName: string;
