@@ -49,7 +49,7 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
                   <Avatar
                     key={person.id}
                     name={person.name}
-                    size="xs"
+                    size="sm"
                     className="rounded-full"
                   />
                 ))}

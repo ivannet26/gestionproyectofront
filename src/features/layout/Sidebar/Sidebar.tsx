@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
-import ProfileMenu from "../../profile/ProfileMenu/ProfileMenu";
 import InviteButton from "./InviteButton/InviteButton";
 import ChevronIcon from "../../../shared/icons/nav/ChevronIcon";
 import type { NavModule } from "../../../routes";
@@ -10,7 +9,6 @@ interface SidebarProps {
   modules: NavModule[];
   activePath: string;
   user: SessionUser | null;
-  onLogout: () => void;
   onSectionSelect: () => void;
   isNavOpen?: boolean;
   onToggleNav?: () => void;
@@ -20,7 +18,6 @@ export default function Sidebar({
   modules,
   activePath,
   user,
-  onLogout,
   onSectionSelect,
   isNavOpen = true,
   onToggleNav,
@@ -89,14 +86,6 @@ export default function Sidebar({
 
         <InviteButton canManage={canManage} />
       </nav>
-
-      <div className="mt-auto flex w-full justify-center max-md:ml-auto max-md:mt-0 max-md:w-auto">
-        {user ? (
-          <ProfileMenu user={user} onLogout={onLogout} isCollapsed />
-        ) : (
-          <div className="size-8 rounded-full btn-primary opacity-50" />
-        )}
-      </div>
     </aside>
   );
 }

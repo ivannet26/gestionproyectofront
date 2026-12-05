@@ -28,7 +28,7 @@ export default function Avatar({
   return (
     <span
       {...props}
-      className={`inline-flex shrink-0 items-center justify-center align-middle font-medium leading-none text-neutral-100 ${initialColor(name)} ${avatarSizes[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center align-middle font-bold leading-none text-neutral-100 ${initialColor(name)} ${avatarSizes[size]} ${className}`}
     >
       {avatarFor(name)}
     </span>

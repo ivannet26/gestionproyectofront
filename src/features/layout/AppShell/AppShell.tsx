@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 import { appModules } from "../../../routes";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import Sidebar from "../Sidebar/Sidebar";
+import AppHeader from "../AppHeader/AppHeader";
 import SectionNav from "../Sidebar/SectionNav/SectionNav";
 import SidebarHighlights from "../Sidebar/Highlights/SidebarHighlights";
 import QuickTasks from "../../home/quick/QuickTasks";
@@ -38,18 +39,20 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
   }, [pathname]);
 
   return (
-    <div className="flex h-screen w-screen max-md:flex-col overflow-hidden bg-white p-2 text-neutral-900 dark:bg-neutral-950/50 dark:text-neutral-100 gap-2">
-      <Sidebar
-        modules={appModules}
-        activePath={activeModule.path}
-        user={user}
-        onLogout={onLogout}
-        onSectionSelect={() => setMenuOpen(true)}
-        isNavOpen={menuOpen && activeModule.subRoutes.length > 0}
-        onToggleNav={() => setMenuOpen((prev) => !prev)}
-      />
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-white p-2 text-neutral-900 dark:bg-neutral-950/50 dark:text-neutral-100 gap-2">
+      <AppHeader user={user} onLogout={onLogout} />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
+      <div className="flex min-h-0 min-w-0 flex-1 gap-2 max-md:flex-col">
+        <Sidebar
+          modules={appModules}
+          activePath={activeModule.path}
+          user={user}
+          onSectionSelect={() => setMenuOpen(true)}
+          isNavOpen={menuOpen && activeModule.subRoutes.length > 0}
+          onToggleNav={() => setMenuOpen((prev) => !prev)}
+        />
+
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
         {isMenuLoading ? (
           <GlobalLoading show />
         ) : (
@@ -73,6 +76,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
             <SidebarHighlights />
           </>
         )}
+        </div>
       </div>
     </div>
   );
