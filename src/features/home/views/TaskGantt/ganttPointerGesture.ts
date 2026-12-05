@@ -99,7 +99,7 @@ export function createGanttPointerGesture(options: Options) {
     let proposal: Pick<GanttPreview, 'start_date' | 'due_date' | 'schedule'> = {
       start_date: task.start_date,
       due_date: base.due_date,
-      ...(base.schedule ? { schedule: base.schedule } : {}),
+      ...(base.schedule?.precision ? { schedule: base.schedule } : {}),
     };
     const emit = (x: number, w: number) => {
       if (!active || !started) return;
@@ -157,7 +157,7 @@ export function createGanttPointerGesture(options: Options) {
         dx,
         current,
         mode,
-        base.schedule?.precision,
+        base.schedule?.precision ?? "day",
       );
       if (!dates) return;
       let candidate: ReturnType<typeof fromGanttWindow>;

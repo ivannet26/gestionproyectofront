@@ -27,12 +27,12 @@ export default function SidebarHighlights() {
     >
       <BarToggle
         bar="priorities"
-        count={tasks.length}
+        count={isLoading ? undefined : tasks.length}
         collapsed={collapsed}
         onToggle={() => setCollapsed((current) => !current)}
       />
       {!collapsed && (
-        <ul className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+        <ul aria-busy={isLoading || undefined} className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
           {isLoading ? (
             <SidebarHighlightsSkeleton />
           ) : (

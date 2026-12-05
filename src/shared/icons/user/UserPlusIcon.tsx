@@ -9,7 +9,7 @@ function UserPlusIcon({ className }: IconProps) {
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
-      stroke-linecap="round"
+      strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
     >

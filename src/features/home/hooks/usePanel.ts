@@ -11,14 +11,19 @@ import { useToast } from "../../../hooks/useToast";
 export function usePanel(project: Project, onClose: () => void) {
   const queryClient = useQueryClient();
   const { addToast } = useToast();
+  const initialAreaId = project.areas?.[0]?.id ?? null;
+  const initialEndDate = project.end_date ? project.end_date.slice(0, 10) : "";
+
   const [name, setName] = useState(project.name);
   const [description, setDescription] = useState(project.description ?? "");
-  const [areaId, setAreaId] = useState<number | null>(
-    project.areas?.[0]?.id ?? null,
-  );
-  const [endDate, setEndDate] = useState(
-    project.end_date ? project.end_date.slice(0, 10) : "",
-  );
+  const [areaId, setAreaId] = useState<number | null>(initialAreaId);
+  const [endDate, setEndDate] = useState(initialEndDate);
+
+  const isDirty =
+    name.trim() !== project.name.trim() ||
+    description.trim() !== (project.description ?? "").trim() ||
+    areaId !== initialAreaId ||
+    endDate !== initialEndDate;
 
   const { data: areas = [], isLoading: areasLoading } = useQuery<Area[]>({
     queryKey: ["areas"],
@@ -59,7 +64,7 @@ export function usePanel(project: Project, onClose: () => void) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (save.isPending) return;
+    if (save.isPending || !isDirty) return;
     if (!name.trim()) {
       addToast({
         icon: "error",
@@ -90,6 +95,7 @@ export function usePanel(project: Project, onClose: () => void) {
     setEndDate,
     areas,
     areasLoading,
+    isDirty,
     submitting: save.isPending,
     handleSubmit,
   };

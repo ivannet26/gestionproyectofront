@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type ButtonVariant = "primary" | "secondary";
-type ButtonSize = "base" | "sm";
+type ButtonSize = "base" | "sm" | "xs";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "btn-primary",
@@ -12,6 +12,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 const SIZES: Record<ButtonSize, string> = {
   base: "px-3 py-1.5 text-sm",
   sm: "px-2.5 py-1.5 text-xs",
+  xs: "px-2.5 py-1 text-xs",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

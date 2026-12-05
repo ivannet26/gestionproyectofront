@@ -20,7 +20,11 @@ export function useProject(projectId: number) {
   const [favoritePending, setFavoritePending] = useState(false);
   const { addToast } = useToast();
 
-  const { data: project = null, refetch } = useQuery<Project | null>({
+  const {
+    data: project = null,
+    refetch,
+    isLoading,
+  } = useQuery<Project | null>({
     queryKey: ["project", projectId],
     queryFn: async () => {
       try {
@@ -136,6 +140,7 @@ export function useProject(projectId: number) {
 
   return {
     project,
+    isLoading,
     refetch,
     setProject,
     toggleFavorite,

@@ -123,7 +123,7 @@ export interface DependencyLink {
 
 export interface Task {
   quick_revision?: string;
-  schedule?: TaskSchedule | null;
+  schedule?: TaskSchedule | (Omit<TaskSchedule, "precision"> & { precision: null }) | null;
   dependency_links?: DependencyLink[];
   execution?: {
     started_at: string | null;
@@ -290,7 +290,7 @@ export interface CreateTaskPayload extends Partial<
   name: string;
   state_code: string;
   parent_id: number | null;
-  reason: string;
+  reason?: string;
 }
 
 export type TaskFormPayload = CreateTaskPayload | EditTaskPayload;

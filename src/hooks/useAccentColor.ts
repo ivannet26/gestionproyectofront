@@ -8,20 +8,7 @@ const DEFAULT_ACCENT = "default";
 
 function applyAccent(id: string) {
   const match = ACCENT_OPTIONS.find((c) => c.id === id) ?? ACCENT_OPTIONS[0];
-  const root = document.documentElement;
-  root.setAttribute("data-accent", match.id);
-  root.style.setProperty("--accent-sidebar-bg-light", match.sidebarBg.light);
-  root.style.setProperty("--accent-sidebar-bg-dark", match.sidebarBg.dark);
-
-  if (match.id === "default" || !match.btnBg) {
-    root.style.removeProperty("--accent-btn-bg");
-    root.style.removeProperty("--accent-btn-hover");
-    root.style.removeProperty("--accent-btn-text");
-  } else {
-    root.style.setProperty("--accent-btn-bg", match.btnBg);
-    root.style.setProperty("--accent-btn-hover", match.btnHover ?? match.btnBg);
-    root.style.setProperty("--accent-btn-text", "#f5f5f5");
-  }
+  document.documentElement.setAttribute("data-accent", match.id);
 }
 
 if (typeof window !== "undefined") {

@@ -224,6 +224,7 @@ async function formHarness(onSubmit, onCheckCreation) {
   const h = hooks();
   const dependencies = {
     react: h.react,
+    "../../../utils/taskCreationReason": await load("taskCreationReason.ts"),
     "httpClient": { errorText: (error) => error.message },
     "../../../../hooks/useToast": { useToast: () => ({ addToast() {} }) },
     "../CalendarEditFeedback": { default: Empty },

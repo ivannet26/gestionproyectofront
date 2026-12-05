@@ -6,6 +6,8 @@ import Sidebar from "../Sidebar/Sidebar";
 import SectionNav from "../Sidebar/SectionNav/SectionNav";
 import SidebarHighlights from "../Sidebar/Highlights/SidebarHighlights";
 import QuickTasks from "../../home/quick/QuickTasks";
+import { useProjectsByArea } from "../Sidebar/ProjectsByArea/useProjectsByArea";
+import { useMyTeams } from "../../teams/useMyTeams";
 import AppRoutes from "./AppRoutes";
 import { GlobalLoading } from "../../../shared/states/GlobalLoading/GlobalLoading";
 
@@ -16,9 +18,11 @@ interface AppShellProps {
 
 export default function AppShell({ user, onLogout }: AppShellProps) {
   const { pathname } = useLocation();
-  const [isLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(true);
   const canViewAdmin = user?.permissions.manage_accounts ?? false;
+  const { isLoading: projectsLoading } = useProjectsByArea();
+  const { isLoading: teamsLoading } = useMyTeams();
+  const isMenuLoading = !user || projectsLoading || teamsLoading;
 
   const activeModule = useMemo(() => {
     const matched = appModules.filter((module) =>
@@ -46,31 +50,29 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
-        {user && <QuickTasks key={user.id} userId={user.id} admin={user.role === "ADMINISTRADOR"}/>}
-        <div className="flex min-h-0 min-w-0 flex-1">
-          {menuOpen && activeModule.subRoutes.length > 0 && (
-            <SectionNav
-              activeModule={activeModule}
-              pathname={pathname}
-              canManage={canViewAdmin}
-              onClose={() => setMenuOpen(false)}
-            />
-          )}
+        {isMenuLoading ? (
+          <GlobalLoading show />
+        ) : (
+          <>
+            <QuickTasks key={user.id} userId={user.id} admin={user.role === "ADMINISTRADOR"} />
+            <div className="flex min-h-0 min-w-0 flex-1">
+              {menuOpen && activeModule.subRoutes.length > 0 && (
+                <SectionNav
+                  activeModule={activeModule}
+                  pathname={pathname}
+                  canManage={canViewAdmin}
+                  onClose={() => setMenuOpen(false)}
+                />
+              )}
 
-          <main
-            className={`min-h-0 min-w-0 flex-1 overflow-hidden ${
-              isLoading ? "" : "p-4 pb-1"
-            }`}
-          >
-            {isLoading ? (
-              <GlobalLoading />
-            ) : (
-              <AppRoutes canManage={canViewAdmin} />
-            )}
-          </main>
-        </div>
+              <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-4 pb-1">
+                <AppRoutes canManage={canViewAdmin} />
+              </main>
+            </div>
 
-        <SidebarHighlights />
+            <SidebarHighlights />
+          </>
+        )}
       </div>
     </div>
   );

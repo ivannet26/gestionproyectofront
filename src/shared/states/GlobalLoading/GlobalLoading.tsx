@@ -1,9 +1,9 @@
 import { useLoading } from "../../../hooks/useLoading";
 
-export function GlobalLoading() {
+export function GlobalLoading({ show }: { show?: boolean } = {}) {
   const { isLoading } = useLoading();
 
-  if (!isLoading) return null;
+  if (!(show ?? isLoading)) return null;
 
   const isDark = document.documentElement.classList.contains("dark");
 

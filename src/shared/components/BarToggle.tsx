@@ -5,7 +5,7 @@ import StarIcon from "../icons/StarIcon";
 interface BarToggleProps {
   bar: "favorites" | "priorities";
   collapsed: boolean;
-  count: number;
+  count?: number;
   onToggle: () => void;
 }
 

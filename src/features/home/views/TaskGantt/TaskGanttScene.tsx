@@ -304,6 +304,7 @@ export default function TaskGanttScene(props: Props) {
         x={(edit?.mode === "end" ? hintRow.geometry.right : hintRow.geometry.left) ?? 0}
         y={header + hintRow.geometry.y - 17} width={width}>
         {hintRow.task.schedule?.precision === "hour" ? scheduleLabel(hintRow.task) : ganttRangeLabel(hintRow.task.start_date, hintRow.task.due_date)}
+        {hintRow.task.schedule?.precision === null && " · Precisión histórica desconocida"}
       </GanttRangeHint>}
       <GanttSchedulingPreview preview={program} width={width}/>
     </div></>);

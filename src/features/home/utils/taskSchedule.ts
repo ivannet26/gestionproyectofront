@@ -74,6 +74,7 @@ export function hourSchedule(start: string, end: string): TaskSchedule {
   };
 }
 export function scheduleLabel(task: Pick<Task, "schedule">) {
+  if (task.schedule?.precision === null) return "Precisión histórica desconocida";
   if (task.schedule?.precision !== "hour") return "Día completo";
   return `${scheduleInput(task.schedule.start).replace("T", " ")} — ${task.schedule.end ? scheduleInput(task.schedule.end).replace("T", " ") : "Sin límite"} · America/Lima`;
 }
