@@ -100,7 +100,7 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
             </button>
 
             {expanded && (
-              <ul className="m-0 ml-4 mt-1 flex list-none flex-col gap-1 p-0">
+              <ul className="m-0 ml-3 mt-1 flex list-none flex-col gap-1 p-0">
                 {area.projects.map((project) => (
                   <li key={project.id} className="min-w-0">
                     <ProjectLink project={project} currentPath={currentPath} />

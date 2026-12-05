@@ -1,4 +1,3 @@
-import SettingsIcon from "../../../shared/icons/SettingsIcon";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
 import MyTasksPanels from "../components/MyTasksPanels/MyTasksPanels";
 import { useAuth } from "../../../hooks/useAuth";
@@ -15,21 +14,10 @@ export default function MyTasksPage() {
   const firstName = user?.name?.split(" ")[0] ?? "";
 
   return (
-    <main id="main-content" className="min-h-full">
-      <SectionHeader
-        title="Mis tareas"
-        action={
-          <button
-            type="button"
-            aria-label="Ajustes"
-            className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
-          >
-            <SettingsIcon className="size-4" />
-          </button>
-        }
-      />
+    <div className="h-full overflow-y-auto">
+      <SectionHeader title="Mis tareas" />
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 pb-4">
         {firstName && (
           <p className="text-lg text-neutral-800 dark:text-neutral-100">
             {greeting()}, {firstName}!
@@ -37,6 +25,6 @@ export default function MyTasksPage() {
         )}
         <MyTasksPanels />
       </div>
-    </main>
+    </div>
   );
 }

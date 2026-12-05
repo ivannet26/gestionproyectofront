@@ -4,11 +4,11 @@ function NotAvailable() {
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 text-center text-neutral-900 dark:text-neutral-100">
       <div className="flex flex-col items-center max-w-sm">
-        <p className="text-6xl sm:text-7xl  tracking-tight text-neutral-900 dark:text-neutral-100 leading-none select-none">
+        <p className="text-6xl sm:text-7xl   text-neutral-900 dark:text-neutral-100 leading-none select-none">
           404
         </p>
 
-        <h1 className="mt-4 text-lg sm:text-xl  tracking-tight text-neutral-950 dark:text-neutral-100">
+        <h1 className="mt-4 text-lg sm:text-xl   text-neutral-950 dark:text-neutral-100">
           Página no encontrada
         </h1>
 

@@ -19,6 +19,7 @@ export interface TaskItem {
   responsible_id: number | null;
   responsible_name: string | null;
   updated_at: string;
+  created_at?: string;
 }
 
 export interface MyWorkSummaryResponse {
@@ -62,4 +63,18 @@ export async function getMyTasksPage(query: {
     next_cursor: string | null;
   }>(`my-work/tasks/?${params.toString()}`);
   return data;
+}
+
+export async function getAllMyTasks(): Promise<TaskItem[]> {
+  const all: TaskItem[] = [];
+  let cursor: string | undefined;
+
+  for (let page = 0; page < 20; page++) {
+    const data = await getMyTasksPage(cursor ? { cursor } : {});
+    all.push(...data.results);
+    if (!data.next_cursor) break;
+    cursor = data.next_cursor;
+  }
+
+  return all;
 }

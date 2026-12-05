@@ -29,7 +29,7 @@ export default function TeamCard({
         <div
           className={`relative flex aspect-square w-full items-center justify-center rounded-xl ${initialColor(team.name)} text-neutral-100`}
         >
-          <span className="text-4xl tracking-tight">{initials}</span>
+          <span className="text-5xl font-medium">{initials}</span>
           <div className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
             <Link
               to={`/equipos/${team.id}`}

@@ -104,7 +104,6 @@ export default function ProjectPanelProperties({
                 <Avatar
                   key={member.id}
                   name={member.name}
-                  title={member.name}
                   size="xs"
                   className="rounded-full ring-2 ring-white dark:ring-neutral-900"
                 />

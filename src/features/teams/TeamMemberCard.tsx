@@ -25,9 +25,7 @@ export default function TeamMemberCard({
         <div
           className={`relative flex aspect-square w-full items-center justify-center rounded-xl ${initialColor(member.worker_name)} text-neutral-100`}
         >
-          <span className="text-4xl tracking-tight">
-            {avatarFor(member.worker_name)}
-          </span>
+          <span className="text-4xl ">{avatarFor(member.worker_name)}</span>
           <div className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
             <button
               type="button"

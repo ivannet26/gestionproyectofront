@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import UserPlusIcon from "../../../../shared/icons/user/UserPlusIcon";
 import { useActiveAreas } from "../../../organization/accounts/useAccounts";
@@ -27,14 +27,11 @@ export default function InviteButton({ canManage = false }: InviteButtonProps) {
           void refetch();
           setOpen(true);
         }}
-        className={`sidebar-item group ${
+        className={`sidebar-item ${
           !canManage ? "cursor-not-allowed opacity-30" : ""
         }`}
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-md group-hover:bg-white/10">
-          <UserPlusIcon className="size-5 shrink-0" />
-        </span>
-        <span>Invitar</span>
+        <UserPlusIcon className="size-4.5 shrink-0" />
       </button>
 
       {open && canManage && (

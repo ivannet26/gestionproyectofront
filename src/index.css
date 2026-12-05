@@ -1,23 +1,17 @@
-@import url("https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap");
 @import "tailwindcss";
 @import "./accents.css";
 
-@theme {
-  --font-sans: "Roboto Flex", system-ui, -apple-system, sans-serif;
-}
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   html.dark {
-    background-color: #171717;
+    background-color: black;
     color: #e5e5e5;
   }
 
   body {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    font-optical-sizing: auto;
+    font-family: "Source Sans 3", sans-serif;
   }
   button,
   [role="button"],
@@ -81,7 +75,9 @@
   }
 
   .sidebar-item {
-    @apply flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] text-neutral-100 max-md:w-auto max-md:flex-row max-md:gap-2 max-md:px-3;
+    @apply flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-transparent 
+    bg-transparent p-2 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 
+    dark:hover:bg-neutral-800 dark:hover:text-neutral-100;
   }
 
   .btn-primary {
@@ -91,9 +87,5 @@
 
   .btn-primary:hover:not(:disabled) {
     background-color: var(--accent-btn-hover);
-  }
-
-  .sidebar-solid {
-    background-color: var(--accent-sidebar);
   }
 }
