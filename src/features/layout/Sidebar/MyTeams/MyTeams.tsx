@@ -13,7 +13,7 @@ export default function MyTeams({ activeTeamId }: MyTeamsProps) {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-1 px-1 py-1" aria-busy="true">
+      <div className="flex flex-col gap-1 py-1" aria-busy="true">
         <Skeleton className="h-7 w-full rounded-md" />
         <Skeleton className="h-7 w-full rounded-md" />
       </div>

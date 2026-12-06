@@ -49,7 +49,7 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
 
       <NavLinks items={items} pathname={pathname} />
 
-      <NavGroup title="Proyectos por área">
+      <NavGroup title="Proyectos">
         <ProjectsByArea currentPath={pathname} />
       </NavGroup>
 

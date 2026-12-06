@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorText } from "../../../core/api/httpClient";
 import type { Area } from "../../../core/interfaces/organization.interface";
-import type { Project } from "../../../core/interfaces/task.interface";
+import type { CreateProjectPayload, Project } from "../../../core/interfaces/task.interface";
 import { listAreas } from "../../../core/services/organizationService";
 import { updateProject } from "../../../core/services/projectService";
 import { useToast } from "../../../hooks/useToast";
@@ -19,11 +19,14 @@ export function usePanel(project: Project, onClose: () => void) {
   const [areaId, setAreaId] = useState<number | null>(initialAreaId);
   const [endDate, setEndDate] = useState(initialEndDate);
 
-  const isDirty =
-    name.trim() !== project.name.trim() ||
-    description.trim() !== (project.description ?? "").trim() ||
-    areaId !== initialAreaId ||
-    endDate !== initialEndDate;
+  const dirty: Partial<CreateProjectPayload> = {};
+  if (name.trim() !== project.name.trim()) dirty.name = name.trim();
+  if (description.trim() !== (project.description ?? "").trim())
+    dirty.description = description.trim();
+  if (areaId !== initialAreaId) dirty.area_ids = areaId ? [areaId] : [];
+  if (endDate !== initialEndDate) dirty.end_date = endDate || null;
+
+  const isDirty = Object.keys(dirty).length > 0;
 
   const { data: areas = [], isLoading: areasLoading } = useQuery<Area[]>({
     queryKey: ["areas"],
@@ -33,13 +36,7 @@ export function usePanel(project: Project, onClose: () => void) {
   });
 
   const save = useMutation({
-    mutationFn: () =>
-      updateProject(project.id, {
-        name: name.trim(),
-        description: description.trim(),
-        area_ids: areaId ? [areaId] : [],
-        end_date: endDate || null,
-      }),
+    mutationFn: () => updateProject(project.id, dirty),
     onSuccess: (updated) => {
       queryClient.setQueryData<Project | null>(
         ["project", project.id],

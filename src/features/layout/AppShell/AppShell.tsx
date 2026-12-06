@@ -4,9 +4,8 @@ import { appModules } from "../../../routes";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import Sidebar from "../Sidebar/Sidebar";
 import AppHeader from "../AppHeader/AppHeader";
-import SectionNav from "../Sidebar/SectionNav/SectionNav";
-import SidebarHighlights from "../Sidebar/Highlights/SidebarHighlights";
 import QuickTasks from "../../home/quick/QuickTasks";
+import SectionNav from "../Sidebar/SectionNav/SectionNav";
 import { useProjectsByArea } from "../Sidebar/ProjectsByArea/useProjectsByArea";
 import { useMyTeams } from "../../teams/useMyTeams";
 import AppRoutes from "./AppRoutes";
@@ -38,44 +37,44 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
     return matched.find((m) => m.path !== "/") || matched[0];
   }, [pathname]);
 
+  const isNavOpen = menuOpen && activeModule.subRoutes.length > 0;
+
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-white p-2 text-neutral-900 dark:bg-neutral-950/50 dark:text-neutral-100 gap-2">
-      <AppHeader user={user} onLogout={onLogout} />
+    <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 text-neutral-800 dark:bg-neutral-800/70 dark:text-neutral-100 max-md:flex-col pr-1 pb-1 ">
+      <Sidebar
+        modules={appModules}
+        activePath={activeModule.path}
+        user={user}
+        onSectionSelect={() => setMenuOpen(true)}
+        onLogout={onLogout}
+      />
 
-      <div className="flex min-h-0 min-w-0 flex-1 gap-2 max-md:flex-col">
-        <Sidebar
-          modules={appModules}
-          activePath={activeModule.path}
-          user={user}
-          onSectionSelect={() => setMenuOpen(true)}
-          isNavOpen={menuOpen && activeModule.subRoutes.length > 0}
-          onToggleNav={() => setMenuOpen((prev) => !prev)}
-        />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <AppHeader onToggleNav={() => setMenuOpen((prev) => !prev)} />
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
-        {isMenuLoading ? (
-          <GlobalLoading show />
-        ) : (
-          <>
-            <QuickTasks key={user.id} userId={user.id} admin={user.role === "ADMINISTRADOR"} />
-            <div className="flex min-h-0 min-w-0 flex-1">
-              {menuOpen && activeModule.subRoutes.length > 0 && (
-                <SectionNav
-                  activeModule={activeModule}
-                  pathname={pathname}
-                  canManage={canViewAdmin}
-                  onClose={() => setMenuOpen(false)}
-                />
-              )}
+        <div className="flex min-h-0 min-w-0 flex-1 max-md:pl-2">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950/70">
+            {isMenuLoading ? (
+              <GlobalLoading show />
+            ) : (
+              <>
+                <QuickTasks key={user.id} userId={user.id} admin={user.role === "ADMINISTRADOR"} />
+                <div className="flex min-h-0 min-w-0 flex-1">
+                  {isNavOpen && (
+                    <SectionNav
+                      activeModule={activeModule}
+                      pathname={pathname}
+                      canManage={canViewAdmin}
+                    />
+                  )}
 
-              <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-4 pb-1">
-                <AppRoutes canManage={canViewAdmin} />
-              </main>
-            </div>
-
-            <SidebarHighlights />
-          </>
-        )}
+                  <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-3 pb-1">
+                    <AppRoutes canManage={canViewAdmin} />
+                  </main>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

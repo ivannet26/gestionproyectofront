@@ -98,7 +98,6 @@ export default function TeamsPage({
           onFilters={people.setWorkerFilters}
           actions={{
             canManage,
-            areaNameById: people.areaNameById,
             onEdit: people.setEditingWorker,
           }}
         />

@@ -117,7 +117,6 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
         return updateProject(projectId, {
           name: payload.name,
           description: payload.description,
-          mode: payload.mode,
           area_ids: payload.area_ids,
           end_date: payload.end_date,
         });

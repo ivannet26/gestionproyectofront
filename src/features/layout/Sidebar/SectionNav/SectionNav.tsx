@@ -1,4 +1,3 @@
-import XIcon from "../../../../shared/icons/actions/XIcon";
 import HomeNav from "./HomeNav/HomeNav";
 import TeamsNav from "./TeamsNav/TeamsNav";
 import OrganizationNav from "./OrganizationNav/OrganizationNav";
@@ -10,34 +9,25 @@ interface SectionNavProps {
   activeModule: NavModule;
   pathname: string;
   canManage: boolean;
-  onClose: () => void;
 }
 
 export default function SectionNav({
   activeModule,
   pathname,
   canManage,
-  onClose,
 }: SectionNavProps) {
   const { items, isHome, isTeams, isOrganization } =
     useSectionNav(activeModule);
 
   return (
-    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 md:w-60">
-      <header className="flex items-center justify-between gap-2 px-4 py-3">
+    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 md:w-64 p-1">
+      <header className="flex items-center px-3 py-2">
         <h2 className="m-0 text-base font-medium text-neutral-700 dark:text-neutral-100">
           {activeModule.label}
         </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
-        >
-          <XIcon className="size-4" />
-        </button>
       </header>
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3">
+      <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {isHome && (
           <HomeNav items={items} pathname={pathname} canManage={canManage} />
         )}

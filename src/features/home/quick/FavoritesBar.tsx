@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import FolderIcon from "../../../shared/icons/FolderIcon";
 import ListIcon from "../../../shared/icons/nav/ListIcon";
-import BarToggle from "../../../shared/components/BarToggle";
+import FavoritesToggle from "./FavoritesToggle";
 import XIcon from "../../../shared/icons/actions/XIcon";
 import type { Favorite } from "../../../core/services/quickTaskService";
 
@@ -89,10 +89,9 @@ export default function FavoritesBar({
     <nav
       aria-label="Favoritos"
       data-collapsed={collapsed}
-      className="group/bar relative flex shrink-0 items-center gap-2 border-b border-neutral-200 bg-neutral-50 p-1.5 text-neutral-700 data-[collapsed=true]:py-0 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200"
+      className="group/favorites relative flex shrink-0 items-center gap-2 border-b border-neutral-200 bg-neutral-50 p-1.5 text-neutral-700 data-[collapsed=true]:py-0 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200"
     >
-      <BarToggle
-        bar="favorites"
+      <FavoritesToggle
         collapsed={collapsed}
         count={items.length}
         onToggle={() => {

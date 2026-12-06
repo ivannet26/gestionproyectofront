@@ -1,4 +1,4 @@
-﻿import { lazy } from "react";
+import { lazy } from "react";
 import type { ComponentType } from "react";
 import TeamsIcon from "./shared/icons/user/TeamsIcon";
 import BuildingIcon from "./shared/icons/BuildingIcon";
@@ -10,12 +10,17 @@ import ClockIcon from "./shared/icons/ClockIcon";
 import IdIcon from "./shared/icons/IdIcon";
 import PlusIcon from "./shared/icons/actions/PlusIcon";
 import HomeIcon from "./shared/icons/nav/HomeIcon";
+import FlagIcon from "./shared/icons/FlagIcon";
 import type { IconProps } from "./shared/icons/types";
+import AdminIcon from "./shared/icons/user/AdminIcon";
 
 export const HomeRedirect = lazy(() => import("./features/home/HomeRedirect"));
 export const HomePage = lazy(() => import("./features/home/pages/HomePage"));
 export const MyTasksPage = lazy(
   () => import("./features/home/pages/MyTasksPage"),
+);
+export const MyPrioritiesPage = lazy(
+  () => import("./features/home/pages/MyPrioritiesPage"),
 );
 export const PublicationsPage = lazy(
   () => import("./features/publications/PublicationsPage"),
@@ -64,10 +69,17 @@ export const appModules: NavModule[] = [
 
       {
         title: "Mis tareas",
-        path: "/mytasks",
+        path: "/mis-tareas",
         Icon: UserIcon,
         Component: MyTasksPage,
         badge: "asignado para mi, hoy y con retraso, lista personal",
+      },
+      {
+        title: "Prioridades",
+        path: "/mis-tareas/prioridades",
+        Icon: FlagIcon,
+        Component: MyPrioritiesPage,
+        hidden: true,
       },
 
       {
@@ -120,8 +132,8 @@ export const appModules: NavModule[] = [
     ],
   },
   {
-    label: "Organiz.",
-    Icon: BuildingIcon,
+    label: "Organización",
+    Icon: AdminIcon,
     path: "/organizaciones/estructura",
     requiresAdmin: true,
     subRoutes: [

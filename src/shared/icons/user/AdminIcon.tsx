@@ -1,5 +1,5 @@
 ﻿import type { IconProps } from "../types";
-function AdminIcon({ className, fill = false }: IconProps) {
+function AdminIcon({ className }: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -13,9 +13,11 @@ function AdminIcon({ className, fill = false }: IconProps) {
       strokeLinejoin="round"
       className={className}
     >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" />
-      <path d="M15 19l2 2l4 -4" />
+      <path d="M8 12h.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 0 3.5 3.5h.5" />
+      <path d="M8.5 12A3.5 3.5 0 0 0 12 8.5 3.5 3.5 0 0 1 15.5 5h.5" />
+      <rect x="16" y="16" width="6" height="6" rx="1" />
+      <rect x="16" y="2" width="6" height="6" rx="1" />
+      <rect x="2" y="9" width="6" height="6" rx="1" />
     </svg>
   );
 }

@@ -18,7 +18,6 @@ interface WorkersListProps {
   onFilters: (filters: WorkerListFilters) => void;
   actions: {
     canManage: boolean;
-    areaNameById: Map<number, string>;
     onEdit: (worker: Worker) => void;
   };
 }
@@ -104,11 +103,6 @@ export default function WorkersList({
             <WorkerCard
               key={worker.id}
               worker={worker}
-              areaName={
-                worker.area != null
-                  ? (actions.areaNameById.get(worker.area) ?? "Sin área")
-                  : "Sin área"
-              }
               canManage={actions.canManage}
               onEdit={actions.onEdit}
             />
