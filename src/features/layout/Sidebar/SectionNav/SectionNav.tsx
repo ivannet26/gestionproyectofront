@@ -9,12 +9,14 @@ interface SectionNavProps {
   activeModule: NavModule;
   pathname: string;
   canManage: boolean;
+  onNavigate: () => void;
 }
 
 export default function SectionNav({
   activeModule,
   pathname,
   canManage,
+  onNavigate,
 }: SectionNavProps) {
   const { items, isHome, isTeams, isOrganization } =
     useSectionNav(activeModule);
@@ -27,7 +29,10 @@ export default function SectionNav({
         </h2>
       </header>
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2" onClick={event => {
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.target instanceof Element &&
+            event.target.closest("a[href]")) onNavigate();
+      }}>
         {isHome && (
           <HomeNav items={items} pathname={pathname} canManage={canManage} />
         )}

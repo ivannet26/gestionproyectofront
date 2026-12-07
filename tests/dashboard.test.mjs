@@ -4,6 +4,23 @@ import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
+test("dashboard filters use inclusive dates in Lima and preserve missing evidence", async () => {
+  const source = readFileSync(new URL("../src/features/home/views/Dashboard/utils/format.ts", import.meta.url), "utf8");
+  const module = new vm.SourceTextModule(ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText);
+  await module.link(() => assert.fail("Format helpers must be pure"));
+  await module.evaluate();
+  const { readFilters, percent, deadlineLabel, dateLabel } = module.namespace;
+  const now = new Date("2026-01-01T03:30:00Z");
+  const actual = readFilters(new URLSearchParams("dias=7&area_id=2&project_id=-1&responsible_id=invalid"), now);
+  assert.deepEqual(actual, { days: 7, filters: { area_id: 2, start: "2025-12-25", end: "2025-12-31" } });
+  assert.equal(readFilters(new URLSearchParams("dias=999"), now).days, 30);
+  assert.notEqual(percent(0), percent(null));
+  assert.equal(deadlineLabel("2025-12-31", "00:00:00", "hour"), dateLabel("2026-01-01") + ", 00:00");
+  assert.equal(deadlineLabel("2025-12-31", null, null), dateLabel("2025-12-31"));
+});
+
 test("dashboard requests preserve filters, cancellation and missing evidence", async () => {
   const requests = [];
   const response = { kpis: { progress_percent: null } };

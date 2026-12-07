@@ -11,6 +11,7 @@ import IdIcon from "./shared/icons/IdIcon";
 import PlusIcon from "./shared/icons/actions/PlusIcon";
 import HomeIcon from "./shared/icons/nav/HomeIcon";
 import FlagIcon from "./shared/icons/FlagIcon";
+import ActivityIcon from "./shared/icons/ActivityIcon";
 import type { IconProps } from "./shared/icons/types";
 import AdminIcon from "./shared/icons/user/AdminIcon";
 
@@ -60,6 +61,12 @@ export const appModules: NavModule[] = [
     Icon: HomeIcon,
     path: "/",
     subRoutes: [
+      {
+        title: "Dashboard general",
+        path: "/dashboard",
+        Icon: ActivityIcon,
+        Component: lazy(() => import("./features/home/views/Dashboard/DashboardPage")),
+      },
       {
         title: "Ver publicaciones",
         path: "/publicaciones",

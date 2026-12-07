@@ -18,7 +18,9 @@ interface AppShellProps {
 
 export default function AppShell({ user, onLogout }: AppShellProps) {
   const { pathname } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(() =>
+    pathname !== "/dashboard" || window.matchMedia("(min-width: 48rem)").matches,
+  );
   const canViewAdmin = user?.permissions.manage_accounts ?? false;
   const { isLoading: projectsLoading } = useProjectsByArea();
   const { isLoading: teamsLoading } = useMyTeams();
@@ -64,6 +66,9 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
                     <SectionNav
                       activeModule={activeModule}
                       pathname={pathname}
+                      onNavigate={() => {
+                        if (!window.matchMedia("(min-width: 48rem)").matches) setMenuOpen(false);
+                      }}
                       canManage={canViewAdmin}
                     />
                   )}
