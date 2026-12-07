@@ -1,4 +1,5 @@
 import type { Project } from "../../../../../core/interfaces/task.interface";
+import { requiresCreationReason } from "../../../utils/taskCreationReason";
 
 export function quickTaskState(
   project: Project,
@@ -13,7 +14,7 @@ export function quickTaskState(
   );
   const group = states.find((state) => state.code === groupCode);
   if (!group || !project.permissions.manage) return initial;
-  if (group.code === "BLOQUEADA" || group.code === "CANCELADA") return initial;
+  if (requiresCreationReason(group.code)) return initial;
   return group.category === "not_started" ||
     group.code === "PENDIENTE" ||
     group.code === "OBSERVADA" ||

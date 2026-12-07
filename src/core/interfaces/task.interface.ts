@@ -105,7 +105,7 @@ export interface Project extends ProjectSummary {
 
 export type DependencyType = "FS" | "SS" | "FF" | "SF";
 export interface TaskSchedule {
-  precision: "day";
+  precision: "day" | "hour";
   start: string;
   end: string | null;
   timezone: "America/Lima";
@@ -123,7 +123,7 @@ export interface DependencyLink {
 
 export interface Task {
   quick_revision?: string;
-  schedule?: TaskSchedule | null;
+  schedule?: TaskSchedule | (Omit<TaskSchedule, "precision"> & { precision: null }) | null;
   dependency_links?: DependencyLink[];
   execution?: {
     started_at: string | null;

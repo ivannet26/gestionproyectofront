@@ -1,5 +1,5 @@
 export const ganttZoom = {
-  day: { unit: "day", widths: [40, 50, 60, 70, 80, 90, 100, 110, 120] },
+  day: { unit: "hour", widths: [40, 50, 60, 70, 80, 90, 100, 110, 120] },
   week: { unit: "day", widths: [32, 42, 52, 62, 72, 82, 92, 102, 112] },
   month: { unit: "week", widths: [80, 110, 140, 170, 200, 230, 260, 290, 320] },
   quarter: {

@@ -221,7 +221,7 @@ export function buildStatusPieData(
   };
 }
 
-export function buildLineOptions(isDark: boolean): ChartOptions<"line"> {
+export function buildLineOptions(isDark: boolean, dateTicks?: number): ChartOptions<"line"> {
   const textColor = isDark ? "#a3a3a3" : "#737373";
   const gridColor = isDark
     ? "rgba(255, 255, 255, 0.06)"
@@ -250,7 +250,7 @@ export function buildLineOptions(isDark: boolean): ChartOptions<"line"> {
       x: {
         grid: { display: false },
         border: { display: false },
-        ticks: { color: textColor, font: { size: 11 } },
+        ticks: { color: textColor, font: { size: 11 }, ...(dateTicks && { maxTicksLimit: dateTicks, maxRotation: 0 }) },
       },
       y: {
         grid: { color: gridColor },

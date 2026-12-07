@@ -39,6 +39,7 @@ export default function TaskForm({
 }: TaskFormProps) {
   const {
     reason,
+    reasonRequired,
     setReason,
     name,
     setName,
@@ -90,7 +91,7 @@ export default function TaskForm({
         <div className="col-span-2 grid min-w-0 gap-1">
           <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">
             {project.name}
-            {parent && ` Â· Subtarea de ${parent.name}`}
+            {parent && ` · Subtarea de ${parent.name}`}
           </p>
           <label className="sr-only" htmlFor="task-name">
             Nombre de tarea obligatorio
@@ -109,7 +110,7 @@ export default function TaskForm({
         </div>
         <div className="col-span-2 grid min-w-0 gap-1">
           <label className="sr-only" htmlFor="task-description">
-            DescripciÃ³n (opcional)
+            Descripción (opcional)
           </label>
           <textarea
             readOnly={Boolean(operation.task && !project.permissions.manage)}
@@ -119,11 +120,11 @@ export default function TaskForm({
             maxLength={10000}
             value={description}
             className="w-full resize-y rounded-md border border-neutral-200 px-2 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-100"
-            placeholder="AÃ±ade una descripciÃ³n (opcional)â€¦"
+            placeholder="Añade una descripción (opcional)…"
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
-        {!operation.task && ["BLOQUEADA", "CANCELADA"].includes(stateCode) && (
+        {reasonRequired && (
           <div className="col-span-2 grid gap-1">
             <label
               htmlFor="task-reason"
@@ -177,7 +178,7 @@ export default function TaskForm({
         )}
         {!operation.task && !canAssign && (
           <p className="col-span-2 m-0 text-xs text-neutral-500">
-            Se crearÃ¡ pendiente y asignada a ti.
+            Se creará pendiente y asignada a ti.
           </p>
         )}
         {uncertainCreation && onCheckCreation && (

@@ -19,7 +19,7 @@ export interface TaskItem {
   responsible_id: number | null;
   responsible_name: string | null;
   updated_at: string;
-  created_at?: string;
+  created_at: string;
 }
 
 export interface MyWorkSummaryResponse {
@@ -46,6 +46,8 @@ export async function getMyWorkSummary(): Promise<MyWorkSummaryResponse> {
 export async function getMyTasksPage(query: {
   project_id?: number;
   priority?: number;
+  primary_priorities?: boolean;
+  page_size?: number;
   state_category?: string;
   due?: string;
   search?: string;
@@ -65,16 +67,15 @@ export async function getMyTasksPage(query: {
   return data;
 }
 
-export async function getAllMyTasks(): Promise<TaskItem[]> {
+export async function getMyPriorities(): Promise<TaskItem[]> {
   const all: TaskItem[] = [];
   let cursor: string | undefined;
 
-  for (let page = 0; page < 20; page++) {
-    const data = await getMyTasksPage(cursor ? { cursor } : {});
+  do {
+    const data = await getMyTasksPage({ primary_priorities: true, page_size: 50, cursor });
     all.push(...data.results);
-    if (!data.next_cursor) break;
-    cursor = data.next_cursor;
-  }
+    cursor = data.next_cursor ?? undefined;
+  } while (cursor);
 
   return all;
 }

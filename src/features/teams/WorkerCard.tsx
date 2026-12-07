@@ -7,14 +7,12 @@ import type { Worker } from "../../core/interfaces/worker.interface";
 
 interface WorkerCardProps {
   worker: Worker;
-  areaName: string;
   canManage: boolean;
   onEdit: (worker: Worker) => void;
 }
 
 export default function WorkerCard({
   worker,
-  areaName,
   canManage,
   onEdit,
 }: WorkerCardProps) {

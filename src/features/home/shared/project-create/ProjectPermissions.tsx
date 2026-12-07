@@ -1,10 +1,9 @@
-import type { ProjectCreationEditor } from "./useProjectCreation";
-export default function ProjectPermissions({
-  editor,
-}: {
-  editor: ProjectCreationEditor;
+export default function ProjectPermissions({ enabled, onChange, disabled, error }: {
+  enabled: boolean;
+  onChange: (enabled: boolean) => void;
+  disabled?: boolean;
+  error?: string;
 }) {
-  const { draft, fields, update } = editor;
   return (
     <div className="grid gap-1.5 border-y border-neutral-200 py-3 dark:border-neutral-700">
       <div className="flex items-center justify-between gap-4">
@@ -14,10 +13,11 @@ export default function ProjectPermissions({
           type="button"
           role="switch"
           aria-label="Permitir edición en el proyecto"
-          aria-checked={draft.workerContribute}
-          aria-invalid={!!fields.worker_contribute}
+          aria-checked={enabled}
+          aria-invalid={!!error}
           aria-describedby="project-permission-hint"
-          onClick={() => update({ workerContribute: !draft.workerContribute })}
+          disabled={disabled}
+          onClick={() => onChange(!enabled)}
           className="w-11 shrink-0 cursor-pointer rounded-md bg-neutral-300 p-1 aria-checked:bg-neutral-800 dark:bg-neutral-700 dark:aria-checked:bg-neutral-100"
         >
           <span
@@ -27,19 +27,19 @@ export default function ProjectPermissions({
         </button>
       </div>
       <span className="font-medium">
-        {draft.workerContribute ? "Edición" : "Solo lectura"}
+        {enabled ? "Edición" : "Solo lectura"}
       </span>
       <p
         id="project-permission-hint"
         className="text-neutral-600 dark:text-neutral-400"
       >
-        {draft.workerContribute
-          ? "Permite a participantes crear tareas propias y cambiar estados autorizados. No permite editar otros datos ni asignar responsables."
-          : "Permite consultar la información autorizada, sin crear tareas ni cambiar estados."}
+        {enabled
+          ? "Los colaboradores pueden crear tareas propias y cambiar estados autorizados."
+          : "Los colaboradores pueden consultar la información del proyecto."}
       </p>
-      {fields.worker_contribute && (
+      {error && (
         <p role="alert" className="text-red-700 dark:text-red-400">
-          {fields.worker_contribute}
+          {error}
         </p>
       )}
     </div>

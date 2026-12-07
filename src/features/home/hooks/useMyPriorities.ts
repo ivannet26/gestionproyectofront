@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../hooks/useAuth";
 import { useToast } from "../../../hooks/useToast";
 import {
-  getAllMyTasks,
+  getMyPriorities,
   type TaskItem,
 } from "../../../core/services/myWorkService";
 import { themeColor } from "../utils/themePresentation";
@@ -37,7 +37,7 @@ const dateFormat = new Intl.DateTimeFormat("es-PE", {
 });
 
 function formatAge(task: TaskItem): string {
-  const source = task.created_at ?? task.start_date ?? task.updated_at;
+  const source = task.created_at;
   if (!source) return "—";
   const parsed = new Date(
     source.includes("T") ? source : `${source}T00:00:00`,
@@ -73,8 +73,8 @@ export function useMyPriorities() {
   const query = useQuery({
     queryKey: ["my-tasks", "priorities", user?.id],
     enabled: user !== null,
-    staleTime: 1000 * 60 * 5,
-    queryFn: getAllMyTasks,
+    staleTime: 0,
+    queryFn: getMyPriorities,
   });
 
   useEffect(() => {
@@ -87,9 +87,8 @@ export function useMyPriorities() {
   }, [query.isError, addToast]);
 
   const tasks = useMemo<PriorityTaskRow[]>(() => {
-    if (!user || !query.data) return [];
-    return query.data
-      .filter((task) => task.priority > 0 && task.responsible_id === user.id)
+    if (!query.data) return [];
+    return [...query.data]
       .sort((a, b) => {
         if (a.priority !== b.priority) return a.priority - b.priority;
         if (!a.due_date && !b.due_date) return 0;
@@ -114,7 +113,7 @@ export function useMyPriorities() {
         dueDate: formatDueDate(task.due_date),
         overdue: task.overdue,
       }));
-  }, [query.data, user]);
+  }, [query.data]);
 
   return {
     tasks,

@@ -43,17 +43,14 @@ try {
           ),
         ),
     );
-    const [bar, main, grid, footer] = await Promise.all(
-      [
-        nav,
-        page.locator("main").first(),
-        chart,
-        page.locator("footer").last(),
-      ].map((node) => node.boundingBox()),
+    const [bar, main, grid] = await Promise.all(
+      [nav, page.locator("main").first(), chart].map((node) => node.boundingBox()),
     );
     assert.ok(main.y >= bar.y + bar.height - 1);
-    assert.ok(grid.y + grid.height <= footer.y + 1);
-    return { bar, main, grid, footer };
+    assert.ok(grid.y + grid.height <= main.y + main.height + 1);
+    assert.ok(page.viewportSize().height - main.y - main.height <= 8);
+    assert.equal(await page.getByRole("contentinfo", { name: "Prioridades" }).count(), 0);
+    return { bar, main, grid };
   };
   const check = async () => {
     const initial = await metrics();
@@ -66,9 +63,7 @@ try {
     await toggle.click();
     const folded = await metrics();
     assert.equal(await toggle.getAttribute("aria-expanded"), "false");
-    assert.equal(initial.bar.height, initial.footer.height);
     assert.ok(folded.bar.height < initial.bar.height / 2);
-    assert.deepEqual(folded.footer, initial.footer);
     assert.equal(folded.grid.width, initial.grid.width);
     assert.equal(
       folded.main.height - initial.main.height,
@@ -77,15 +72,15 @@ try {
     await toggle.press("Enter");
     assert.deepEqual(await metrics(), initial);
     console.log(
-      "Favoritos abierta/plegada, alto de Prioridades",
+      "Favoritos abierta/plegada, alto útil del contenido",
       initial.bar.height,
       folded.bar.height,
-      initial.footer.height,
+      initial.main.height,
     );
   };
   await nav.getByRole("link", { name: "Tarea Quinta" }).waitFor();
   await check();
-  await page.locator("aside header button").first().click();
+  await page.getByRole("button", { name: "Alternar navegación" }).click();
   await check();
   {
     await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
@@ -110,6 +105,23 @@ try {
     await page.reload();
     await page.setViewportSize({ width: 960, height: 750 });
     await check();
+    for (const view of ["Lista", "Tablero", "Overview"]) {
+      await page.getByRole("link", { name: view, exact: true }).click();
+      const main = page.locator("main").first();
+      const before = await main.boundingBox();
+      await toggle.click();
+      const after = await main.boundingBox();
+      assert.equal(after.width, before.width);
+      assert.ok(after.height > before.height);
+      assert.equal(after.y + after.height, before.y + before.height);
+      await toggle.press("Enter");
+      assert.deepEqual(await main.boundingBox(), before);
+    }
+    await page.getByRole("link", { name: "Mis prioridades", exact: true }).click();
+    await page.waitForURL("**/mis-tareas/prioridades");
+    await page.reload();
+    await page.locator("main").getByText("Prioridades", { exact: true }).waitFor();
+    await nav.waitFor();
   }
 } finally {
   await browser.close();

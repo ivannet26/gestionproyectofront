@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import EmptyState from "../../../shared/states/EmptyState/EmptyState";
 import { useProject } from "../hooks/useProject";
 import { useProjects } from "../hooks/useProjects";
+import { useRememberProject } from "../hooks/useRememberProject";
 import ProjectHeader from "../components/ProjectHeader";
 import ShareProjectModal from "../components/ShareProjectModal/ShareProjectModal";
 import ProjectPanel from "../components/ProjectPanel";
@@ -29,6 +30,7 @@ export default function HomePage() {
     addParticipants,
     favoritePending,
   } = useProject(Number(projectId));
+  useRememberProject(project?.id);
   const headerProject =
     project ?? projects.find((p) => p.id === Number(projectId)) ?? null;
 

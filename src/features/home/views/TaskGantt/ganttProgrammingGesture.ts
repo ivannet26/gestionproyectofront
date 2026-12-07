@@ -56,6 +56,7 @@ export function startGanttProgramming(event: PointerEvent, o: Options) {
       datePosition(first, current),
       point - box.left + current.scrollLeft,
       current,
+      o.task,
     );
     const constrained = o.constrain ? o.constrain(range) : range;
     if (!constrained) {

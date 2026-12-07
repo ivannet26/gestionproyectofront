@@ -1,20 +1,21 @@
-import { useEffect } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, Navigate } from "react-router";
+import { useAuth } from "../../hooks/useAuth";
+import { projectPath } from "../../routes";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
 import { useProjects } from "./hooks/useProjects";
+import { readLastProject } from "./utils/lastProject";
 
 export default function HomeRedirect() {
-  const { projects, isLoading } = useProjects();
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isWorker = user?.role === "TRABAJADOR";
+  const { projects, isFetching, isError } = useProjects({ refreshOnMount: isWorker });
+  if (!user || isFetching) return null;
+  if (isWorker && isError) return <Navigate to="/publicaciones" replace />;
 
-  useEffect(() => {
-    if (projects.length > 0) {
-      navigate(`/proyectos/${projects[0].id}`, { replace: true });
-    }
-  }, [projects, navigate]);
-
-  if (isLoading || projects.length > 0) {
-    return null;
+  const remembered = isWorker ? readLastProject(user.id) : null;
+  const project = projects.find(({ id }) => String(id) === remembered) ?? projects[0];
+  if (project) {
+    return <Navigate to={projectPath(project.id)} replace />;
   }
 
   return (

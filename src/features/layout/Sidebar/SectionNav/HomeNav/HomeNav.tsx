@@ -8,6 +8,7 @@ import { useHomeNav } from "./useHomeNav";
 import { useProject } from "../../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../../home/hooks/useProjectCatalogs";
 import type { SubRoute } from "../../../../../routes";
+import { dashboardPath } from "../../../../../routes";
 import EditIcon from "../../../../../shared/icons/actions/EditIcon";
 
 interface HomeNavProps {
@@ -23,6 +24,9 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
 
   return (
     <>
+      <div className="mb-1">
+        <NavLinks items={items.filter((item) => item.path === dashboardPath)} pathname={pathname} />
+      </div>
       <div className="mb-1 flex flex-col gap-1">
         <button
           type="button"
@@ -47,7 +51,7 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
         </button>
       </div>
 
-      <NavLinks items={items} pathname={pathname} />
+      <NavLinks items={items.filter((item) => item.path !== dashboardPath)} pathname={pathname} />
 
       <NavGroup title="Proyectos">
         <ProjectsByArea currentPath={pathname} />

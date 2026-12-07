@@ -1,3 +1,4 @@
+
 .gm-task-gantt .gm-gantt-bar[data-gantt-hairline] {
   --gm-body-border: 0px;
   border-inline-width: 0;
@@ -463,17 +464,8 @@
   --gm-bar-fill: 27%;
   --gm-bar-stroke: 45%;
   --gm-body-border: 1px;
-  border: var(--gm-body-border) solid
-    color-mix(
-      in srgb,
-      var(--gm-state-color) var(--gm-bar-stroke),
-      var(--gm-bar-base)
-    );
-  background: color-mix(
-    in srgb,
-    var(--gm-state-color) var(--gm-bar-fill),
-    var(--gm-bar-base)
-  );
+  border: var(--gm-body-border) solid color-mix(in srgb, var(--gm-state-color) var(--gm-bar-stroke), var(--gm-bar-base));
+  background: color-mix(in srgb, var(--gm-state-color) var(--gm-bar-fill), var(--gm-bar-base));
 }
 
 .dark .gm-task-gantt .gm-gantt-bar {
@@ -494,8 +486,7 @@
 }
 
 .gm-task-gantt .gm-gantt-compact-surface {
-  border: 1px solid
-    color-mix(in srgb, var(--gm-state-color) 75%, var(--gm-bar-base));
+  border: 1px solid color-mix(in srgb, var(--gm-state-color) 75%, var(--gm-bar-base));
   background: color-mix(in srgb, var(--gm-state-color) 22%, transparent);
 }
 
@@ -554,6 +545,7 @@
   border: 0;
   background: color-mix(in srgb, var(--color-neutral-400) 8%, transparent);
 }
+
 
 .gm-task-gantt .wx-chart {
   scrollbar-width: none;

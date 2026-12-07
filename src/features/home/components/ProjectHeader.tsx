@@ -76,6 +76,8 @@ export default function ProjectHeader({
               <button
                 type="button"
                 disabled={pending || project.is_favorite === undefined}
+                aria-label={project.is_favorite ? "Quitar proyecto de favoritos" : "Marcar proyecto como favorito"}
+                aria-pressed={project.is_favorite}
                 onClick={onToggleFavorite}
                 className={`rounded-md p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
                   project.is_favorite ? "text-yellow-400" : "text-neutral-400"

@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { errorText } from "../../../../../core/api/httpClient";
 import { useToast } from "../../../../../hooks/useToast";
 import { taskAssignees } from "../../../utils/taskAssignees";
+import { requiresCreationReason } from "../../../utils/taskCreationReason";
 import { labelSelection } from "../../../utils/labelSelection";
 import type {
   CreateTaskPayload,
@@ -59,6 +60,7 @@ export function useTaskForm({
   const [responsible, setResponsible] = useState<number[]>(() => task ? taskAssignees(task).map(person => person.id) : []);
   const [labels, setLabels] = useState<Label[]>(task?.labels ?? []);
   const [reason, setReason] = useState("");
+  const reasonRequired = !task && requiresCreationReason(stateCode);
   const [configuring, setConfiguring] = useState(false);
   const [uncertainCreation, setUncertainCreation] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -103,10 +105,7 @@ export function useTaskForm({
     ) {
       invalid["task-priority"] = "Selecciona una prioridad del catálogo.";
     }
-    if (
-      !task && ["BLOQUEADA", "CANCELADA"].includes(stateCode) &&
-      !reason.trim()
-    ) {
+    if (reasonRequired && !reason.trim()) {
       invalid["task-reason"] = "Indica un motivo para este estado.";
     }
     if (Object.keys(invalid).length > 0) {
@@ -133,7 +132,7 @@ export function useTaskForm({
     submitting.current = true;
     try {
       if (task) await onSubmit(payload);
-      else await onSubmit({ ...payload, state_code: stateCode, reason: reason.trim(), parent_id: parent?.id ?? null });
+      else await onSubmit({ ...payload, state_code: stateCode, reason: reasonRequired ? reason.trim() : "", parent_id: parent?.id ?? null });
     } catch (failure) {
       const status = (failure as { status?: number } | null)?.status;
       if (!task && (status === 503 || status === 0 || status === undefined)) {
@@ -175,6 +174,7 @@ export function useTaskForm({
 
   return {
     reason,
+    reasonRequired,
     setReason,
     name,
     setName,

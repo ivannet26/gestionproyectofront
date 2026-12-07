@@ -11,11 +11,13 @@ import IdIcon from "./shared/icons/IdIcon";
 import PlusIcon from "./shared/icons/actions/PlusIcon";
 import HomeIcon from "./shared/icons/nav/HomeIcon";
 import FlagIcon from "./shared/icons/FlagIcon";
+import ActivityIcon from "./shared/icons/ActivityIcon";
 import type { IconProps } from "./shared/icons/types";
 import AdminIcon from "./shared/icons/user/AdminIcon";
 
 export const HomeRedirect = lazy(() => import("./features/home/HomeRedirect"));
 export const HomePage = lazy(() => import("./features/home/pages/HomePage"));
+export const dashboardPath = "/dashboard";
 export const MyTasksPage = lazy(
   () => import("./features/home/pages/MyTasksPage"),
 );
@@ -60,6 +62,12 @@ export const appModules: NavModule[] = [
     Icon: HomeIcon,
     path: "/",
     subRoutes: [
+      {
+        title: "Dashboard general",
+        path: dashboardPath,
+        Icon: ActivityIcon,
+        Component: lazy(() => import("./features/home/views/Dashboard/DashboardPage")),
+      },
       {
         title: "Ver publicaciones",
         path: "/publicaciones",

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { isProjectNotice } from "../../../../core/services/projectService";
 import { listAreas } from "../../../../core/services/organizationService";
 import { useAuth } from "../../../../hooks/useAuth";
 import { useProjects } from "../../../home/hooks/useProjects";
@@ -13,7 +14,11 @@ const NO_AREA_NAME = "Sin área";
 
 export function useProjectsByArea() {
   const { user, isAdmin } = useAuth();
-  const { projects, isLoading: projectsLoading } = useProjects();
+  const { projects: allProjects, isLoading: projectsLoading } = useProjects();
+  const projects = useMemo(
+    () => allProjects.filter((project) => !isProjectNotice(project)),
+    [allProjects],
+  );
   const showAllAreas = isAdmin || Boolean(user?.all_areas);
 
   const { data: areas = [], isLoading: areasLoading } = useQuery<Area[]>({

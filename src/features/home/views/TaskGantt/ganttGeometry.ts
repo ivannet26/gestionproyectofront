@@ -21,6 +21,13 @@ export function timelineGeometry(state: GeometryState): TimelineGeometry {
   const unit = scales.minUnit;
   const start = scales.start;
   const toX = (date: Date) => {
+    if (unit === "hour")
+      return (
+        (getDiffer("minute")(date, start) / 60 +
+          date.getSeconds() / 3600 +
+          date.getMilliseconds() / 3600000) *
+        width
+      );
     const day = new Date(date);
     day.setHours(0, 0, 0, 0);
     const next = getAdder("day")(day, 1);
@@ -41,6 +48,12 @@ export function timelineGeometry(state: GeometryState): TimelineGeometry {
       count = Math.floor(cell);
     const first = getAdder(unit)(start, count);
     const next = getAdder(unit)(first, 1);
+    if (unit === "hour")
+      return new Date(
+        Math.round(
+          first.getTime() + (cell - count) * (next.getTime() - first.getTime()),
+        ),
+      );
     const days = getDiffer("day")(next, first);
     const partial = (cell - count) * days;
     const whole = Math.floor(partial + 1e-10);
@@ -120,11 +133,13 @@ export function headerGeometry(state: GanttState) {
             .fromX(state.scrollLeft + Math.min(right, width))
             .getTime(),
           weekend:
-            cell.unit === "day" && [0, 6].includes(cell.date.getDay()),
+            ["day", "hour"].includes(cell.unit) &&
+            [0, 6].includes(cell.date.getDay()),
           title:
             cell.unit === "week"
               ? isoWeekLabel(cell.date)
-              : fullDate.format(cell.date),
+              : fullDate.format(cell.date) +
+                (cell.unit === "hour" ? ` · ${cell.value}` : ""),
           css: cell.css,
         },
       ];

@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
 import { useLocation } from "react-router";
-import { appModules } from "../../../routes";
+import { appModules, dashboardPath } from "../../../routes";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import Sidebar from "../Sidebar/Sidebar";
 import AppHeader from "../AppHeader/AppHeader";
+import QuickTasks from "../../home/quick/QuickTasks";
 import SectionNav from "../Sidebar/SectionNav/SectionNav";
 import { useProjectsByArea } from "../Sidebar/ProjectsByArea/useProjectsByArea";
 import { useMyTeams } from "../../teams/useMyTeams";
@@ -17,7 +18,9 @@ interface AppShellProps {
 
 export default function AppShell({ user, onLogout }: AppShellProps) {
   const { pathname } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(() =>
+    pathname !== dashboardPath || window.matchMedia("(min-width: 48rem)").matches,
+  );
   const canViewAdmin = user?.permissions.manage_accounts ?? false;
   const { isLoading: projectsLoading } = useProjectsByArea();
   const { isLoading: teamsLoading } = useMyTeams();
@@ -44,7 +47,9 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
         modules={appModules}
         activePath={activeModule.path}
         user={user}
-        onSectionSelect={() => setMenuOpen(true)}
+        onSectionSelect={(fromLogo) =>
+          setMenuOpen(!fromLogo || window.matchMedia("(min-width: 48rem)").matches)
+        }
         onLogout={onLogout}
       />
 
@@ -57,11 +62,15 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
               <GlobalLoading show />
             ) : (
               <>
+                <QuickTasks key={user.id} userId={user.id} admin={user.role === "ADMINISTRADOR"} />
                 <div className="flex min-h-0 min-w-0 flex-1">
                   {isNavOpen && (
                     <SectionNav
                       activeModule={activeModule}
                       pathname={pathname}
+                      onNavigate={() => {
+                        if (!window.matchMedia("(min-width: 48rem)").matches) setMenuOpen(false);
+                      }}
                       canManage={canViewAdmin}
                     />
                   )}

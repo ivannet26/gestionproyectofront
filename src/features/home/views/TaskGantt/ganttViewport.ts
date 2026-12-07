@@ -202,31 +202,51 @@ export function viewportScales(view: GanttViewport): IScaleConfig[] {
   if (unit === "day")
     return [
       { unit: "day", step: 1, format: (date) => dayLabel.format(date) },
+      {
+        unit: "hour",
+        step: 1,
+        format: (date) => `${String(date.getHours()).padStart(2, "0")}:00`,
+      },
     ];
   if (unit === "week")
     return [
       { unit: "week", step: 1, format: isoWeekLabel },
-      { unit: "day", step: 1, format: (date) => `${weekdays[date.getDay()]} ${date.getDate()}` },
+      {
+        unit: "day",
+        step: 1,
+        format: (date) => `${weekdays[date.getDay()]} ${date.getDate()}`,
+      },
     ];
   if (unit === "month")
     return [
       { unit: "month", step: 1, format: (date) => months.format(date) },
-      { unit: "week", step: 1, format: (date) => {
-        const detail = isoWeekLabel(date),
-          monday = getUnitStart("week", date, 1),
-          sunday = getAdder("day")(monday, 6);
-        return `${detail.match(/S\d+/)?.[0]} · ${monday.getDate()}–${sunday.getDate()}`;
-      }},
+      {
+        unit: "week",
+        step: 1,
+        format: (date) => {
+          const detail = isoWeekLabel(date),
+            monday = getUnitStart("week", date, 1),
+            sunday = getAdder("day")(monday, 6);
+          return `${detail.match(/S\d+/)?.[0]} · ${monday.getDate()}–${sunday.getDate()}`;
+        },
+      },
     ];
   if (unit === "quarter")
     return [
-      { unit: "quarter", step: 1, format: (date) =>
-        `${date.getFullYear()} · Q${Math.floor(date.getMonth() / 3) + 1}`,
+      {
+        unit: "quarter",
+        step: 1,
+        format: (date) =>
+          `${date.getFullYear()} · Q${Math.floor(date.getMonth() / 3) + 1}`,
       },
       { unit: "month", step: 1, format: (date) => shortMonths.format(date) },
     ];
   return [
     { unit: "year", step: 1, format: (date) => String(date.getFullYear()) },
-    { unit: "quarter", step: 1, format: (date) => `Q${Math.floor(date.getMonth() / 3) + 1}` },
+    {
+      unit: "quarter",
+      step: 1,
+      format: (date) => `Q${Math.floor(date.getMonth() / 3) + 1}`,
+    },
   ];
 }

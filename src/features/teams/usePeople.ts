@@ -173,7 +173,6 @@ export function usePeople() {
     isLoading: workersLoading || teamsLoading || areasLoading,
     workers,
     visibleWorkers,
-    areaNameById,
     workerFilters,
     setWorkerFilters,
     teamFilters,

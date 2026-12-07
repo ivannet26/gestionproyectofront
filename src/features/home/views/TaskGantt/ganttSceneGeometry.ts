@@ -3,6 +3,13 @@ import type { Task } from "../../types";
 export function hasGanttInterval(
   task: Pick<Task, "start_date" | "due_date"> & Partial<Pick<Task, "schedule">>,
 ) {
+  if (task.schedule?.precision === "hour") {
+    const start = Date.parse(task.schedule.start),
+      end = task.schedule.end ? Date.parse(task.schedule.end) : NaN;
+    return (
+      Number.isFinite(start) && Number.isFinite(end) && end - start >= 3600000
+    );
+  }
   return Boolean(
     task.start_date && task.due_date && task.start_date <= task.due_date,
   );

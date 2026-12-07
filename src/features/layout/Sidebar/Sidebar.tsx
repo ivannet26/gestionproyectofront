@@ -6,6 +6,7 @@ import LogoutIcon from "../../../shared/icons/LogoutIcon";
 import PlusIcon from "../../../shared/icons/actions/PlusIcon";
 import SettingsIcon from "../../../shared/icons/SettingsIcon";
 import type { NavModule } from "../../../routes";
+import { dashboardPath } from "../../../routes";
 import gmLogoSmall from "../../../assets/gm-logo-small.png";
 
 const SettingsModal = lazy(() => import("../../SettingsModal/SettingsModal"));
@@ -14,7 +15,7 @@ interface SidebarProps {
   modules: NavModule[];
   activePath: string;
   user: SessionUser | null;
-  onSectionSelect: () => void;
+  onSectionSelect: (fromLogo?: boolean) => void;
   onLogout: () => void;
 }
 
@@ -31,8 +32,9 @@ export default function Sidebar({
   return (
     <aside className="flex w-12 shrink-0 flex-col items-center gap-1.5 py-1.5 max-md:w-full max-md:flex-row max-md:justify-between">
       <Link
-        to="/"
-        onClick={onSectionSelect}
+        to={user?.role === "ADMINISTRADOR" ? dashboardPath : "/"}
+        aria-label="Inicio de GM"
+        onClick={() => onSectionSelect(true)}
         className="flex shrink-0 items-center justify-center rounded-xl bg-neutral-200 p-1 dark:bg-neutral-800 mb-1"
       >
         <span className="btn-primary flex size-6.5 items-center justify-center rounded-lg">
@@ -54,7 +56,7 @@ export default function Sidebar({
       </button>
 
       <nav className="flex w-full min-h-0 flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto max-md:flex-row max-md:justify-center">
-        {modules.map(({ Icon, path, requiresAdmin }) => {
+        {modules.map(({ Icon, label, path, requiresAdmin }) => {
           const active = activePath === path;
           const disabled = !!requiresAdmin && !canManage;
           const cls = `sidebar-item ${
@@ -64,14 +66,16 @@ export default function Sidebar({
           }`;
 
           return disabled ? (
-            <span key={path} className={`${cls} cursor-not-allowed`}>
+            <span key={path} title={label} className={`${cls} cursor-not-allowed`}>
               <Icon className="size-4.5 shrink-0" />
             </span>
           ) : (
             <Link
               key={path}
               to={path}
-              onClick={onSectionSelect}
+              aria-label={label}
+              title={label}
+              onClick={() => onSectionSelect()}
               className={cls}
             >
               <Icon className="size-4.5 shrink-0" />

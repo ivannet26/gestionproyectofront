@@ -121,7 +121,7 @@ export default function BoardView({
   }
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col">
+    <section aria-label="Tablero" className="flex min-h-0 flex-1 flex-col">
       <ProjectToolbar
         action={
           <div className="flex items-center gap-1.5">
@@ -145,6 +145,7 @@ export default function BoardView({
                 type="button"
                 size="xs"
                 onClick={() => setAction({ kind: "create" })}
+                aria-label="Crear nueva tarea"
               >
                 <PlusIcon className="size-4" />
                 Tarea

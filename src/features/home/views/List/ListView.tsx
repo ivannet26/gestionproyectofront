@@ -268,6 +268,7 @@ export default function ListView({
                 type="button"
                 size="xs"
                 onClick={() => setAction({ kind: "create" })}
+                aria-label="Crear nueva tarea"
               >
                 <PlusIcon className="size-4" />
                 Tarea
@@ -311,11 +312,13 @@ export default function ListView({
               : project.permissions.create_tasks;
 
             return (
-              <section className="relative mb-4" key={group.key}>
+              <section className="relative mb-4" key={group.key} data-group-key={group.key}>
                 <h2 className="sticky top-0 z-10 mb-1 px-3 py-1 text-xs">
                   <button
                     type="button"
                     className="sticky left-0 inline-flex cursor-pointer items-center gap-2 text-xs text-neutral-400"
+                    aria-expanded={open}
+                    aria-controls={groupId}
                     onClick={() =>
                       setCollapsed((current) => {
                         const next = new Set(current);

@@ -32,7 +32,7 @@ export function useProjectCreation(
     [fields, setFields] = useState<Record<string, string>>({}),
     [ambiguous, setAmbiguous] = useState(false),
     [checked, setChecked] = useState(false);
-  const [draft, setDraft] = useState<ProjectDraft>(() => ({
+  const [values, setDraft] = useState<ProjectDraft>(() => ({
     name: "",
     description: "",
     endDate: "",
@@ -43,6 +43,8 @@ export function useProjectCreation(
     participantSource: "workers",
     workerContribute: false,
   }));
+  const assigned = Boolean(values.workerIds.length || values.teamIds?.length);
+  const draft: ProjectDraft = { ...values, mode: assigned ? "assigned" : "available" };
   const bindForm = useCallback((node: HTMLFormElement | null) => {
     form.current = node;
   }, []);
@@ -57,18 +59,17 @@ export function useProjectCreation(
     queryFn: getProjectCatalogs,
     retry: false,
   });
-  const assigned = step === 2 && draft.mode === "assigned",
-    area = draft.areaIds[0];
+  const area = draft.areaIds[0];
   const workers = useQuery({
     queryKey: ["project-candidates", epoch, area, term],
     queryFn: () => getWorkerCandidates([area], term),
-    enabled: assigned && !!area && draft.participantSource !== "teams",
+    enabled: step === 2 && !!area && draft.participantSource !== "teams",
     retry: false,
   });
   const teams = useQuery({
     queryKey: ["project-teams", epoch, area],
     queryFn: () => getProjectTeamCandidates(area),
-    enabled: assigned && !!area && draft.participantSource === "teams",
+    enabled: step === 2 && !!area && draft.participantSource === "teams",
     retry: false,
   });
   const mutation = useMutation({ mutationFn: createProject, retry: false });
@@ -102,7 +103,6 @@ export function useProjectCreation(
       teamIds: "worker_ids",
       participantSource: "worker_ids",
       workerContribute: "worker_contribute",
-      initialTaskStates: "initial_task_states",
     };
     const changed = new Set(
       Object.keys(changes).map((key) => names[key] ?? key),
@@ -170,17 +170,6 @@ export function useProjectCreation(
           assigned && draft.participantSource === "teams"
             ? (draft.teamIds ?? [])
             : [],
-        ...(draft.initialTaskStates
-          ? {
-              initial_task_states: draft.initialTaskStates.map(
-                ({ name, category, tema_id, tema }) => ({
-                  name,
-                  category,
-                  tema_id: tema_id ?? tema?.id,
-                }),
-              ),
-            }
-          : {}),
       });
       if (alive.current && epoch === sessionVersion()) complete(result);
     } catch (failure) {
@@ -196,7 +185,6 @@ export function useProjectCreation(
           area_ids: "area_ids",
           end_date: "end_date",
           worker_ids: "worker_ids",
-          initial_task_states: "initial_task_states",
         });
         setFields(errors);
         if (
@@ -205,7 +193,6 @@ export function useProjectCreation(
             "description",
             "area_ids",
             "end_date",
-            "initial_task_states",
           ].some((key) => errors[key])
         )
           setStep(1);
