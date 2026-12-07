@@ -4,6 +4,7 @@ import PublicationIcon from "../../../../../shared/icons/PublicationIcon";
 import NavLinks from "../NavLinks/NavLinks";
 import NavGroup from "../NavGroup/NavGroup";
 import ProjectsByArea from "../../ProjectsByArea/ProjectsByArea";
+import FavoritesNav from "../../../../home/quick/FavoritesNav";
 import { useHomeNav } from "./useHomeNav";
 import { useProject } from "../../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../../home/hooks/useProjectCatalogs";
@@ -51,6 +52,8 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
       </div>
 
       <NavLinks items={items} pathname={pathname} />
+
+      <FavoritesNav />
 
       <NavGroup title="Proyectos">
         <ProjectsByArea currentPath={pathname} />
