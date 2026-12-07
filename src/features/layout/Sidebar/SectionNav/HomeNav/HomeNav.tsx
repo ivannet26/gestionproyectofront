@@ -1,4 +1,4 @@
-﻿import TaskForm from "../../../../home/shared/task-form/TaskForm";
+import TaskForm from "../../../../home/shared/task-form/TaskForm";
 import PublicationForm from "../../../../publications/components/PublicationForm";
 import PublicationIcon from "../../../../../shared/icons/PublicationIcon";
 import NavLinks from "../NavLinks/NavLinks";

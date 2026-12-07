@@ -35,27 +35,22 @@ export default function NavEmptyState({
 
   return (
     <div
-      role="status"
       className={`relative overflow-hidden rounded-xl border border-neutral-200/70 bg-neutral-100/50 p-4 text-center dark:border-neutral-800 dark:bg-neutral-950 ${className}`}
     >
       <Icon
         className="pointer-events-none absolute -left-1 -top-1 size-5 -rotate-12 text-neutral-400 opacity-10 dark:text-neutral-400 dark:opacity-20"
-        aria-hidden="true"
         fill={true}
       />
       <Icon
         className="pointer-events-none absolute -right-1 top-2 size-5 rotate-12 text-neutral-400 opacity-10 dark:text-neutral-400 dark:opacity-20"
-        aria-hidden="true"
         fill={true}
       />
       <Icon
         className="pointer-events-none absolute bottom-1 left-6 size-5 rotate-6 text-neutral-400 opacity-10 dark:text-neutral-400 dark:opacity-20"
-        aria-hidden="true"
         fill={true}
       />
       <Icon
         className="pointer-events-none absolute -bottom-1 right-5 size-5 -rotate-45 text-neutral-400 opacity-10 dark:text-neutral-400 dark:opacity-20"
-        aria-hidden="true"
         fill={true}
       />
 

@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import Skeleton from "../../../../shared/components/Skeleton/Skeleton";
 import NavEmptyState from "../../../../shared/states/NavEmptyState/NavEmptyState";
 import TeamsIcon from "../../../../shared/icons/user/TeamsIcon";
 import { useMyTeams } from "../../../teams/useMyTeams";
@@ -11,14 +10,7 @@ interface MyTeamsProps {
 export default function MyTeams({ activeTeamId }: MyTeamsProps) {
   const { teams, isLoading } = useMyTeams();
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-1 py-1" aria-busy="true">
-        <Skeleton className="h-7 w-full rounded-md" />
-        <Skeleton className="h-7 w-full rounded-md" />
-      </div>
-    );
-  }
+  if (isLoading) return null;
 
   if (teams.length === 0) {
     return (
@@ -38,7 +30,6 @@ export default function MyTeams({ activeTeamId }: MyTeamsProps) {
           <li key={team.id}>
             <Link
               to={`/equipos/${team.id}`}
-              aria-current={active ? "page" : undefined}
               className={`badge flex items-center gap-2 ${
                 active
                   ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"

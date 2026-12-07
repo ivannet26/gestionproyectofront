@@ -10,7 +10,6 @@ export default function Skeleton({ className = "", style }: SkeletonProps) {
 
   return (
     <div
-      aria-hidden="true"
       style={style}
       className={`bg-neutral-200/50 dark:bg-neutral-800/50 ${hasRadius ? "" : "rounded"} ${className}`.trim()}
     />

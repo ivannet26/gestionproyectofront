@@ -56,21 +56,19 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
             {isMenuLoading ? (
               <GlobalLoading show />
             ) : (
-              <>
-                <div className="flex min-h-0 min-w-0 flex-1">
-                  {isNavOpen && (
-                    <SectionNav
-                      activeModule={activeModule}
-                      pathname={pathname}
-                      canManage={canViewAdmin}
-                    />
-                  )}
+              <div className="flex min-h-0 min-w-0 flex-1">
+                {isNavOpen && (
+                  <SectionNav
+                    activeModule={activeModule}
+                    pathname={pathname}
+                    canManage={canViewAdmin}
+                  />
+                )}
 
-                  <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-3 pb-1">
-                    <AppRoutes canManage={canViewAdmin} />
-                  </main>
-                </div>
-              </>
+                <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-3 pb-1">
+                  <AppRoutes canManage={canViewAdmin} />
+                </main>
+              </div>
             )}
           </div>
         </div>

@@ -1,66 +1,13 @@
 ﻿import { Link } from "react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { errorText } from "../../../core/api/httpClient";
-import {
-  listFavorites,
-  setFavorite,
-} from "../../../core/services/quickTaskService";
 import type { Favorite } from "../../../core/services/quickTaskService";
 import { projectPath } from "../../../routes";
-import { useAuth } from "../../../hooks/useAuth";
-import { useToast } from "../../../hooks/useToast";
 import FolderIcon from "../../../shared/icons/FolderIcon";
 import ListIcon from "../../../shared/icons/nav/ListIcon";
 import XIcon from "../../../shared/icons/actions/XIcon";
 import NavGroup from "../../layout/Sidebar/SectionNav/NavGroup/NavGroup";
+import { useFavoritesNav } from "./useFavoritesNav";
 
 const keyOf = (item: Favorite) => `${item.project_id}:${item.task_id}`;
-
-function useFavoritesNav() {
-  const { user } = useAuth();
-  const { addToast } = useToast();
-  const client = useQueryClient();
-  const userId = user?.id ?? 0;
-  const favorites = useQuery({
-    queryKey: ["favorites", userId],
-    queryFn: listFavorites,
-    enabled: userId > 0,
-  });
-  const remove = useMutation({
-    mutationFn: (item: Favorite) => setFavorite(item, false),
-    onSuccess: async (_data, item) => {
-      await client.invalidateQueries({ queryKey: ["favorites", userId] });
-      if (!item.task_id) {
-        const scopes = new Set([
-          "tasks",
-          "project",
-          "projects",
-          "favorites",
-          "my-tasks",
-          "my-work-summary",
-          "task",
-          "task-relations",
-          "task-activity",
-          "task-subtasks",
-          "projectCharts",
-          "relation-options",
-          "quick-candidates",
-        ]);
-        await client.invalidateQueries({
-          predicate: (q) => scopes.has(String(q.queryKey[0])),
-        });
-      }
-    },
-    onError: (err) => {
-      addToast({
-        icon: "error",
-        title: "No se pudo actualizar favoritos",
-        message: errorText(err),
-      });
-    },
-  });
-  return { items: favorites.data ?? [], remove: remove.mutate };
-}
 
 export default function FavoritesNav() {
   const { items, remove } = useFavoritesNav();

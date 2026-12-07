@@ -42,8 +42,10 @@ function ProjectLink({
 }
 
 export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
-  const { groups, projects, grouped } = useProjectsByArea();
+  const { groups, projects, grouped, isLoading } = useProjectsByArea();
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+
+  if (isLoading) return null;
 
   if (projects.length === 0) {
     return (
