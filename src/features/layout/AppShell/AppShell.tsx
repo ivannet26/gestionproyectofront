@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useLocation } from "react-router";
-import { appModules } from "../../../routes";
+import { appModules, dashboardPath } from "../../../routes";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import Sidebar from "../Sidebar/Sidebar";
 import AppHeader from "../AppHeader/AppHeader";
@@ -19,7 +19,7 @@ interface AppShellProps {
 export default function AppShell({ user, onLogout }: AppShellProps) {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(() =>
-    pathname !== "/dashboard" || window.matchMedia("(min-width: 48rem)").matches,
+    pathname !== dashboardPath || window.matchMedia("(min-width: 48rem)").matches,
   );
   const canViewAdmin = user?.permissions.manage_accounts ?? false;
   const { isLoading: projectsLoading } = useProjectsByArea();
@@ -47,7 +47,9 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
         modules={appModules}
         activePath={activeModule.path}
         user={user}
-        onSectionSelect={() => setMenuOpen(true)}
+        onSectionSelect={(fromLogo) =>
+          setMenuOpen(!fromLogo || window.matchMedia("(min-width: 48rem)").matches)
+        }
         onLogout={onLogout}
       />
 

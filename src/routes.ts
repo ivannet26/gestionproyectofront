@@ -17,6 +17,7 @@ import AdminIcon from "./shared/icons/user/AdminIcon";
 
 export const HomeRedirect = lazy(() => import("./features/home/HomeRedirect"));
 export const HomePage = lazy(() => import("./features/home/pages/HomePage"));
+export const dashboardPath = "/dashboard";
 export const MyTasksPage = lazy(
   () => import("./features/home/pages/MyTasksPage"),
 );
@@ -63,7 +64,7 @@ export const appModules: NavModule[] = [
     subRoutes: [
       {
         title: "Dashboard general",
-        path: "/dashboard",
+        path: dashboardPath,
         Icon: ActivityIcon,
         Component: lazy(() => import("./features/home/views/Dashboard/DashboardPage")),
       },

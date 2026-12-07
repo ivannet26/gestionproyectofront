@@ -6,6 +6,7 @@ import LogoutIcon from "../../../shared/icons/LogoutIcon";
 import PlusIcon from "../../../shared/icons/actions/PlusIcon";
 import SettingsIcon from "../../../shared/icons/SettingsIcon";
 import type { NavModule } from "../../../routes";
+import { dashboardPath } from "../../../routes";
 import gmLogoSmall from "../../../assets/gm-logo-small.png";
 
 const SettingsModal = lazy(() => import("../../SettingsModal/SettingsModal"));
@@ -14,7 +15,7 @@ interface SidebarProps {
   modules: NavModule[];
   activePath: string;
   user: SessionUser | null;
-  onSectionSelect: () => void;
+  onSectionSelect: (fromLogo?: boolean) => void;
   onLogout: () => void;
 }
 
@@ -31,9 +32,9 @@ export default function Sidebar({
   return (
     <aside className="flex w-12 shrink-0 flex-col items-center gap-1.5 py-1.5 max-md:w-full max-md:flex-row max-md:justify-between">
       <Link
-        to="/"
+        to={user?.role === "ADMINISTRADOR" ? dashboardPath : "/"}
         aria-label="Inicio de GM"
-        onClick={onSectionSelect}
+        onClick={() => onSectionSelect(true)}
         className="flex shrink-0 items-center justify-center rounded-xl bg-neutral-200 p-1 dark:bg-neutral-800 mb-1"
       >
         <span className="btn-primary flex size-6.5 items-center justify-center rounded-lg">
@@ -74,7 +75,7 @@ export default function Sidebar({
               to={path}
               aria-label={label}
               title={label}
-              onClick={onSectionSelect}
+              onClick={() => onSectionSelect()}
               className={cls}
             >
               <Icon className="size-4.5 shrink-0" />

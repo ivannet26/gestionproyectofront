@@ -9,7 +9,7 @@ import {
   sessionVersion,
 } from "../../../core/api/httpClient";
 
-export function useProjects() {
+export function useProjects({ refreshOnMount = false } = {}) {
   const { addToast } = useToast();
   const { isAuthenticated } = useAuth();
   const epoch = sessionVersion();
@@ -18,6 +18,8 @@ export function useProjects() {
     data: projects = [],
     refetch,
     isLoading,
+    isFetching,
+    isError,
   } = useQuery<ProjectSummary[]>({
     queryKey: ["projects"],
     enabled: isAuthenticated,
@@ -38,7 +40,8 @@ export function useProjects() {
       }
     },
     staleTime: 1000 * 60 * 5,
+    refetchOnMount: refreshOnMount ? "always" : true,
   });
 
-  return { projects, refetch, isLoading };
+  return { projects, refetch, isLoading, isFetching, isError };
 }
