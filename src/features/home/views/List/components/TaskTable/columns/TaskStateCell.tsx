@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { TaskFieldView } from "../types";
 import { themeColor } from "../../../../../utils/themePresentation";
+import TaskStateBadge from "../../../../../../../shared/components/TaskStateBadge/TaskStateBadge";
 import { getIcon } from "../../../../../../../shared/icons/icon-catalog";
 
 export default function TaskStateCell({ view }: { view: TaskFieldView }) {
@@ -18,8 +19,6 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
   }, [open]);
 
   const states = project.task_states.states;
-  const tone = themeColor(task.state_tema?.color);
-  const Icon = getIcon(task.state_tema?.icono);
 
   return (
     <td className="h-12 p-1">
@@ -29,16 +28,11 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
           onClick={() => setOpen((prev) => !prev)}
           className="flex h-full w-full items-center gap-1.5 rounded-md border border-transparent px-2 text-xs hover:border-neutral-300 dark:hover:border-neutral-700"
         >
-          <span
-            style={{
-              backgroundColor: tone ?? "#525252",
-              color: "#fff",
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium"
-          >
-            <Icon className="size-3.5" fill />
-            <span className="truncate uppercase">{task.state_name}</span>
-          </span>
+          <TaskStateBadge
+            name={task.state_name}
+            icon={task.state_tema?.icono}
+            color={task.state_tema?.color}
+          />
         </button>
 
         {open && (

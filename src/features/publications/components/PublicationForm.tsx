@@ -14,6 +14,7 @@ import RequirementFields from "./RequirementFields";
 interface PublicationFormProps {
   publication?: Publication;
   catalogs: PublicationCatalogs;
+  defaultProjectId?: number;
   onClose: () => void;
   onSubmit: (
     payload: PublicationCreateData | PublicationUpdateData,
@@ -23,6 +24,7 @@ interface PublicationFormProps {
 export default function PublicationForm({
   publication,
   catalogs,
+  defaultProjectId,
   onClose,
   onSubmit,
 }: PublicationFormProps) {
@@ -33,7 +35,12 @@ export default function PublicationForm({
     levels,
     onSubmit,
     onClose,
+    defaultProjectId,
   );
+
+  const projectName = defaultProjectId
+    ? catalogs.projects.find((project) => project.id === defaultProjectId)?.name
+    : undefined;
 
   return (
     <Form
@@ -48,6 +55,7 @@ export default function PublicationForm({
         publication={publication}
         catalogs={catalogs}
         projectId={form.draft.projectId}
+        projectName={projectName}
         state={form.state}
         onProject={(value) => form.updateField("projectId", value)}
         onState={form.setState}

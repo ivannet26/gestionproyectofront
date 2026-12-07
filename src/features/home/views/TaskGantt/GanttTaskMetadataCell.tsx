@@ -14,7 +14,7 @@ import FlagIcon from "../../../../shared/icons/FlagIcon";
 import UserIcon from "../../../../shared/icons/user/UserIcon";
 import RelationIcon from "../../../../shared/icons/RelationIcon";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
-import { priorityTones } from "../../../../shared/priorityTones";
+import { getPriority } from "../../../../shared/components/PriorityBadge/priorityMeta";
 
 type CellProps = Parameters<NonNullable<IColumnConfig["cell"]>>[0];
 const dash = <span className="text-neutral-500 dark:text-neutral-400">—</span>;
@@ -26,12 +26,12 @@ export function taskMetadataCell(column: GanttColumnId): NonNullable<IColumnConf
     const task = actions.metadata?.tasks.get(gantt.id);
     if (!task) return null;
     if (column === "gmPriority") {
-      const tone = priorityTones[task.priority ?? 0];
+      const priorityMeta = getPriority(task.priority);
       const name = actions.metadata?.priorities.find(({ code }) => code === task.priority)?.name;
       return (
-        <Tooltip label={name ?? tone?.texto ?? "Sin prioridad"}>
+        <Tooltip label={name ?? priorityMeta.label}>
           {id => <span tabIndex={0} aria-describedby={id} className="rounded-sm">
-            <FlagIcon fill={task.priority !== null} className={`size-4 ${tone?.text ?? "text-neutral-400 dark:text-neutral-500"}`} />
+            <FlagIcon fill={task.priority !== null} className={`size-4 ${priorityMeta.textClass}`} />
           </span>}
         </Tooltip>
       );

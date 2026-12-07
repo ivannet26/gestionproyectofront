@@ -90,36 +90,26 @@ export default function TaskForm({
         <div className="col-span-2 grid min-w-0 gap-1">
           <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">
             {project.name}
-            {parent && ` Â· Subtarea de ${parent.name}`}
+            {parent && ` · Subtarea de ${parent.name}`}
           </p>
-          <label className="sr-only" htmlFor="task-name">
-            Nombre de tarea obligatorio
-          </label>
           <input
-            id="task-name"
-            name="name"
             data-initial-focus
             className="w-full rounded-md border border-neutral-200 bg-transparent px-2 py-1.5 text-lg text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-100"
             required
             maxLength={180}
             value={name}
-            placeholder="Escribe el nombre de la Tarea"
+            placeholder="Escribe el nombre de la tarea"
             onChange={(event) => setName(event.target.value)}
           />
         </div>
         <div className="col-span-2 grid min-w-0 gap-1">
-          <label className="sr-only" htmlFor="task-description">
-            DescripciÃ³n (opcional)
-          </label>
           <textarea
             readOnly={Boolean(operation.task && !project.permissions.manage)}
-            id="task-description"
-            name="description"
             rows={3}
             maxLength={10000}
             value={description}
             className="w-full resize-y rounded-md border border-neutral-200 px-2 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-100"
-            placeholder="AÃ±ade una descripciÃ³n (opcional)â€¦"
+            placeholder="Añade una descripción (opcional)…"
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
@@ -164,7 +154,7 @@ export default function TaskForm({
           />
         </div>
         {labels.length > 0 && (
-          <div className="col-span-2" aria-label="Etiquetas seleccionadas">
+          <div className="col-span-2">
             <LabelList
               labels={labels}
               onRemove={(index) =>
@@ -177,7 +167,7 @@ export default function TaskForm({
         )}
         {!operation.task && !canAssign && (
           <p className="col-span-2 m-0 text-xs text-neutral-500">
-            Se crearÃ¡ pendiente y asignada a ti.
+            Se creará pendiente y asignada a ti.
           </p>
         )}
         {uncertainCreation && onCheckCreation && (

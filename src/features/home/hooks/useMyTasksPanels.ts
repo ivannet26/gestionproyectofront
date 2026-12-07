@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../hooks/useAuth";
 import { useToast } from "../../../hooks/useToast";
 import {
+  getMyPriorities,
   getMyTasksPage,
   type TaskItem,
 } from "../../../core/services/myWorkService";
@@ -14,12 +15,13 @@ export interface MyTaskRow {
   name: string;
   project: string;
   state: string;
+  stateColor: string | null;
+  priority: number;
   dueDate: string;
   updatedAt: string;
+  overdue: boolean;
   icon: string | null;
 }
-
-type TaskFilter = "today" | "overdue";
 
 const categoryIcons: Record<string, string> = {
   not_started: "circle-minus",
@@ -35,31 +37,46 @@ function toRow(task: TaskItem): MyTaskRow {
     name: task.name,
     project: task.project_name,
     state: task.state_name,
+    stateColor: task.state_tema?.color ?? null,
+    priority: task.priority,
     dueDate: task.due_date ?? "",
     updatedAt: task.updated_at.slice(0, 10),
+    overdue: task.overdue,
     icon: task.state_tema?.icono ?? categoryIcons[task.state_category ?? ""] ?? null,
   };
 }
 
-function useTasks(filter?: TaskFilter) {
+export function useMyTasksPanels() {
   const { user } = useAuth();
+  const { addToast } = useToast();
+  const summary = useMyWorkSummary();
 
-  return useQuery({
-    queryKey: ["my-tasks", filter ?? "assigned"],
+  const priorities = useQuery({
+    queryKey: ["my-tasks", "panel-priorities", user?.id],
     enabled: user !== null,
     staleTime: 1000 * 60 * 5,
-    queryFn: () => getMyTasksPage(filter ? { due: filter } : {}),
+    queryFn: () => getMyPriorities({ priority: "1,2,3,4", limit: 5 }),
   });
-}
 
-export function useMyTasksPanels() {
-  const assigned = useTasks();
-  const today = useTasks("today");
-  const overdue = useTasks("overdue");
-  const summary = useMyWorkSummary();
-  const { addToast } = useToast();
+  const assigned = useQuery({
+    queryKey: ["my-tasks", "assigned", user?.id],
+    enabled: user !== null,
+    staleTime: 1000 * 60 * 5,
+    queryFn: () => getMyTasksPage(),
+  });
+
+  const todayOverdue = useQuery({
+    queryKey: ["my-tasks", "today-overdue", user?.id],
+    enabled: user !== null,
+    staleTime: 1000 * 60 * 5,
+    queryFn: () => getMyTasksPage({ due: "today_overdue" }),
+  });
+
   const hasError =
-    assigned.isError || today.isError || overdue.isError || summary.isError;
+    priorities.isError ||
+    assigned.isError ||
+    todayOverdue.isError ||
+    summary.isError;
 
   useEffect(() => {
     if (!hasError) return;
@@ -71,15 +88,21 @@ export function useMyTasksPanels() {
   }, [hasError, addToast]);
 
   const rows = (data?: { results: TaskItem[] }) =>
-    (data?.results ?? []).map(toRow);
+    (data?.results ?? []).slice(0, 5).map(toRow);
 
   return {
+    priorities: {
+      tasks: (priorities.data?.tasks ?? []).map(toRow),
+      loading: priorities.isLoading,
+    },
+    assigned: { tasks: rows(assigned.data), loading: assigned.isLoading },
     recent: {
       tasks: (summary.summary?.recent ?? []).map(toRow),
       loading: summary.isLoading,
     },
-    overdue: { tasks: rows(overdue.data), loading: overdue.isLoading },
-    today: { tasks: rows(today.data), loading: today.isLoading },
-    assigned: { tasks: rows(assigned.data), loading: assigned.isLoading },
+    todayOverdue: {
+      tasks: rows(todayOverdue.data),
+      loading: todayOverdue.isLoading,
+    },
   };
 }

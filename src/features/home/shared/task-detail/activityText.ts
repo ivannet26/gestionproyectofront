@@ -1,4 +1,4 @@
-import { getPriority } from "../../../../shared/priorities";
+import { getPriority } from "../../../../shared/components/PriorityBadge/priorityMeta";
 import type { TaskActivityEvent } from "../../types";
 import { formatTaskDate } from "../../utils/taskHierarchy";
 

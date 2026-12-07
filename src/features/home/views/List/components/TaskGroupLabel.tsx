@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { getIcon } from "../../../../../shared/icons/icon-catalog";
 import UserIcon from "../../../../../shared/icons/user/UserIcon";
 
@@ -6,7 +7,7 @@ import type {
   TaskGroupingMode,
   TaskListGroup,
 } from "../../../types";
-import TaskPriorityValue from "./TaskTable/TaskPriorityValue";
+import PriorityBadge from "../../../../../shared/components/PriorityBadge/PriorityBadge";
 
 interface TaskGroupLabelProps {
   group: TaskListGroup;
@@ -19,19 +20,20 @@ export default function TaskGroupLabel({
   mode,
   state,
 }: TaskGroupLabelProps) {
-  const Icon = getIcon(state?.tema?.icono);
-
   if (group.stateCode) {
     return (
-      <span className="inline-flex items-center gap-1.5  text-neutral-100">
-        <Icon className="size-3.5" fill />
+      <span className="inline-flex items-center gap-1.5 text-neutral-100">
+        {createElement(getIcon(state?.tema?.icono), {
+          className: "size-3.5",
+          fill: true,
+        })}
         <span className="truncate">{group.name}</span>
       </span>
     );
   }
 
   if (mode === "priority") {
-    return <TaskPriorityValue priority={group.priority} name={group.name} />;
+    return <PriorityBadge priority={group.priority} label={group.name} />;
   }
 
   if (group.tokens.length) {

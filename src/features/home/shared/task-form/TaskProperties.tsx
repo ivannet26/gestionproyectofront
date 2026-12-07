@@ -21,7 +21,6 @@ import { formatTaskDate } from "../../utils/taskHierarchy";
 import { getIcon } from "../../../../shared/icons/icon-catalog";
 
 interface TaskPropertiesProps {
-  hideCalendar?: boolean;
   project: Project;
   catalogs: ProjectCatalogs;
   task?: Task;
@@ -43,7 +42,6 @@ interface TaskPropertiesProps {
 }
 
 export default function TaskProperties({
-  hideCalendar = false,
   task,
   project,
   catalogs,
@@ -67,7 +65,6 @@ export default function TaskProperties({
   const canAssign = project.permissions.assign_tasks && (!task || task.permissions.assign);
   const canConfigure =
     project.permissions.manage && project.task_states.can_configure;
-  const selectedState = stateCode;
   const states = project.task_states.states.filter(
     (state) =>
       canAssign ||
@@ -82,13 +79,10 @@ export default function TaskProperties({
     ),
   );
   const stateName =
-    states.find((state) => state.code === selectedState)?.name ?? selectedState;
+    states.find((state) => state.code === stateCode)?.name ?? stateCode;
 
   return (
-    <div
-      className="flex flex-wrap items-center gap-2"
-      aria-label="Propiedades de la tarea"
-    >
+    <div className="flex flex-wrap items-center gap-2">
       {!task && (<TaskProperty
         id="task-initial-state"
         label="Estado inicial"
@@ -105,7 +99,6 @@ export default function TaskProperties({
             </label>
             <input
               id="task-state-search"
-              name="state_search"
               type="search"
               placeholder="Buscar estado…"
               value={stateSearch}
@@ -115,19 +108,18 @@ export default function TaskProperties({
             <div className="mt-2 max-h-60 overflow-y-auto rounded-md border border-neutral-200 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800">
               {groups.map(
                 (group: { label: string; states: ProjectTaskState[] }) => (
-                  <section key={group.label} aria-label={group.label}>
+                  <div key={group.label}>
                     <h3 className="px-3 py-1 text-xs text-neutral-500 tracking-wider bg-neutral-50 dark:bg-neutral-800/50 dark:text-neutral-400">
                       {group.label}
                     </h3>
                     {group.states.map((state) => {
                       const Icon = getIcon(state.tema?.icono);
-                      const tone = state.tema?.color ?? "neutral-700";
+                      const tone = state.tema?.color;
                       return (
                         <button
                           key={state.code}
                           type="button"
                           className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-xs text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 disabled:opacity-50"
-                          aria-pressed={selectedState === state.code}
                           disabled={!canAssign}
                           onClick={() => {
                             onState(state.code);
@@ -143,20 +135,17 @@ export default function TaskProperties({
                             </span>
                             <span>{state.name}</span>
                           </div>
-                          {selectedState === state.code && (
+                          {stateCode === state.code && (
                             <CheckIcon className="size-4" />
                           )}
                         </button>
                       );
                     })}
-                  </section>
+                  </div>
                 ),
               )}
               {groups.length === 0 && (
-                <p
-                  className="p-3 text-xs text-neutral-500 dark:text-neutral-400"
-                  role="status"
-                >
+                <p className="p-3 text-xs text-neutral-500 dark:text-neutral-400">
                   No hay estados que coincidan.
                 </p>
               )}
@@ -182,39 +171,36 @@ export default function TaskProperties({
           </>
         )}
       </TaskProperty>)}
-      {!hideCalendar && (
-        <TaskProperty
-          id="task-start"
-          label="Fecha de inicio"
-          value={formatTaskDate(startDate)}
-          icon={CalendarIcon}
-          content={
-            <>
-              <CalendarIcon className="size-4" />
-              <TaskDateValue value={startDate} />
-            </>
-          }
-        >
-          {(close) => (
-            <Calendar
-              label="Fecha de inicio"
-              optional={false}
-              value={startDate}
-              min={
-                creationMin ??
-                parent?.start_date ??
-                project.start_date ??
-                undefined
-              }
-              max={dueDate || parent?.due_date || project.end_date || undefined}
-              onChange={onStartDate}
-              close={close}
-            />
-          )}
-        </TaskProperty>
-      )}
+      <TaskProperty
+        id="task-start"
+        label="Fecha de inicio"
+        value={formatTaskDate(startDate)}
+        icon={CalendarIcon}
+        content={
+          <>
+            <CalendarIcon className="size-4" />
+            <TaskDateValue value={startDate} />
+          </>
+        }
+      >
+        {(close) => (
+          <Calendar
+            label="Fecha de inicio"
+            optional={false}
+            value={startDate}
+            min={
+              creationMin ??
+              parent?.start_date ??
+              project.start_date ??
+              undefined
+            }
+            max={dueDate || parent?.due_date || project.end_date || undefined}
+            onChange={onStartDate}
+            close={close}
+          />
+        )}
+      </TaskProperty>
       <TaskOptionalProperties
-        hideCalendar={hideCalendar}
         project={project}
         catalogs={catalogs}
         responsible={responsible}

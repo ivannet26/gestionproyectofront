@@ -10,9 +10,9 @@ export default function SectionHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="-mx-4 -mt-4 mb-3 border-b border-neutral-200 dark:border-neutral-800">
-      <div className="flex min-w-0 items-center justify-between gap-4 pl-4 pr-3 py-3 pb-2">
-        <div className="min-w-0 text-sm text-neutral-700 dark:text-neutral-100 font-medium">
+    <header className="-mx-3 -mt-3 mb-3 border-b border-neutral-200 dark:border-neutral-800">
+      <div className="flex min-h-12 min-w-0 items-center justify-between gap-4 py-2 pl-4 pr-3">
+        <div className="min-w-0 text-sm font-medium text-neutral-700 dark:text-neutral-100">
           {title}
         </div>
         {action}

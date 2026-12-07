@@ -1,16 +1,20 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import Avatar from "../../../../shared/components/Avatar/Avatar";
 import { projectPath } from "../../../../routes";
 import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
 import ListIcon from "../../../../shared/icons/nav/ListIcon";
-import ProjectsByAreaSkeleton from "./ProjectsByAreaSkeleton";
 import { useProjectsByArea } from "./useProjectsByArea";
 import NavEmptyState from "../../../../shared/states/NavEmptyState/NavEmptyState";
 import type { ProjectSummary } from "../../../../core/interfaces/project.interface";
 
 interface ProjectsByAreaProps {
   currentPath: string;
+}
+
+function isProjectActive(projectId: number, currentPath: string) {
+  const path = projectPath(projectId);
+  return currentPath === path || currentPath.startsWith(`${path}/`);
 }
 
 function ProjectLink({
@@ -20,12 +24,11 @@ function ProjectLink({
   project: ProjectSummary;
   currentPath: string;
 }) {
-  const path = projectPath(project.id);
-  const active = currentPath === path || currentPath.startsWith(`${path}/`);
+  const active = isProjectActive(project.id, currentPath);
 
   return (
     <Link
-      to={path}
+      to={projectPath(project.id)}
       className={`badge min-w-0 ${
         active
           ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
@@ -39,10 +42,8 @@ function ProjectLink({
 }
 
 export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
-  const { groups, projects, grouped, isLoading } = useProjectsByArea();
-  const [collapsed, setCollapsed] = useState<Record<number, boolean>>({});
-
-  if (isLoading) return <ProjectsByAreaSkeleton />;
+  const { groups, projects, grouped } = useProjectsByArea();
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
 
   if (projects.length === 0) {
     return (
@@ -56,7 +57,7 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
 
   if (!grouped) {
     return (
-      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+      <ul className="flex flex-col gap-0.5">
         {projects.map((project) => (
           <li key={project.id} className="min-w-0">
             <ProjectLink project={project} currentPath={currentPath} />
@@ -67,40 +68,43 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
   }
 
   return (
-    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+    <ul className="flex flex-col gap-0.5">
       {groups.map((area) => {
-        const expanded = !collapsed[area.id];
+        const hasActive = area.projects.some((project) =>
+          isProjectActive(project.id, currentPath),
+        );
+        const isOpen = expanded[area.id] ?? hasActive;
 
         return (
           <li key={area.id} className="min-w-0">
             <button
               type="button"
               onClick={() =>
-                setCollapsed((current) => ({
+                setExpanded((current) => ({
                   ...current,
-                  [area.id]: expanded,
+                  [area.id]: !isOpen,
                 }))
               }
-              className="badge w-full min-w-0 text-left flex items-center gap-2"
+              className="group badge w-full min-w-0 text-left"
             >
-              <div className="group/avatar relative flex size-5 shrink-0 items-center justify-center">
+              <div className="relative flex size-5 shrink-0 items-center justify-center">
                 <Avatar
                   name={area.name.trim().charAt(0)}
                   size="xs"
                   className="rounded-md lowercase"
                 />
-                <div className="absolute inset-0 hidden items-center justify-center rounded-md bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 group-hover/avatar:flex">
+                <div className="absolute inset-0 hidden items-center justify-center bg-neutral-200 text-neutral-700 group-hover:flex dark:bg-neutral-800 dark:text-neutral-200">
                   <ChevronDownIcon
-                    className={`size-3.5 shrink-0 ${expanded ? "" : "-rotate-90"}`}
-                    fill={true}
+                    className={`size-3.5 shrink-0 ${isOpen ? "" : "-rotate-90"}`}
+                    fill
                   />
                 </div>
               </div>
               <span className="min-w-0 flex-1 truncate">{area.name}</span>
             </button>
 
-            {expanded && (
-              <ul className="m-0 ml-3 mt-1 flex list-none flex-col gap-1 p-0">
+            {isOpen && (
+              <ul className="ml-4 mt-1 flex flex-col gap-0.5 border-l border-neutral-200 pl-2 dark:border-neutral-800">
                 {area.projects.map((project) => (
                   <li key={project.id} className="min-w-0">
                     <ProjectLink project={project} currentPath={currentPath} />

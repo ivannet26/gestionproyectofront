@@ -1,7 +1,7 @@
-﻿import FlagIcon from "../../../../shared/icons/FlagIcon";
+import FlagIcon from "../../../../shared/icons/FlagIcon";
 import SuccessIcon from "../../../../shared/icons/feedback/SuccessIcon";
 import type { ProjectCatalogs } from "../../../../core/interfaces/project.interface";
-import { priorityTones } from "../../../../shared/priorityTones";
+import { getPriority } from "../../../../shared/components/PriorityBadge/priorityMeta";
 
 export default function PriorityOptions({
   priorities,
@@ -23,7 +23,7 @@ export default function PriorityOptions({
           className="flex cursor-pointer items-center gap-2 rounded-md border border-neutral-200 px-3 py-2 text-left text-xs text-neutral-700 hover:bg-neutral-100 aria-pressed:bg-neutral-100 aria-pressed: dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:aria-pressed:bg-neutral-800"
         >
           <FlagIcon
-            className={`size-4 shrink-0 ${priorityTones[item.code ?? 0]?.text ?? "text-neutral-400"}`}
+            className={`size-4 shrink-0 ${getPriority(item.code).textClass}`}
             fill
           />
           <span className="flex-1">{item.name}</span>

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import IdIcon from "../../../../shared/icons/IdIcon";
 import type { Task, TaskPatchPayload } from "../../types";
 import ListIcon from "../../../../shared/icons/nav/ListIcon";
@@ -70,7 +70,8 @@ export default function TaskTitle({
           type="button"
           onClick={handleCopyId}
           aria-label={copied ? "Copiado" : "Copiar ID"}
-          className="cursor-pointer rounded-md p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          title={copied ? "Copiado" : "Copiar ID"}
+          className="rounded-md p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
         >
           <IdIcon className="size-4" />
         </button>
@@ -98,12 +99,14 @@ export default function TaskTitle({
           className="w-full resize-none overflow-hidden rounded-md border border-neutral-300 bg-transparent px-2 py-0.5 text-lg font-medium text-neutral-800 outline-none focus:border-neutral-400 dark:border-neutral-700 dark:text-neutral-100"
         />
       ) : (
-        <h1 data-task-id={task.id} tabIndex={0}
-          onClick={() => task.permissions.edit && setEditing(true)}
-          className="cursor-pointer break-words rounded-md px-2 py-0.5 text-lg font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800"
+        <button
+          type="button"
+          disabled={!task.permissions.edit}
+          onClick={() => setEditing(true)}
+          className="w-full break-words rounded-md px-2 py-0.5 text-left text-lg font-medium text-neutral-800 hover:bg-neutral-100 disabled:cursor-default disabled:hover:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800 dark:disabled:hover:bg-transparent"
         >
           {task.name}
-        </h1>
+        </button>
       )}
     </div>
   );

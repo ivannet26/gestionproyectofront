@@ -13,10 +13,10 @@ const NO_AREA_NAME = "Sin área";
 
 export function useProjectsByArea() {
   const { user, isAdmin } = useAuth();
-  const { projects, isLoading: projectsLoading } = useProjects();
+  const { projects } = useProjects();
   const showAllAreas = isAdmin || Boolean(user?.all_areas);
 
-  const { data: areas = [], isLoading: areasLoading } = useQuery<Area[]>({
+  const { data: areas = [] } = useQuery<Area[]>({
     queryKey: ["areas"],
     queryFn: listAreas,
     enabled: showAllAreas,
@@ -61,6 +61,5 @@ export function useProjectsByArea() {
     groups,
     projects: flat,
     grouped: showAllAreas,
-    isLoading: projectsLoading || (showAllAreas && areasLoading),
   };
 }

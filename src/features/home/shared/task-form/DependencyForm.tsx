@@ -124,15 +124,12 @@ export default function DependencyForm({
       )}
 
       {error && (
-        <p className="col-span-2 m-0 text-xs text-red-600 dark:text-red-400" role="alert">
+        <p className="col-span-2 m-0 text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
       {message && (
-        <p
-          role="status"
-          className="col-span-2 m-0 text-xs text-emerald-600 dark:text-emerald-400"
-        >
+        <p className="col-span-2 m-0 text-xs text-emerald-600 dark:text-emerald-400">
           {message}
         </p>
       )}

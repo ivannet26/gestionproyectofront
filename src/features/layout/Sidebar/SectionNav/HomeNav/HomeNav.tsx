@@ -1,5 +1,5 @@
 ﻿import TaskForm from "../../../../home/shared/task-form/TaskForm";
-import PublishModal from "../../../../home/components/PublishModal";
+import PublicationForm from "../../../../publications/components/PublicationForm";
 import PublicationIcon from "../../../../../shared/icons/PublicationIcon";
 import NavLinks from "../NavLinks/NavLinks";
 import NavGroup from "../NavGroup/NavGroup";
@@ -7,7 +7,9 @@ import ProjectsByArea from "../../ProjectsByArea/ProjectsByArea";
 import { useHomeNav } from "./useHomeNav";
 import { useProject } from "../../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../../home/hooks/useProjectCatalogs";
+import { usePublicationCatalogs } from "../../../../publications/hooks/usePublicationCatalogs";
 import type { SubRoute } from "../../../../../routes";
+import type { PublicationCreateData } from "../../../../../core/interfaces/publication.interface";
 import EditIcon from "../../../../../shared/icons/actions/EditIcon";
 
 interface HomeNavProps {
@@ -20,6 +22,7 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
   const { activeProject, actions } = useHomeNav(pathname);
   const { project } = useProject(activeProject?.id ?? 0);
   const { catalogs } = useProjectCatalogs();
+  const publicationCatalogs = usePublicationCatalogs(canManage).data;
 
   return (
     <>
@@ -36,7 +39,7 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
 
         <button
           type="button"
-          disabled={!activeProject || !canManage}
+          disabled={!activeProject || !canManage || !publicationCatalogs}
           onClick={() => actions.setPubOpen(true)}
           className="badge w-full disabled:cursor-not-allowed disabled:opacity-30"
         >
@@ -65,12 +68,14 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
         />
       )}
 
-      {actions.isPubOpen && activeProject && (
-        <PublishModal
-          projectName={activeProject.name}
-          submitting={actions.isSavingPublication}
+      {actions.isPubOpen && activeProject && publicationCatalogs && (
+        <PublicationForm
+          catalogs={publicationCatalogs}
+          defaultProjectId={activeProject.id}
           onClose={() => actions.setPubOpen(false)}
-          onSubmit={actions.createPublication}
+          onSubmit={async (data) => {
+            await actions.createPublication(data as PublicationCreateData);
+          }}
         />
       )}
     </>

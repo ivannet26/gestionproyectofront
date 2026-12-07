@@ -9,8 +9,6 @@ import type {
 } from "../../../../core/interfaces/task.interface";
 
 interface TaskStateFormProps {
-  initialState?: string;
-  fixedTarget?: boolean;
   task: Task;
   states: ProjectTaskState[];
   onSubmit: (data: TaskStatePayload) => Promise<void>;
@@ -22,10 +20,8 @@ export default function TaskStateForm({
   states,
   onSubmit,
   onClose,
-  initialState = "",
-  fixedTarget = false,
 }: TaskStateFormProps) {
-  const [target, setTarget] = useState(initialState);
+  const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState("");
@@ -49,8 +45,9 @@ export default function TaskStateForm({
   return (
     <Form
       title="Cambiar estado"
-      submitLabel={busy ? "Guardando…" : "Cambiar estado"}
-      submitting={busy || !target}
+      submitLabel="Cambiar estado"
+      submitting={busy}
+      submitDisabled={!target}
       onClose={onClose}
       onSubmit={submit}
     >
@@ -64,7 +61,6 @@ export default function TaskStateForm({
         <select
           id="task-target"
           required
-          disabled={fixedTarget}
           value={target}
           onChange={(event) => setTarget(event.target.value)}
           className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
@@ -79,7 +75,7 @@ export default function TaskStateForm({
         </select>
       </div>
       {error && (
-        <p className="col-span-2 m-0 text-xs text-red-600 dark:text-red-400" role="alert">
+        <p className="col-span-2 m-0 text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

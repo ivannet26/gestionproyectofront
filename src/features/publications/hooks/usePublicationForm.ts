@@ -15,10 +15,13 @@ import {
   validatePublicationDraft,
 } from "../utils/publication";
 
-function initialDraft(publication?: Publication): PublicationDraft {
+function initialDraft(
+  publication?: Publication,
+  defaultProjectId?: number,
+): PublicationDraft {
   if (!publication)
     return {
-      projectId: "",
+      projectId: defaultProjectId ? String(defaultProjectId) : "",
       title: "",
       description: "",
       vacancies: "1",
@@ -50,9 +53,10 @@ export function usePublicationForm(
     payload: PublicationCreateData | PublicationUpdateData,
   ) => Promise<void>,
   onClose: () => void,
+  defaultProjectId?: number,
 ) {
   const [draft, setDraft] = useState<PublicationDraft>(() =>
-    initialDraft(publication),
+    initialDraft(publication, defaultProjectId),
   );
   const [state, setState] = useState<PublicationStateCode>(
     publication?.state ?? "BORRADOR",

@@ -11,16 +11,15 @@ import IdIcon from "./shared/icons/IdIcon";
 import PlusIcon from "./shared/icons/actions/PlusIcon";
 import HomeIcon from "./shared/icons/nav/HomeIcon";
 import FlagIcon from "./shared/icons/FlagIcon";
+import CalendarIcon from "./shared/icons/CalendarIcon";
 import type { IconProps } from "./shared/icons/types";
 import AdminIcon from "./shared/icons/user/AdminIcon";
+import UserCheckIcon from "./shared/icons/user/UserCheckIcon";
 
 export const HomeRedirect = lazy(() => import("./features/home/HomeRedirect"));
 export const HomePage = lazy(() => import("./features/home/pages/HomePage"));
 export const MyTasksPage = lazy(
   () => import("./features/home/pages/MyTasksPage"),
-);
-export const MyPrioritiesPage = lazy(
-  () => import("./features/home/pages/MyPrioritiesPage"),
 );
 export const PublicationsPage = lazy(
   () => import("./features/publications/PublicationsPage"),
@@ -37,6 +36,12 @@ const RecoveryRequestsPage = lazy(
   () => import("./features/organization/RecoveryRequests/RecoveryRequestsPage"),
 );
 
+export interface NavChildRoute {
+  title: string;
+  path: string;
+  Icon: ComponentType<IconProps>;
+}
+
 export interface SubRoute {
   title: string;
   path: string;
@@ -44,6 +49,7 @@ export interface SubRoute {
   Component: ComponentType<{ canManage?: boolean }>;
   badge?: string;
   hidden?: boolean;
+  children?: NavChildRoute[];
 }
 
 export interface NavModule {
@@ -70,15 +76,36 @@ export const appModules: NavModule[] = [
       {
         title: "Mis tareas",
         path: "/mis-tareas",
-        Icon: UserIcon,
+        Icon: UserCheckIcon,
         Component: MyTasksPage,
-        badge: "asignado para mi, hoy y con retraso, lista personal",
+        children: [
+          {
+            title: "Prioridades",
+            path: "/mis-tareas/prioridades",
+            Icon: FlagIcon,
+          },
+          {
+            title: "Asignados para mí",
+            path: "/mis-tareas/asignados-para-mi",
+            Icon: UserIcon,
+          },
+          {
+            title: "Recientes",
+            path: "/mis-tareas/recientes",
+            Icon: ClockIcon,
+          },
+          {
+            title: "Hoy con retraso",
+            path: "/mis-tareas/hoy-con-retraso",
+            Icon: CalendarIcon,
+          },
+        ],
       },
       {
-        title: "Prioridades",
-        path: "/mis-tareas/prioridades",
-        Icon: FlagIcon,
-        Component: MyPrioritiesPage,
+        title: "Mis tareas",
+        path: "/mis-tareas/:option",
+        Icon: UserIcon,
+        Component: MyTasksPage,
         hidden: true,
       },
 

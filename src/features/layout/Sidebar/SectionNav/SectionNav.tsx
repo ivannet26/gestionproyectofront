@@ -20,7 +20,7 @@ export default function SectionNav({
     useSectionNav(activeModule);
 
   return (
-    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 md:w-64 p-1">
+    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 md:w-64 p-0.5">
       <header className="flex items-center px-3 py-2">
         <h2 className="m-0 text-base font-medium text-neutral-700 dark:text-neutral-100">
           {activeModule.label}

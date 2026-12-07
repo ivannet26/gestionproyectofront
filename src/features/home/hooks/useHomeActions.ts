@@ -5,6 +5,7 @@ import { createPublication } from "../../../core/services/publicationService";
 import { useToast } from "../../../hooks/useToast";
 import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 import type { TaskFormPayload } from "../../../core/interfaces/task.interface";
+import type { PublicationCreateData } from "../../../core/interfaces/publication.interface";
 
 export function useHomeActions(project: ProjectSummary | null) {
   const [isTaskOpen, setTaskOpen] = useState(false);
@@ -38,28 +39,17 @@ export function useHomeActions(project: ProjectSummary | null) {
   });
 
   const pubMutation = useMutation({
-    mutationFn: async (payload: { title: string; content: string }) => {
+    mutationFn: async (payload: PublicationCreateData) => {
       if (!project) throw new Error("No hay proyecto activo");
-      const today = new Date().toISOString().slice(0, 10);
-      return createPublication({
-        title: payload.title,
-        description: payload.content,
-        project_id: project.id,
-        vacancies: 1,
-        weekly_hours: "40.00",
-        opening_date: today,
-        closing_date: today,
-        state: "ABIERTA",
-        requirements: [],
-      });
+      return createPublication(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["publications"] });
       setPubOpen(false);
       addToast({
         icon: "success",
-        title: "Publicado",
-        message: "La publicación se creó con éxito.",
+        title: "Publicación creada",
+        message: "La publicación se guardó correctamente.",
       });
     },
     onError: () => {

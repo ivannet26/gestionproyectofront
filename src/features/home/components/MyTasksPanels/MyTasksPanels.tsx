@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router";
+import type { MouseEvent, ReactNode } from "react";
+import { Link, useNavigate } from "react-router";
 import Skeleton from "../../../../shared/components/Skeleton/Skeleton";
+import PriorityBadge from "../../../../shared/components/PriorityBadge/PriorityBadge";
+import TaskStateBadge from "../../../../shared/components/TaskStateBadge/TaskStateBadge";
 import { projectPath } from "../../../../routes";
 import { getIcon } from "../../../../shared/icons/icon-catalog";
 import { useMyTasksPanels, type MyTaskRow } from "../../hooks/useMyTasksPanels";
@@ -16,22 +18,36 @@ function formatDate(value: string) {
 
 function Panel({
   title,
+  to,
   loading,
   children,
 }: {
   title: string;
+  to: string;
   loading: boolean;
   children: ReactNode;
 }) {
+  const navigate = useNavigate();
+
+  function handleClick(event: MouseEvent<HTMLElement>) {
+    if ((event.target as HTMLElement).closest("a")) return;
+    navigate(to);
+  }
+
   return (
     <section
-      aria-label={title}
       aria-busy={loading || undefined}
-      className="flex min-h-80 flex-col rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
+      onClick={handleClick}
+      className="flex min-h-80 cursor-pointer flex-col rounded-xl border border-neutral-200 bg-white p-4 hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700"
     >
-      <h2 className="mb-3 text-sm text-neutral-700 dark:text-neutral-200">
-        {title}
-      </h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <Link
+          to={to}
+          className="text-sm font-medium text-neutral-700  dark:text-neutral-200"
+        >
+          {title}
+        </Link>
+      </div>
       {children}
     </section>
   );
@@ -39,10 +55,7 @@ function Panel({
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <p
-      role="status"
-      className="py-6 text-center text-xs text-neutral-400 dark:text-neutral-500"
-    >
+    <p className="py-6 text-center text-xs text-neutral-400 dark:text-neutral-500">
       {children}
     </p>
   );
@@ -50,17 +63,21 @@ function Empty({ children }: { children: ReactNode }) {
 
 function TaskList({
   title,
+  to,
   tasks,
   loading,
   date,
+  showPriority = false,
 }: {
   title: string;
+  to: string;
   tasks: MyTaskRow[];
   loading: boolean;
   date: "dueDate" | "updatedAt";
+  showPriority?: boolean;
 }) {
   return (
-    <Panel title={title} loading={loading}>
+    <Panel title={title} to={to} loading={loading}>
       {loading ? (
         <ul className="flex flex-col gap-1">
           {Array.from({ length: 5 }, (_, index) => (
@@ -78,19 +95,21 @@ function TaskList({
           {tasks.map((task) => {
             const Icon = getIcon(task.icon);
             return (
-              <li
-                key={task.id}
-                data-task-id={task.id}
-                data-project-id={task.projectId}
-              >
+              <li key={task.id}>
                 <Link
                   to={`${projectPath(task.projectId)}?tarea=${task.id}`}
                   className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
                 >
-                  <Icon
-                    className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500"
-                    fill
-                  />
+                  {showPriority ? (
+                    <span className="shrink-0">
+                      <PriorityBadge priority={task.priority} />
+                    </span>
+                  ) : (
+                    <Icon
+                      className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500"
+                      fill
+                    />
+                  )}
                   <span className="min-w-0 truncate text-xs text-neutral-700 dark:text-neutral-200">
                     {task.name}
                   </span>
@@ -112,22 +131,24 @@ function TaskList({
 
 function TaskTable({
   title,
+  to,
   tasks,
   loading,
 }: {
   title: string;
+  to: string;
   tasks: MyTaskRow[];
   loading: boolean;
 }) {
   return (
-    <Panel title={title} loading={loading}>
+    <Panel title={title} to={to} loading={loading}>
       <div className="overflow-x-auto">
         <table className="w-full table-fixed text-left text-xs">
           <thead className="border-b border-neutral-200 text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
             <tr>
               <th className="px-3 py-2">Tarea</th>
               <th className="w-28 px-3 py-2">Proyecto</th>
-              <th className="w-24 px-3 py-2">Estado</th>
+              <th className="w-28 px-3 py-2">Estado</th>
               <th className="w-20 px-3 py-2">Vence</th>
             </tr>
           </thead>
@@ -154,41 +175,40 @@ function TaskTable({
                 </td>
               </tr>
             ) : (
-              tasks.map((task) => {
-                const Icon = getIcon(task.icon);
-                return (
-                  <tr
-                    key={task.id}
-                    data-task-id={task.id}
-                    data-project-id={task.projectId}
-                    className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40"
+              tasks.map((task) => (
+                <tr
+                  key={task.id}
+                  className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40"
+                >
+                  <td className="px-3 py-2">
+                    <Link
+                      to={`${projectPath(task.projectId)}?tarea=${task.id}`}
+                      className="block min-w-0 truncate text-neutral-700 dark:text-neutral-200"
+                    >
+                      {task.name}
+                    </Link>
+                  </td>
+                  <td className="truncate px-3 py-2 text-neutral-500 dark:text-neutral-400">
+                    {task.project}
+                  </td>
+                  <td className="px-3 py-2">
+                    <TaskStateBadge
+                      name={task.state}
+                      icon={task.icon}
+                      color={task.stateColor}
+                    />
+                  </td>
+                  <td
+                    className={`whitespace-nowrap px-3 py-2 tabular-nums ${
+                      task.overdue
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-neutral-400 dark:text-neutral-500"
+                    }`}
                   >
-                    <td className="px-3 py-2">
-                      <Link
-                        to={`${projectPath(task.projectId)}?tarea=${task.id}`}
-                        className="flex min-w-0 items-center gap-2"
-                      >
-                        <Icon
-                          className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500"
-                          fill
-                        />
-                        <span className="min-w-0 truncate text-neutral-700  dark:text-neutral-200">
-                          {task.name}
-                        </span>
-                      </Link>
-                    </td>
-                    <td className="truncate px-3 py-2 text-neutral-500 dark:text-neutral-400">
-                      {task.project}
-                    </td>
-                    <td className="truncate px-3 py-2 text-neutral-500 dark:text-neutral-400">
-                      {task.state}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2 tabular-nums text-neutral-400 dark:text-neutral-500">
-                      {formatDate(task.dueDate)}
-                    </td>
-                  </tr>
-                );
-              })
+                    {formatDate(task.dueDate)}
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>
@@ -198,27 +218,36 @@ function TaskTable({
 }
 
 export default function MyTasksPanels() {
-  const { recent, overdue, today, assigned } = useMyTasksPanels();
+  const { priorities, assigned, recent, todayOverdue } = useMyTasksPanels();
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <TaskList
+        title="Prioridades"
+        to="/mis-tareas/prioridades"
+        tasks={priorities.tasks}
+        loading={priorities.loading}
+        date="dueDate"
+        showPriority
+      />
+      <TaskTable
+        title="Asignados para mí"
+        to="/mis-tareas/asignados-para-mi"
+        tasks={assigned.tasks}
+        loading={assigned.loading}
+      />
+      <TaskList
         title="Recientes"
+        to="/mis-tareas/recientes"
         tasks={recent.tasks}
         loading={recent.loading}
         date="updatedAt"
       />
-      <TaskList
-        title="Con retraso"
-        tasks={overdue.tasks}
-        loading={overdue.loading}
-        date="dueDate"
-      />
-      <TaskTable title="Para hoy" tasks={today.tasks} loading={today.loading} />
       <TaskTable
-        title="Asignadas a mí"
-        tasks={assigned.tasks}
-        loading={assigned.loading}
+        title="Hoy con retraso"
+        to="/mis-tareas/hoy-con-retraso"
+        tasks={todayOverdue.tasks}
+        loading={todayOverdue.loading}
       />
     </div>
   );
