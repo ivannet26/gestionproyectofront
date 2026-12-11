@@ -10,6 +10,7 @@ interface PublicationMetaFieldsProps {
   publication?: Publication;
   catalogs: PublicationCatalogs;
   projectId: string;
+  projectName?: string;
   state: PublicationStateCode;
   onProject: (value: string) => void;
   onState: (value: PublicationStateCode) => void;
@@ -19,6 +20,7 @@ export default function PublicationMetaFields({
   publication,
   catalogs,
   projectId,
+  projectName,
   state,
   onProject,
   onState,
@@ -33,9 +35,9 @@ export default function PublicationMetaFields({
         <span className="text-xs text-neutral-700 dark:text-neutral-100">
           Proyecto
         </span>
-        {publication ? (
+        {publication || projectName ? (
           <span className="rounded-md border border-neutral-200 px-3 py-1.5 text-xs text-neutral-700 dark:border-neutral-800 dark:text-neutral-100">
-            {publication.project.name}
+            {publication?.project.name ?? projectName}
           </span>
         ) : (
           <Select

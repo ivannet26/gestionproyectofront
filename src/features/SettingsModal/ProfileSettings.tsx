@@ -44,7 +44,7 @@ export default function ProfileSettings({ settings }: ProfileSettingsProps) {
 
         <div className="flex items-center justify-between gap-6 py-3">
           <span className="min-w-0 flex-1 text-xs font-medium text-neutral-700 dark:text-neutral-200">
-            Nombre completo
+            Nombres
           </span>
           <div className="w-64 shrink-0">
             <Input
@@ -61,7 +61,7 @@ export default function ProfileSettings({ settings }: ProfileSettingsProps) {
 
         <div className="flex items-center justify-between gap-6 py-3">
           <span className="min-w-0 flex-1 text-xs font-medium text-neutral-700 dark:text-neutral-200">
-            Apellidos completos
+            Apellidos
           </span>
           <div className="w-64 shrink-0">
             <Input

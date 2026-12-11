@@ -28,7 +28,7 @@ export async function updateWorker(
   id: number,
   payload: WorkerUpdateData,
 ): Promise<Worker> {
-  const { data } = await httpClient.put<Worker>(`workers/${id}/`, payload);
+  const { data } = await httpClient.patch<Worker>(`workers/${id}/`, payload);
   return data;
 }
 

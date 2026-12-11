@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import FlagIcon from "../../../../../../../shared/icons/FlagIcon";
 import type { TaskFieldView } from "../types";
-import { priorityTones } from "../../../../../../../shared/priorityTones";
+import {
+  TASK_PRIORITIES,
+  getPriority,
+} from "../../../../../../../shared/components/PriorityBadge/priorityMeta";
 
 export default function TaskPriorityCell({ view }: { view: TaskFieldView }) {
   const { task, onPatch } = view;
@@ -17,7 +20,8 @@ export default function TaskPriorityCell({ view }: { view: TaskFieldView }) {
     return () => document.removeEventListener("mousedown", handle);
   }, [open]);
 
-  const tone = task.priority ? priorityTones[task.priority] : undefined;
+  const hasPriority = task.priority !== null && task.priority !== undefined;
+  const currentPriority = getPriority(task.priority);
 
   return (
     <td className="h-12 p-1">
@@ -28,10 +32,10 @@ export default function TaskPriorityCell({ view }: { view: TaskFieldView }) {
           className="flex h-full w-full items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-neutral-700 hover:border-neutral-300 dark:text-neutral-300 dark:hover:border-neutral-700"
         >
           <FlagIcon
-            className={`size-4 shrink-0 ${tone?.text ?? "text-neutral-400"}`}
+            className={`size-4 shrink-0 ${hasPriority ? currentPriority.textClass : "text-neutral-400"}`}
             fill={true}
           />
-          {tone && <span className="truncate">{tone.texto}</span>}
+          {hasPriority && <span className="truncate">{currentPriority.label}</span>}
         </button>
         {open && (
           <div className="absolute left-0 top-full z-30 mt-1 min-w-36 rounded-md border border-neutral-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
@@ -46,8 +50,8 @@ export default function TaskPriorityCell({ view }: { view: TaskFieldView }) {
               <FlagIcon className="size-4 text-neutral-400" fill={false} />
               <span>Sin prioridad</span>
             </button>
-            {Object.entries(priorityTones).map(([codeStr, item]) => {
-              const code = Number(codeStr);
+            {Object.values(TASK_PRIORITIES).map((item) => {
+              const code = item.code;
               return (
                 <button
                   key={code}
@@ -63,10 +67,10 @@ export default function TaskPriorityCell({ view }: { view: TaskFieldView }) {
                   }`}
                 >
                   <FlagIcon
-                    className={`size-4 shrink-0 ${item.text}`}
+                    className={`size-4 shrink-0 ${item.textClass}`}
                     fill={false}
                   />
-                  <span>{item.texto}</span>
+                  <span>{item.label}</span>
                 </button>
               );
             })}

@@ -1,34 +1,37 @@
 import type { ChangeEvent } from "react";
-
-import ProjectParticipantsPicker from "./ProjectParticipantsPicker";
 import { useCreateProject } from "./useCreateProject";
-import type { ProjectFormProps } from "./types";
+import type { DefaultProjectPermission, ProjectFormProps } from "./types";
 import Form from "../../../../shared/components/Form/Form";
 import Input from "../../../../shared/components/Input/Input";
 import Select from "../../../../shared/components/Select/Select";
+import BuildingIcon from "../../../../shared/icons/BuildingIcon";
+import InfoIcon from "../../../../shared/icons/feedback/InfoIcon";
+import UserPlusIcon from "../../../../shared/icons/user/UserPlusIcon";
 
 export default function ProjectForm({ projectId, onClose }: ProjectFormProps) {
   const {
+    isAdmin,
     name,
     setName,
     description,
     setDescription,
     areaId,
-    handleAreaChange,
-    endDate,
-    setEndDate,
+    setAreaId,
+    defaultPermission,
+    setDefaultPermission,
     areas,
     submitting,
     isEditing,
     handleSubmit,
-    picker,
   } = useCreateProject(projectId, onClose);
+
+  if (!isAdmin) return null;
 
   return (
     <Form
-      title={isEditing ? "Editar proyecto" : "Crear nuevo proyecto"}
+      title={isEditing ? "Editar proyecto" : "Crear proyecto"}
       submitLabel={isEditing ? "Guardar cambios" : "Crear proyecto"}
-      size="lg"
+      size="sm"
       submitting={submitting}
       onClose={onClose}
       onSubmit={handleSubmit}
@@ -36,9 +39,9 @@ export default function ProjectForm({ projectId, onClose }: ProjectFormProps) {
       <div className="col-span-2 grid gap-1.5">
         <label
           htmlFor="project-name"
-          className="text-xs text-neutral-700 dark:text-neutral-100"
+          className="text-xs font-medium text-neutral-700 dark:text-neutral-200"
         >
-          Nombre del proyecto *
+          Nombre
         </label>
         <Input
           id="project-name"
@@ -46,73 +49,87 @@ export default function ProjectForm({ projectId, onClose }: ProjectFormProps) {
           onChange={(e: ChangeEvent<HTMLInputElement>) =>
             setName(e.target.value)
           }
-          placeholder="Ej: Migración Cloud 2026"
+          placeholder="Ej. Migración Cloud 2026"
           required
           autoFocus
         />
       </div>
 
       <div className="col-span-2 grid gap-1.5">
-        <label
-          htmlFor="project-description"
-          className="text-xs text-neutral-700 dark:text-neutral-100"
-        >
-          Descripción
-        </label>
-        <textarea
+        <div className="flex items-center justify-between">
+          <label
+            htmlFor="project-description"
+            className="text-xs font-medium text-neutral-700 dark:text-neutral-200"
+          >
+            Descripción
+          </label>
+        </div>
+        <Input
           id="project-description"
           value={description}
-          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
             setDescription(e.target.value)
           }
-          rows={2}
-          placeholder="Objetivos y alcance del proyecto"
-          className="w-full resize-none rounded-md border border-neutral-200 px-3 py-1.5 text-sm text-neutral-600 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-200 dark:placeholder:text-neutral-500"
+          placeholder="Objetivos o contexto breve"
         />
       </div>
 
-      <div className="grid gap-1.5">
-        <label
-          htmlFor="project-area"
-          className="text-xs text-neutral-700 dark:text-neutral-100"
-        >
-          Área operativa *
-        </label>
-        <Select
-          id="project-area"
-          value={areaId ?? ""}
-          onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-            handleAreaChange(e.target.value ? Number(e.target.value) : null)
-          }
-          required
-        >
-          <option value="">Selecciona un área...</option>
-          {areas.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <div className="col-span-2 grid gap-3 pt-1">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-200">
+            <BuildingIcon className="size-4 text-neutral-500 dark:text-neutral-400" />
+            <label htmlFor="project-area">Área operativa</label>
+            <span
+              title="Define el área organizacional a la que pertenece el proyecto."
+              className="inline-flex items-center text-neutral-400 dark:text-neutral-500"
+            >
+              <InfoIcon className="size-3.5" />
+            </span>
+          </div>
+          <div className="w-40 shrink-0">
+            <Select
+              id="project-area"
+              value={areaId ?? ""}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setAreaId(e.target.value ? Number(e.target.value) : null)
+              }
+              required
+            >
+              <option value="">Seleccionar...</option>
+              {areas.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </div>
 
-      <div className="grid gap-1.5">
-        <label
-          htmlFor="project-end-date"
-          className="text-xs text-neutral-700 dark:text-neutral-100"
-        >
-          Fecha de finalización
-        </label>
-        <Input
-          id="project-end-date"
-          type="date"
-          value={endDate}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setEndDate(e.target.value)
-          }
-        />
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-200">
+            <UserPlusIcon className="size-4 text-neutral-500 dark:text-neutral-400" />
+            <label htmlFor="project-permission">Permiso predeterminado</label>
+            <span
+              title="Establece qué acciones pueden realizar los trabajadores por defecto en este proyecto."
+              className="inline-flex items-center text-neutral-400 dark:text-neutral-500"
+            >
+              <InfoIcon className="size-3.5" />
+            </span>
+          </div>
+          <div className="w-40 shrink-0">
+            <Select
+              id="project-permission"
+              value={defaultPermission}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setDefaultPermission(e.target.value as DefaultProjectPermission)
+              }
+            >
+              <option value="readonly">Solo lectura</option>
+              <option value="contribute">Edición de tareas</option>
+            </Select>
+          </div>
+        </div>
       </div>
-
-      {!isEditing && <ProjectParticipantsPicker picker={picker} />}
     </Form>
   );
 }

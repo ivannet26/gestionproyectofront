@@ -1,34 +1,27 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { ParticipantSource, ParticipantsPickerState } from "./types";
+import type { DefaultProjectPermission } from "./types";
 import { useToast } from "../../../../hooks/useToast";
+import { authService } from "../../../../core/services/authService";
 import { listAreas } from "../../../../core/services/organizationService";
 import {
   createProject,
   getProject,
-  getProjectTeamCandidates,
-  getWorkerCandidates,
-} from "../../../home/services";
-import type {
-  CreateProjectPayload,
-  TeamOption,
-  WorkerCandidate,
-} from "../../../home/types";
-import { updateProject } from "../../../../core/services/projectService";
+  updateProject,
+} from "../../../../core/services/projectService";
 import type { Area } from "../../../../core/interfaces/organization.interface";
+import type { CreateProjectPayload } from "../../../../core/interfaces/task.interface";
 
 export function useCreateProject(projectId?: number, onClose?: () => void) {
+  const isAdmin = authService.isAdmin();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [areaId, setAreaId] = useState<number | null>(null);
-  const [endDate, setEndDate] = useState("");
-  const [participantSource, setParticipantSource] =
-    useState<ParticipantSource>("workers");
-  const [selectedWorkerIds, setSelectedWorkerIds] = useState<number[]>([]);
-  const [selectedTeamIds, setSelectedTeamIds] = useState<number[]>([]);
-  const [workerSearch, setWorkerSearch] = useState("");
+  const [defaultPermission, setDefaultPermission] =
+    useState<DefaultProjectPermission>("readonly");
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -39,25 +32,13 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
   const { data: areas = [] } = useQuery<Area[]>({
     queryKey: ["areas"],
     queryFn: listAreas,
+    enabled: isAdmin,
     select: (data) =>
       Array.isArray(data) ? data.filter((area) => area.active) : [],
   });
 
-  const { data: workerCandidates = [] } = useQuery<WorkerCandidate[]>({
-    queryKey: ["workerCandidates", areaId, workerSearch],
-    queryFn: () => getWorkerCandidates(areaId ? [areaId] : [], workerSearch),
-    enabled: Boolean(areaId) && participantSource === "workers",
-  });
-
-  const { data: teamCandidates = [] } = useQuery<TeamOption[]>({
-    queryKey: ["teamCandidates", areaId],
-    queryFn: () =>
-      areaId ? getProjectTeamCandidates(areaId) : Promise.resolve([]),
-    enabled: Boolean(areaId) && participantSource === "teams",
-  });
-
   useEffect(() => {
-    if (!projectId) return;
+    if (!isAdmin || !projectId) return;
     let active = true;
 
     queryClient
@@ -70,7 +51,11 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
         setName(project.name);
         setDescription(project.description || "");
         setAreaId(project.areas?.[0]?.id ?? null);
-        setEndDate(project.end_date ? project.end_date.slice(0, 10) : "");
+        setDefaultPermission(
+          project.worker_create || project.worker_state
+            ? "contribute"
+            : "readonly",
+        );
       })
       .catch(() => {
         if (!active) return;
@@ -84,32 +69,7 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
     return () => {
       active = false;
     };
-  }, [projectId, queryClient, addToast]);
-
-  const handleAreaChange = (newAreaId: number | null) => {
-    setAreaId(newAreaId);
-    setSelectedWorkerIds([]);
-    setSelectedTeamIds([]);
-    setWorkerSearch("");
-  };
-
-  const handleSourceChange = (newSource: ParticipantSource) => {
-    setParticipantSource(newSource);
-    setSelectedWorkerIds([]);
-    setSelectedTeamIds([]);
-  };
-
-  const toggleWorker = (id: number) => {
-    setSelectedWorkerIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  };
-
-  const toggleTeam = (id: number) => {
-    setSelectedTeamIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  };
+  }, [isAdmin, projectId, queryClient, addToast]);
 
   const saveMutation = useMutation({
     mutationFn: (payload: CreateProjectPayload) => {
@@ -118,7 +78,7 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
           name: payload.name,
           description: payload.description,
           area_ids: payload.area_ids,
-          end_date: payload.end_date,
+          worker_contribute: payload.worker_contribute,
         });
       }
       return createProject(payload);
@@ -149,9 +109,9 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim() || saveMutation.isPending) return;
+    if (!isAdmin || !name.trim() || saveMutation.isPending) return;
 
     if (!areaId) {
       addToast({
@@ -162,51 +122,29 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
       return;
     }
 
-    const hasParticipants =
-      participantSource === "workers"
-        ? selectedWorkerIds.length > 0
-        : selectedTeamIds.length > 0;
-
     saveMutation.mutate({
       name: name.trim(),
       description: description.trim(),
       area_ids: [areaId],
-      end_date: endDate ? endDate : null,
-      mode: hasParticipants ? "assigned" : "available",
-      participant_source: participantSource,
-      worker_ids: participantSource === "workers" ? selectedWorkerIds : [],
-      team_ids: participantSource === "teams" ? selectedTeamIds : [],
-      worker_contribute: false,
+      mode: "available",
+      worker_ids: [],
+      worker_contribute: defaultPermission === "contribute",
     });
   };
 
-  const picker: ParticipantsPickerState = {
-    areaId,
-    source: participantSource,
-    onSourceChange: handleSourceChange,
-    workers: workerCandidates,
-    teams: teamCandidates,
-    selectedWorkerIds,
-    selectedTeamIds,
-    onToggleWorker: toggleWorker,
-    onToggleTeam: toggleTeam,
-    search: workerSearch,
-    onSearchChange: setWorkerSearch,
-  };
-
   return {
+    isAdmin,
     name,
     setName,
     description,
     setDescription,
     areaId,
-    handleAreaChange,
-    endDate,
-    setEndDate,
+    setAreaId,
+    defaultPermission,
+    setDefaultPermission,
     areas,
     submitting: saveMutation.isPending,
     isEditing,
     handleSubmit,
-    picker,
   };
 }

@@ -1,5 +1,4 @@
-﻿import { themeColor, themeIcon } from "../../../utils/themePresentation";
-import { createElement } from "react";
+import { themeColor, themeIcon } from "../../../utils/themePresentation";
 import { useDroppable } from "@dnd-kit/core";
 import type {
   ProjectTaskState,
@@ -8,13 +7,13 @@ import type {
   TaskListGroup,
 } from "../../../types";
 import TaskBoardCard, { type TaskCardView } from "./TaskBoardCard";
-import { getIcon } from "../../../../../shared/icons/icon-catalog";
 import PlusIcon from "../../../../../shared/icons/actions/PlusIcon";
 import FlagIcon from "../../../../../shared/icons/FlagIcon";
 import UserIcon from "../../../../../shared/icons/user/UserIcon";
 import HashIcon from "../../../../../shared/icons/HashIcon";
 import CalendarIcon from "../../../../../shared/icons/CalendarIcon";
-import { priorityTones } from "../../../../../shared/priorityTones";
+import TaskStateBadge from "../../../../../shared/components/TaskStateBadge/TaskStateBadge";
+import { getPriority } from "../../../../../shared/components/PriorityBadge/priorityMeta";
 
 interface TaskBoardColumnProps {
   group: TaskListGroup;
@@ -63,23 +62,17 @@ export default function TaskBoardColumn({
     >
       <header className="flex min-w-0 shrink-0 items-center gap-4 px-1 py-1.5">
         {state ? (
-          <span
-            style={{ backgroundColor: color }}
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-neutral-100"
-          >
-            {createElement(getIcon(themeIcon(state.tema?.icono)), {
-              className: "size-3.5 shrink-0",
-              fill: true,
-            })}
-            <span className="truncate">{group.name}</span>
-          </span>
+          <TaskStateBadge
+            name={group.name}
+            icon={themeIcon(state.tema?.icono)}
+            color={state.tema?.color ?? state.color}
+          />
         ) : (
           <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200">
             <GroupIcon
               className={`size-3.5 shrink-0 ${
                 mode === "priority"
-                  ? (priorityTones[group.priority ?? 0]?.text ??
-                    "text-neutral-500 dark:text-neutral-400")
+                  ? getPriority(group.priority).textClass
                   : ""
               }`}
               fill={mode === "priority"}

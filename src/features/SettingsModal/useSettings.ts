@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { SessionProfileUpdatePayload } from "../../core/interfaces/auth.interface";
 import type { MySpecialty } from "../../core/interfaces/worker.interface";
 import { useTheme } from "../../hooks/useTheme";
 import { useAccentColor } from "../../hooks/useAccentColor";
@@ -68,11 +69,12 @@ export function useSettings() {
     (item) => !specialties.some((mine) => mine.id === item.id),
   );
 
-  const nameParts = (profile?.name ?? "").trim().split(/\s+/u);
-  const currentFirstName = firstNameTouched ? firstName : (nameParts[0] ?? "");
+  const currentFirstName = firstNameTouched
+    ? firstName
+    : (profile?.first_names ?? "");
   const currentLastName = lastNameTouched
     ? lastName
-    : nameParts.slice(1).join(" ");
+    : (profile?.last_names ?? "");
   const currentEmail = emailTouched ? email : (profile?.email ?? "");
   const currentWeeklyHours = weeklyHoursTouched
     ? weeklyHours
@@ -110,86 +112,86 @@ export function useSettings() {
     },
   });
 
-  async function saveFirstName() {
-    if (!firstNameTouched) return;
+  async function saveProfilePatch(
+    payload: SessionProfileUpdatePayload,
+    onSuccess: () => void,
+    successToast?: { title: string; message: string },
+  ) {
     try {
-      await updateSessionProfile({ first_names: currentFirstName.trim() });
-      await queryClient.invalidateQueries({ queryKey: ["sessionProfile"] });
-      setFirstNameTouched(false);
-    } catch {
+      const updated = await updateSessionProfile(payload);
+      queryClient.setQueryData(["sessionProfile"], updated);
+      onSuccess();
+      if (successToast) {
+        addToast({ icon: "success", ...successToast });
+      }
+    } catch (error) {
       addToast({
         icon: "error",
         title: "No se pudo guardar",
-        message: "Revisa los datos e inténtalo de nuevo.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Revisa los datos e inténtalo de nuevo.",
       });
     }
+  }
+
+  async function saveFirstName() {
+    if (!firstNameTouched) return;
+    const trimmed = currentFirstName.trim();
+    if (!trimmed || trimmed === (profile?.first_names ?? "")) {
+      setFirstNameTouched(false);
+      return;
+    }
+    await saveProfilePatch({ first_names: trimmed }, () =>
+      setFirstNameTouched(false),
+    );
   }
 
   async function saveLastName() {
     if (!lastNameTouched) return;
-    try {
-      await updateSessionProfile({ last_names: currentLastName.trim() });
-      await queryClient.invalidateQueries({ queryKey: ["sessionProfile"] });
+    const trimmed = currentLastName.trim();
+    if (trimmed === (profile?.last_names ?? "")) {
       setLastNameTouched(false);
-    } catch {
-      addToast({
-        icon: "error",
-        title: "No se pudo guardar",
-        message: "Revisa los datos e inténtalo de nuevo.",
-      });
+      return;
     }
+    await saveProfilePatch({ last_names: trimmed }, () =>
+      setLastNameTouched(false),
+    );
   }
 
   async function saveEmail() {
     if (!emailTouched) return;
-    try {
-      await updateSessionProfile({ email: currentEmail.trim() });
-      await queryClient.invalidateQueries({ queryKey: ["sessionProfile"] });
+    const trimmed = currentEmail.trim().toLowerCase();
+    if (!trimmed || trimmed === (profile?.email ?? "")) {
       setEmailTouched(false);
-    } catch {
-      addToast({
-        icon: "error",
-        title: "No se pudo guardar",
-        message: "Revisa los datos e inténtalo de nuevo.",
-      });
+      return;
     }
+    await saveProfilePatch({ email: trimmed }, () => setEmailTouched(false));
   }
 
   async function saveWeeklyHours() {
     if (!weeklyHoursTouched) return;
-    try {
-      await updateSessionProfile({
-        weekly_hours: currentWeeklyHours.trim() || undefined,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["sessionProfile"] });
+    const trimmed = currentWeeklyHours.trim();
+    if (!trimmed || trimmed === (profile?.weekly_hours ?? "")) {
       setWeeklyHoursTouched(false);
-    } catch {
-      addToast({
-        icon: "error",
-        title: "No se pudo guardar",
-        message: "Revisa los datos e inténtalo de nuevo.",
-      });
+      return;
     }
+    await saveProfilePatch({ weekly_hours: trimmed }, () =>
+      setWeeklyHoursTouched(false),
+    );
   }
 
   async function savePassword() {
     if (!password) return;
-    try {
-      await updateSessionProfile({ password });
-      await queryClient.invalidateQueries({ queryKey: ["sessionProfile"] });
-      setPassword("");
-      addToast({
-        icon: "success",
+    await saveProfilePatch(
+      { password },
+      () => setPassword(""),
+      {
         title: "Contraseña actualizada",
         message: "Los cambios se guardaron.",
-      });
-    } catch {
-      addToast({
-        icon: "error",
-        title: "No se pudo guardar",
-        message: "Revisa los datos e inténtalo de nuevo.",
-      });
-    }
+      },
+    );
   }
 
   return {

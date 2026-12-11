@@ -67,12 +67,53 @@ export async function getMyTasksPage(query: {
   return data;
 }
 
+<<<<<<< HEAD
 export async function getMyPriorities(): Promise<TaskItem[]> {
   const all: TaskItem[] = [];
   let cursor: string | undefined;
 
   do {
     const data = await getMyTasksPage({ primary_priorities: true, page_size: 50, cursor });
+=======
+export async function getMyPriorities(query: {
+  priority?: string;
+  limit?: number;
+} = {}): Promise<{ tasks: TaskItem[] }> {
+  const params = new URLSearchParams();
+  if (query.priority) params.set("priority", query.priority);
+  if (query.limit !== undefined) params.set("limit", String(query.limit));
+  const qs = params.toString();
+  const { data } = await httpClient.get<{ tasks: TaskItem[] }>(
+    `my-work/priorities/${qs ? `?${qs}` : ""}`,
+  );
+  return data;
+}
+
+export async function getMyRecentTasks(query: {
+  limit?: number;
+} = {}): Promise<{ tasks: TaskItem[] }> {
+  const params = new URLSearchParams();
+  if (query.limit !== undefined) params.set("limit", String(query.limit));
+  const qs = params.toString();
+  const { data } = await httpClient.get<{ tasks: TaskItem[] }>(
+    `my-work/recent/${qs ? `?${qs}` : ""}`,
+  );
+  return data;
+}
+
+export async function getAllMyTasks(query: {
+  project_id?: number;
+  priority?: number;
+  state_category?: string;
+  due?: string;
+  search?: string;
+} = {}): Promise<TaskItem[]> {
+  const all: TaskItem[] = [];
+  let cursor: string | undefined;
+
+  for (let page = 0; page < 20; page++) {
+    const data = await getMyTasksPage(cursor ? { ...query, cursor } : query);
+>>>>>>> produccion
     all.push(...data.results);
     cursor = data.next_cursor ?? undefined;
   } while (cursor);

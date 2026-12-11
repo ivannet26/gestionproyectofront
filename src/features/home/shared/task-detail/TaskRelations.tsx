@@ -1,20 +1,21 @@
-import DependencyConversion from "./DependencyConversion";
-import DependencyTypeSelect from "../task-fields/DependencyTypeSelect";
 import { useEffect, useId, useRef, useState } from "react";
+import TaskStateBadge from "../../../../shared/components/TaskStateBadge/TaskStateBadge";
+import RelationIcon from "../../../../shared/icons/RelationIcon";
+import {
+  useRelationMutation,
+  useRelationPicker,
+} from "../../hooks/useTaskRelations";
 import type {
+  DependencyType,
   RelationKind,
   Task,
   TaskIdentity,
   TaskPage,
   TaskRelation,
 } from "../../types";
+import DependencyTypeSelect from "../task-fields/DependencyTypeSelect";
 import TaskProperty from "../task-fields/TaskProperty";
-import RelationIcon from "../../../../shared/icons/RelationIcon";
-import { StateLabel } from "../TaskCell";
-import {
-  useRelationMutation,
-  useRelationPicker,
-} from "../../hooks/useTaskRelations";
+import DependencyConversion from "./DependencyConversion";
 
 const labels: Record<RelationKind, string> = {
   blocks: "Esta tarea bloquea...",
@@ -22,7 +23,7 @@ const labels: Record<RelationKind, string> = {
   custom: "Nueva relación personalizada",
 };
 const button =
-  "cursor-pointer rounded-md px-3 py-2 text-left text-xs text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800";
+  "rounded-md px-3 py-2 text-left text-xs text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800";
 
 function RelationPicker({
   target,
@@ -38,7 +39,7 @@ function RelationPicker({
     kind: RelationKind,
     otherId: number,
     name: string,
-    type?: import("../../types").DependencyType,
+    type?: DependencyType,
   ) => Promise<boolean>;
   busy: boolean;
   error: string;
@@ -77,9 +78,6 @@ function RelationPicker({
           />
         </>
       )}
-      <label className="sr-only" htmlFor={`${id}-search`}>
-        Buscar tareas
-      </label>
       <input
         ref={search}
         id={`${id}-search`}
@@ -103,19 +101,19 @@ function RelationPicker({
           }
         }}
       />
-      <h3 className="m-0 text-xs font-medium text-neutral-600 dark:text-neutral-300">
+      <p className="m-0 text-xs font-medium text-neutral-600 dark:text-neutral-300">
         Tareas recientes
-      </h3>
+      </p>
       <p className="m-0 text-xs text-neutral-600 dark:text-neutral-300">
         Más recientes primero. Selecciona una tarea para crear el vínculo.
       </p>
-      {picker.searching && <p role="status">Cargando tareas…</p>}
+      {picker.searching && <p>Cargando tareas…</p>}
       {(error || picker.results.error) && (
-        <p role="alert" className="m-0 text-xs text-red-700 dark:text-red-400">
+        <p className="m-0 text-xs text-red-700 dark:text-red-400">
           {error || picker.results.error}{" "}
           <button
             type="button"
-            className="cursor-pointer underline"
+            className="underline"
             onClick={() => {
               void picker.results.refresh();
             }}
@@ -168,7 +166,6 @@ function RelationPicker({
                   ? !picker.name.trim()
                   : !picker.dependencyType)
               }
-              aria-label={`Vincular ${task.name}`}
               className={`${button} flex w-full items-center gap-2 disabled:opacity-50`}
               onClick={() => {
                 void onLink(
@@ -181,13 +178,13 @@ function RelationPicker({
                 });
               }}
             >
-              <StateLabel
-                code={task.state_code}
-                name={task.state_name}
-                category={task.state_category}
-                color={task.state_color}
-                tema={task.state_tema}
-              />
+              {task.state_name && (
+                <TaskStateBadge
+                  name={task.state_name}
+                  icon={task.state_tema?.icono}
+                  color={task.state_tema?.color ?? task.state_color}
+                />
+              )}
               <span className="min-w-0 truncate">{task.name}</span>
             </button>
           ))}
@@ -223,7 +220,7 @@ function RelationChooser({
   if (mutation.uncertain)
     return (
       <div className="grid gap-2 text-xs">
-        <p role="status">
+        <p>
           Resultado sin confirmar. Consulta las relaciones antes de otra
           operación; no se repetirá el envío.
         </p>
@@ -279,9 +276,7 @@ export default function TaskRelations({
   loadMore,
   onChanged,
   onNavigate,
-  focusOnOpen = false,
 }: {
-  focusOnOpen?: boolean;
   target: TaskIdentity;
   task: Task;
   page: TaskPage<TaskRelation> | null;
@@ -293,25 +288,11 @@ export default function TaskRelations({
   onChanged: (otherId: number) => Promise<void>;
   onNavigate: (target: TaskIdentity) => void;
 }) {
-  const section = useRef<HTMLElement>(null),
-    focused = useRef(false);
-  useEffect(() => {
-    if (focusOnOpen && !loading && !focused.current) {
-      focused.current = true;
-      section.current?.scrollIntoView({ block: "nearest" });
-      section.current?.focus({ preventScroll: true });
-    }
-  }, [focusOnOpen, loading]);
   const [removing, setRemoving] = useState<string | null>(null);
   const mutation = useRelationMutation(target, onChanged);
   const id = useId();
   return (
-    <section
-      ref={section}
-      tabIndex={focusOnOpen ? -1 : undefined}
-      aria-label="Relaciones"
-      className="mt-6 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2"
-    >
+    <section className="mt-6 min-w-0">
       <TaskProperty
         appearance="detail"
         id={id}
@@ -339,15 +320,12 @@ export default function TaskRelations({
         )}
       </TaskProperty>
       {loading && (
-        <p
-          role="status"
-          className="text-xs text-neutral-600 dark:text-neutral-300"
-        >
+        <p className="text-xs text-neutral-600 dark:text-neutral-300">
           Cargando relaciones…
         </p>
       )}
       {mutation.uncertain && (
-        <p role="status" className="text-xs">
+        <p className="text-xs">
           Resultado sin confirmar; no se repetirá el envío.{" "}
           <button
             type="button"
@@ -364,11 +342,11 @@ export default function TaskRelations({
         </p>
       )}
       {(error || mutation.error) && (
-        <p role="alert" className="text-xs text-red-700 dark:text-red-400">
+        <p className="text-xs text-red-700 dark:text-red-400">
           {error || mutation.error}{" "}
           <button
             type="button"
-            className="cursor-pointer underline"
+            className="underline"
             onClick={retry}
           >
             Reintentar
@@ -378,7 +356,7 @@ export default function TaskRelations({
       <ul className="m-0 list-none p-0">
         {page?.items.map((relation) => (
           <li
-            key={relation.id} data-task-id={relation.target_id} data-project-id={target.projectId}
+            key={relation.id}
             className="flex min-w-0 flex-wrap items-center gap-2 border-b border-neutral-200 dark:border-neutral-700 py-2 text-xs"
           >
             <span className="text-neutral-600 dark:text-neutral-300">
@@ -390,7 +368,7 @@ export default function TaskRelations({
             </span>
             <button
               type="button"
-              className="min-w-0 flex-1 cursor-pointer break-words rounded-md px-1 py-1 text-left text-neutral-700 dark:text-neutral-100 "
+              className="min-w-0 flex-1 break-words rounded-md px-1 py-1 text-left text-neutral-700 dark:text-neutral-100"
               onClick={() =>
                 onNavigate({
                   projectId: target.projectId,

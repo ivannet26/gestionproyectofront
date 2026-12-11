@@ -12,6 +12,7 @@
 
   body {
     font-family: "Source Sans 3", sans-serif;
+    @apply leading-none;
   }
   button,
   [role="button"],
@@ -71,7 +72,8 @@
   }
 
   .badge {
-    @apply flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100;
+    @apply flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm leading-4 text-neutral-500 
+    hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100;
   }
 
   .sidebar-item {

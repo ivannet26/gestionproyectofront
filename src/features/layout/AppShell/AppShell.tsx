@@ -61,6 +61,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
             {isMenuLoading ? (
               <GlobalLoading show />
             ) : (
+<<<<<<< HEAD
               <>
                 <QuickTasks key={user.id} userId={user.id} admin={user.role === "ADMINISTRADOR"} />
                 <div className="flex min-h-0 min-w-0 flex-1">
@@ -74,12 +75,21 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
                       canManage={canViewAdmin}
                     />
                   )}
+=======
+              <div className="flex min-h-0 min-w-0 flex-1">
+                {isNavOpen && (
+                  <SectionNav
+                    activeModule={activeModule}
+                    pathname={pathname}
+                    canManage={canViewAdmin}
+                  />
+                )}
+>>>>>>> produccion
 
-                  <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-3 pb-1">
-                    <AppRoutes canManage={canViewAdmin} />
-                  </main>
-                </div>
-              </>
+                <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-3 pb-1">
+                  <AppRoutes canManage={canViewAdmin} />
+                </main>
+              </div>
             )}
           </div>
         </div>

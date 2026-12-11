@@ -3,26 +3,41 @@ export interface SessionArea {
   name: string;
 }
 
+export interface SessionPermissions {
+  manage_accounts: boolean;
+  manage_projects?: boolean;
+  supervise_projects?: boolean;
+}
+
 export interface SessionUser {
   id: number;
   name: string;
   role: string;
   areas: SessionArea[];
   all_areas: boolean;
-  permissions: { manage_accounts: boolean };
+  permissions: SessionPermissions;
 }
 
 export interface SessionProfile {
   id: number;
   name: string;
-  first_names?: string;
-  last_names?: string;
+  first_names: string;
+  last_names: string;
   email: string;
   role: string;
+  weekly_hours: string;
+  area_id: number | null;
+  all_areas: boolean;
+  areas: SessionArea[];
+  permissions: SessionPermissions;
+}
+
+export interface SessionProfileUpdatePayload {
+  first_names?: string;
+  last_names?: string;
+  email?: string;
   weekly_hours?: string;
-  area_id?: number | null;
-  all_areas?: boolean;
-  areas?: SessionArea[];
+  password?: string;
 }
 
 export interface Account {

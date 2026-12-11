@@ -65,6 +65,6 @@ export function useProjectsByArea() {
     groups,
     projects: flat,
     grouped: showAllAreas,
-    isLoading: projectsLoading || (showAllAreas && areasLoading),
+    isLoading: projectsLoading || areasLoading,
   };
 }

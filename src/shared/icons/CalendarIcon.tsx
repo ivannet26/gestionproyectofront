@@ -8,14 +8,15 @@ function CalendarIcon({ className, fill = false }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
       className={className}
     >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <rect x="4" y="5" width="16" height="16" rx="2" />
-      <path d="M8 3v4m8-4v4M4 11h16m-11 4h1m3 0h1" />
+      <path d="M16 2v3" />
+      <path d="M21 15V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10v-5a1 1 0 0 1 1-1za2.4 2.4 0 0 1-.706 1.706l-3.588 3.588A2.4 2.4 0 0 1 15 21" />
+      <path d="M3 9h18" />
+      <path d="M8 2v3" />
     </svg>
   );
 }

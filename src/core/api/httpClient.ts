@@ -14,7 +14,10 @@ declare module "axios" {
   }
 }
 
-const apiBase = import.meta.env.DEV ? "" : import.meta.env.VITE_API_URL;
+const apiBase =
+  import.meta.env.DEV
+    ? ""
+    : (import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL);
 const READ_METHODS = ["get", "head", "options"];
 
 let accessToken: string | null = null;
@@ -107,6 +110,10 @@ export function subscribeSession(
 function publishUser(user: SessionUser | null): void {
   currentUser = user;
   userListeners.forEach((listener) => listener(user));
+}
+
+export function updateSessionUser(user: SessionUser): void {
+  publishUser(user);
 }
 
 function sharedRead<T>(key: string, load: () => Promise<T>): Promise<T> {

@@ -74,7 +74,7 @@ export default function TaskNameCell({
             {task.labels.slice(0, 2).map((label) => (
               <span
                 key={label.id}
-                className={`max-w-20 truncate rounded px-1.5 py-0.5 text-xs font-medium lowercase ${tagColor(label.name)}`}
+                className={`max-w-20 truncate rounded-full px-1.5 py-0.5 text-xs font-medium lowercase ${tagColor(label.name)}`}
               >
                 {label.name}
               </span>

@@ -1,4 +1,4 @@
-﻿import { getIcon } from "../../../shared/icons/icon-catalog";
+import { getIcon } from "../../../shared/icons/icon-catalog";
 import { createElement, useId, useRef, useState } from "react";
 import type { ComponentType } from "react";
 import Avatar from "../../../shared/components/Avatar/Avatar";
@@ -19,7 +19,7 @@ import {
 import { taskAssignees } from "../utils/taskAssignees";
 import { tagColor } from "../../../utils/tagColor";
 import PriorityOptions from "./task-fields/PriorityOptions";
-import { priorityTones } from "../../../shared/priorityTones";
+import { getPriority } from "../../../shared/components/PriorityBadge/priorityMeta";
 import { isBeforeTaskCreation, taskCreationDay } from "./task-fields/taskDates";
 import HashIcon from "../../../shared/icons/HashIcon";
 import TaskDateValue from "./task-fields/TaskDateValue";
@@ -178,18 +178,14 @@ export function PriorityLabel({
   priority?: number | null;
   name: string;
 }) {
-  const tone = priority ? priorityTones[priority] : undefined;
+  const meta = priority ? getPriority(priority) : null;
   return (
     <span className={styles.priority} data-priority={priority}>
       <FlagIcon
-        className={`size-4 shrink-0 ${tone?.text ?? "text-neutral-400"}`}
+        className={`size-4 shrink-0 ${meta?.textClass ?? "text-neutral-400"}`}
         fill={false}
       />
-      {tone ? (
-        <span className="truncate">{tone.texto}</span>
-      ) : (
-        <span className="truncate">{name}</span>
-      )}
+      <span className="truncate">{meta ? meta.label : name}</span>
     </span>
   );
 }

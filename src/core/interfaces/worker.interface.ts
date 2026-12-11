@@ -1,5 +1,6 @@
 export interface WorkerSpecialty {
-  specialty: number;
+  id: number;
+  name?: string;
   level: number;
 }
 
@@ -17,14 +18,14 @@ export interface Worker {
 }
 
 export interface WorkerUpdateData {
-  code: string;
-  first_names: string;
-  last_names: string;
-  email: string;
-  area: number | null;
-  all_areas: boolean;
-  weekly_hours: string;
-  active: boolean;
+  code?: string;
+  first_names?: string;
+  last_names?: string;
+  email?: string;
+  area?: number | null;
+  all_areas?: boolean;
+  weekly_hours?: string;
+  active?: boolean;
 }
 
 export interface WorkerFilters {

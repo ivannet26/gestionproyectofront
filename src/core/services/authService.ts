@@ -6,6 +6,7 @@ import {
   sessionKey,
   startSession,
   subscribeSession,
+  updateSessionUser,
 } from "../api/httpClient";
 import type {
   Account,
@@ -16,6 +17,7 @@ import type {
   PasswordPayload,
   RecoveryRequest,
   SessionProfile,
+  SessionProfileUpdatePayload,
   SessionUser,
 } from "../interfaces/auth.interface";
 
@@ -75,17 +77,11 @@ export async function getSessionProfile(): Promise<SessionProfile> {
   return data;
 }
 
-export async function updateSessionProfile(payload: {
-  first_names?: string;
-  last_names?: string;
-  email?: string;
-  password?: string;
-  weekly_hours?: string;
-  area_id?: number | null;
-  all_areas?: boolean;
-  areas?: number[];
-}): Promise<SessionProfile> {
+export async function updateSessionProfile(
+  payload: SessionProfileUpdatePayload,
+): Promise<SessionProfile> {
   const { data } = await httpClient.patch<SessionProfile>("auth/me/", payload);
+  updateSessionUser(data);
   return data;
 }
 
@@ -169,7 +165,7 @@ export async function listRecoveryRequests(): Promise<RecoveryRequest[]> {
 
 export async function issueReset(requestId: number): Promise<DetailResult> {
   const { data } = await httpClient.post<DetailResult>(
-    `auth/admin/recovery-requests/${requestId}/issue-reset/`,
+    `auth/admin/recovery-requests/${requestId}/issue/`,
   );
   return data;
 }
