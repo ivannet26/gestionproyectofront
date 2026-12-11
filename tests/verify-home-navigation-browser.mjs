@@ -14,9 +14,7 @@ async function login(role) {
   await page.getByLabel("Correo electrónico").fill(fixture[role].email);
   await page.getByLabel("Contraseña", { exact: true }).fill(fixture[role].password);
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
-  await page.getByRole("link", { name: "Dashboard general" }).waitFor();
-  const order = await page.getByText(/^(Dashboard general|Nueva tarea)$/).allTextContents();
-  assert.ok(order.indexOf("Dashboard general") < order.indexOf("Nueva tarea"));
+  await page.getByRole("link", { name: "Ver publicaciones", exact: true }).waitFor();
   return page;
 }
 
@@ -44,7 +42,7 @@ try {
   await worker.getByRole("button", { name: /proyecto (de|como) favorito/ }).waitFor();
   await worker.getByRole("link", { name: "Ver publicaciones", exact: true }).click();
   await worker.reload();
-  await worker.getByRole("link", { name: "Dashboard general" }).waitFor();
+  assert.equal(await worker.getByRole("link", { name: "Dashboard general" }).count(), 0);
   await logo.click();
   await worker.waitForURL("**" + remembered);
 

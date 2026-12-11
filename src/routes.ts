@@ -69,14 +69,6 @@ export const appModules: NavModule[] = [
     path: "/",
     subRoutes: [
       {
-        title: "Dashboard general",
-        path: dashboardPath,
-        Icon: ActivityIcon,
-        Component: lazy(
-          () => import("./features/home/views/Dashboard/DashboardPage"),
-        ),
-      },
-      {
         title: "Ver publicaciones",
         path: "/publicaciones",
         Icon: FileIcon,
@@ -174,6 +166,14 @@ export const appModules: NavModule[] = [
     path: "/organizaciones/estructura",
     requiresAdmin: true,
     subRoutes: [
+      {
+        title: "Dashboard general",
+        path: dashboardPath,
+        Icon: ActivityIcon,
+        Component: lazy(
+          () => import("./features/home/views/Dashboard/DashboardPage"),
+        ),
+      },
       {
         title: "Crear proyecto",
         path: "/organizaciones/estructura?modal=proyecto",

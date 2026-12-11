@@ -157,23 +157,13 @@ export function useQuickTasks(userId: number) {
       (i) => i.project_id === target?.projectId && i.task_id === target?.taskId,
     );
 
-  function offerUndo(receipt: Receipt, action: "delete" | "unschedule") {
+  function offerUndo(receipt: Receipt) {
     if (!target) return;
-    if (action === "delete") {
-      window.dispatchEvent(
-        new CustomEvent("gm:task-archived", {
-          detail: { projectId: target.projectId, taskId: target.taskId },
-        }),
-      );
-      client.setQueryData<Task[]>(["tasks", target.projectId], (tasks) =>
-        tasks?.filter((t) => t.id !== target.taskId),
-      );
-    }
     if (receipt.undone || !receipt.remaining_ms) return;
     const notice = {
       ...receipt,
       target,
-      label: action === "delete" ? "Tarea eliminada" : "Tarea desprogramada",
+      label: "Tarea desprogramada",
       deadline: Date.now() + receipt.remaining_ms,
     };
     setNotices((current) => [

@@ -19,8 +19,6 @@ interface DashboardQueue {
     project_id: number;
     name: string;
     due_date: string | null;
-    due_time: string | null;
-    calendar_precision: "day" | "hour" | null;
   }[];
 }
 

@@ -15,8 +15,11 @@ export function useProjectsByArea() {
   const { user, isAdmin } = useAuth();
   const { projects: allProjects, isLoading: projectsLoading } = useProjects();
   const projects = useMemo(
-    () => allProjects.filter((project) => project.sidebar_assigned),
-    [allProjects],
+    () =>
+      isAdmin
+        ? allProjects
+        : allProjects.filter((project) => project.sidebar_assigned),
+    [allProjects, isAdmin],
   );
   const showAllAreas = isAdmin || Boolean(user?.all_areas);
 

@@ -2,7 +2,6 @@ import StarIcon from "../../../shared/icons/StarIcon";
 import EditIcon from "../../../shared/icons/actions/EditIcon";
 import RelationIcon from "../../../shared/icons/RelationIcon";
 import CalendarIcon from "../../../shared/icons/CalendarIcon";
-import TrashIcon from "../../../shared/icons/actions/TrashIcon";
 
 const item =
   "flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-neutral-100 disabled:cursor-default disabled:opacity-45 dark:hover:bg-neutral-800";
@@ -10,7 +9,7 @@ const field =
   "w-full rounded border border-neutral-300 bg-transparent px-2 py-1.5 dark:border-neutral-600";
 import { useQuickTaskDialog, type DialogActions } from "./useQuickTaskDialog";
 export default function QuickTaskDialog(props: DialogActions) {
-  const { admin, favorite, onClose } = props;
+  const { favorite, onClose } = props;
   const {
     panel,
     title,
@@ -96,14 +95,6 @@ export default function QuickTaskDialog(props: DialogActions) {
             <CalendarIcon className="size-4" />
             Desprogramar
           </button>
-          <button
-            className={item + " text-red-700 dark:text-red-300"}
-            disabled={!admin || !task?.permissions.edit}
-            onClick={() => setMode("delete")}
-          >
-            <TrashIcon className="size-4" />
-            Eliminar
-          </button>
         </fieldset>
       )}
       {mode === "relations" && (
@@ -185,7 +176,7 @@ export default function QuickTaskDialog(props: DialogActions) {
           </div>
         </fieldset>
       )}
-      {["rename", "delete", "unschedule"].includes(mode) && task && (
+      {["rename", "unschedule"].includes(mode) && task && (
         <form
           className="grid gap-2 p-2"
           onSubmit={(e) => {
@@ -215,11 +206,7 @@ export default function QuickTaskDialog(props: DialogActions) {
               className="rounded bg-neutral-700 px-2 py-1 text-neutral-100 disabled:opacity-50"
               disabled={busy || (mode === "rename" && !name.trim())}
             >
-              {mode === "rename"
-                ? "Guardar"
-                : mode === "delete"
-                  ? "Eliminar"
-                  : "Desprogramar"}
+              {mode === "rename" ? "Guardar" : "Desprogramar"}
             </button>
           </div>
         </form>

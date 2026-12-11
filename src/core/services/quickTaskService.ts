@@ -31,7 +31,7 @@ export async function relationOptions(task: TaskIdentity) {
 }
 export async function taskOperation(
   task: TaskIdentity,
-  action: "delete" | "unschedule",
+  action: "unschedule",
   revision: string,
   key: string,
 ) {

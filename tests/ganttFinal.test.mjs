@@ -168,7 +168,7 @@ test("resize snaps the edited endpoint while preserving its opposite; inverse ra
     );
   }
 });
-test("programming normalizes reverse gestures with hourly Day precision and calendar-day macro precision", () => {
+test("programming normalizes reverse gestures with calendar-day precision", () => {
   for (const unit of ["year", "quarter", "month", "week", "day"]) {
     const s = state(unit);
     const a = geometry.datePosition(viewport.ganttDay("2024-02-29"), s),
@@ -177,15 +177,9 @@ test("programming normalizes reverse gestures with hourly Day precision and cale
       back = JSON.parse(JSON.stringify(snap.programRange(b, a, s)));
     assert.deepEqual(forward, back);
     const same = snap.programRange(a, a, s);
-    if (unit === "day") {
-      assert.equal(forward.schedule.precision, "hour");
-      assert.ok(Date.parse(forward.schedule.end) > Date.parse(forward.schedule.start));
-      assert.equal(Date.parse(same.schedule.end) - Date.parse(same.schedule.start), 3600000);
-    } else {
-      assert.ok(forward.start_date <= forward.due_date);
-      assert.equal(same.start_date, same.due_date);
-      assert.equal(same.start_date, "2024-02-29");
-    }
+    assert.ok(forward.start_date <= forward.due_date);
+    assert.equal(same.start_date, same.due_date);
+    assert.equal(same.start_date, "2024-02-29");
   }
 });
 

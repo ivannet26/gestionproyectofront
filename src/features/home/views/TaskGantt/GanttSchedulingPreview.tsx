@@ -1,5 +1,4 @@
 import GanttRangeHint from "./GanttRangeHint";
-import { scheduleLabel } from "../../utils/taskSchedule";
 import { ganttRangeLabel } from "./ganttRangeLabel";
 import type { useGanttScheduling } from "./useGanttScheduling";
 export default function GanttSchedulingPreview({
@@ -20,12 +19,10 @@ export default function GanttSchedulingPreview({
       }} />
       <GanttRangeHint x={preview.x} y={preview.y - (dragging ? 17 : 10)} width={width}>
         {dragging && preview.proposal
-          ? preview.proposal.schedule
-            ? scheduleLabel({ schedule: preview.proposal.schedule })
-            : ganttRangeLabel(
-                preview.proposal.start_date,
-                preview.proposal.due_date,
-              )
+          ? ganttRangeLabel(
+              preview.proposal.start_date,
+              preview.proposal.due_date,
+            )
           : "Arrastra para programar un intervalo"}
       </GanttRangeHint>
     </div>

@@ -13,7 +13,6 @@ export function constrainGanttProgramming(
 ): Proposal | null {
   const window = toGanttWindow({ ...task, ...proposal });
   if (!window.start || !window.end) return null;
-  const hourly = Boolean(proposal.schedule);
   const startOf = (row: Task & {start_date: string}) =>
     row.schedule?.precision === "hour"
       ? new Date(row.schedule.start)
@@ -47,26 +46,23 @@ export function constrainGanttProgramming(
         ),
       )
     : -Infinity;
-  if (!hourly) {
-    const floor = (value: number) =>
-      Number(getUnitStart("day", new Date(value)));
-    const ceil = (value: number) =>
-      value === floor(value)
-        ? value
-        : Number(getAdder("day")(new Date(floor(value)), 1));
-    if (Number.isFinite(minimum)) minimum = ceil(minimum);
-    if (Number.isFinite(maximum)) maximum = floor(maximum);
-    if (Number.isFinite(latestStart)) latestStart = floor(latestStart);
-    if (Number.isFinite(earliestEnd)) earliestEnd = ceil(earliestEnd);
-  }
+  const floor = (value: number) =>
+    Number(getUnitStart("day", new Date(value)));
+  const ceil = (value: number) =>
+    value === floor(value)
+      ? value
+      : Number(getAdder("day")(new Date(floor(value)), 1));
+  if (Number.isFinite(minimum)) minimum = ceil(minimum);
+  if (Number.isFinite(maximum)) maximum = floor(maximum);
+  if (Number.isFinite(latestStart)) latestStart = floor(latestStart);
+  if (Number.isFinite(earliestEnd)) earliestEnd = ceil(earliestEnd);
   let start = Math.min(Math.max(Number(window.start), minimum), latestStart);
   let end = Math.max(Math.min(Number(window.end), maximum), earliestEnd);
-  const unit = hourly ? "hour" : "day";
-  if (end < Number(getAdder(unit)(new Date(start), 1))) {
-    end = Number(getAdder(unit)(new Date(start), 1));
+  if (end < Number(getAdder("day")(new Date(start), 1))) {
+    end = Number(getAdder("day")(new Date(start), 1));
     if (end > maximum) {
       end = maximum;
-      start = Number(getAdder(unit)(new Date(end), -1));
+      start = Number(getAdder("day")(new Date(end), -1));
     }
   }
   if (
@@ -82,13 +78,5 @@ export function constrainGanttProgramming(
     start: new Date(start),
     end: new Date(end),
   });
-  if (hourly && result.schedule)
-    return {
-      schedule: {
-        ...result.schedule,
-        precision: "hour",
-        end: result.schedule.end!,
-      },
-    };
   return result.start_date && result.due_date ? {start_date: result.start_date, due_date: result.due_date} : null;
 }

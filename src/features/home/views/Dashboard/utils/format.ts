@@ -18,13 +18,6 @@ export function dateLabel(date: string) {
   return shortDate.format(new Date(date + "T00:00:00Z"));
 }
 
-export function deadlineLabel(date: string, time: string | null, precision: string | null) {
-  if (precision !== "hour" || !time) return dateLabel(date);
-  const end = new Date(date + "T00:00:00Z");
-  if (time.startsWith("00:00")) end.setUTCDate(end.getUTCDate() + 1);
-  return `${shortDate.format(end)}, ${time.slice(0, 5)}`;
-}
-
 export function readFilters(params: URLSearchParams, now = new Date()) {
   const selected = Number(params.get("dias"));
   const days = [7, 30, 90, 365].includes(selected) ? selected : 30;

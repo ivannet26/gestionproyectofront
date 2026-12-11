@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { DashboardStatistics } from "../../../../../core/interfaces/dashboard.interface";
 import { projectPath } from "../../../../../routes";
-import { deadlineLabel, count } from "../utils/format";
+import { dateLabel, count } from "../utils/format";
 import Panel from "./Panel";
 
 const queues = [
@@ -36,7 +36,7 @@ export default function Attention({ attention }: Pick<DashboardStatistics, "atte
                         {task.name}
                         {task.due_date && (
                           <span className="ml-2 text-xs text-neutral-600 dark:text-neutral-400">
-                            {deadlineLabel(task.due_date, task.due_time, task.calendar_precision)}
+                            {dateLabel(task.due_date)}
                           </span>
                         )}
                       </Link>

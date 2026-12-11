@@ -125,11 +125,6 @@ export interface Task {
   quick_revision?: string;
   schedule?: TaskSchedule | (Omit<TaskSchedule, "precision"> & { precision: null }) | null;
   dependency_links?: DependencyLink[];
-  execution?: {
-    started_at: string | null;
-    finished_at: string | null;
-    historical_unknown: boolean;
-  };
   updated_at?: string;
   move_revision?: string;
   move_targets?: string[];

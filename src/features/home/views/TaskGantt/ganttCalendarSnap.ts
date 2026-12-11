@@ -1,6 +1,5 @@
 import { getAdder, getDiffer, getUnitStart } from "@svar-ui/gantt-store";
 import { calendarDateKey } from "../../utils/calendarDate";
-import type { Task } from "../../types";
 import type { GanttState } from "./ganttGeometry";
 import { datePosition, positionDate } from "./ganttGeometry";
 
@@ -28,32 +27,7 @@ export function programRange(
   first: number,
   last: number,
   state: GanttState,
-  task?: Task,
 ) {
-  const hour =
-    task?.schedule?.precision === "hour" || state._scales?.minUnit === "hour";
-  const point = positionDate(Math.min(first, last), state),
-    through = positionDate(Math.max(first, last), state);
-  if (hour) {
-    const start = new Date(point),
-      end = new Date(through);
-    const minute =
-      task?.schedule?.precision === "hour"
-        ? new Date(task.schedule.start).getMinutes()
-        : 0;
-    start.setMinutes(minute, 0, 0);
-    if (start > point) start.setHours(start.getHours() - 1);
-    end.setMinutes(minute, 0, 0);
-    if (end < through || end <= start) end.setHours(end.getHours() + 1);
-    return {
-      schedule: {
-        precision: "hour" as const,
-        start: start.toISOString(),
-        end: end.toISOString(),
-        timezone: "America/Lima" as const,
-      },
-    };
-  }
   const start = nearestGanttDayBoundary(Math.min(first, last), state);
   const proposedEnd = nearestGanttDayBoundary(Math.max(first, last), state);
   const end = proposedEnd > start ? proposedEnd : getAdder("day")(start, 1);

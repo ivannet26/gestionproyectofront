@@ -66,11 +66,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
               <GlobalLoading show />
             ) : (
               <>
-                <QuickTasks
-                  key={user.id}
-                  userId={user.id}
-                  admin={user.role === "ADMINISTRADOR"}
-                />
+                <QuickTasks key={user.id} userId={user.id} />
                 <div className="flex min-h-0 min-w-0 flex-1">
                   {isNavOpen && (
                     <SectionNav

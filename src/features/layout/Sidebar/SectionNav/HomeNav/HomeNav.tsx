@@ -10,7 +10,6 @@ import { useProject } from "../../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../../home/hooks/useProjectCatalogs";
 import { usePublicationCatalogs } from "../../../../publications/hooks/usePublicationCatalogs";
 import type { SubRoute } from "../../../../../routes";
-import { dashboardPath } from "../../../../../routes";
 import EditIcon from "../../../../../shared/icons/actions/EditIcon";
 import type { PublicationCreateData } from "../../../../../core/interfaces/publication.interface";
 
@@ -28,12 +27,6 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
 
   return (
     <>
-      <div className="mb-1">
-        <NavLinks
-          items={items.filter((item) => item.path === dashboardPath)}
-          pathname={pathname}
-        />
-      </div>
       <div className="mb-1 flex flex-col gap-1">
         <button
           type="button"
@@ -58,10 +51,7 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
         </button>
       </div>
 
-      <NavLinks
-        items={items.filter((item) => item.path !== dashboardPath)}
-        pathname={pathname}
-      />
+      <NavLinks items={items} pathname={pathname} />
 
       <FavoritesNav />
 

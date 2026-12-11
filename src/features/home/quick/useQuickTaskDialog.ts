@@ -25,16 +25,14 @@ export interface Anchor extends TaskIdentity {
   y: number;
   trigger: HTMLElement;
 }
-type Mode =
-  "menu" | "rename" | "relations" | "picker" | "unschedule" | "delete";
+type Mode = "menu" | "rename" | "relations" | "picker" | "unschedule";
 export interface DialogActions {
   target: Anchor;
-  admin: boolean;
   favorite: boolean;
   onFavorite: (name: string) => Promise<void>;
   onClose: () => void;
   onChanged: () => void;
-  onUndo: (r: Receipt, action: "delete" | "unschedule") => void;
+  onUndo: (r: Receipt) => void;
 }
 export function useQuickTaskDialog({
   target,
@@ -166,7 +164,6 @@ export function useQuickTaskDialog({
           ? "Esta tarea bloquea…"
           : "Esta tarea está bloqueada por…",
     unschedule: "Desprogramar tarea",
-    delete: "Eliminar tarea",
   }[mode];
   function link(id: number) {
     return execute(() =>
@@ -186,17 +183,14 @@ export function useQuickTaskDialog({
     return execute(async () => {
       if (mode === "rename")
         await updateTaskTitle(target.projectId, target.taskId, name.trim());
-      else if (
-        (mode === "delete" || mode === "unschedule") &&
-        task.quick_revision
-      ) {
+      else if (mode === "unschedule" && task.quick_revision) {
         const receipt = await taskOperation(
           target,
           mode,
           task.quick_revision,
           key,
         );
-        onUndo(receipt, mode);
+        onUndo(receipt);
       }
     });
   }

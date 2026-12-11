@@ -2,13 +2,7 @@ import QuickTaskDialog from "./QuickTaskDialog";
 import TaskUndoNotices from "./TaskUndoNotices";
 import { useQuickTasks } from "./useQuickTasks";
 
-export default function QuickTasks({
-  userId,
-  admin,
-}: {
-  userId: number;
-  admin: boolean;
-}) {
+export default function QuickTasks({ userId }: { userId: number }) {
   const { marked, favorite, notices, target, setTarget, changed, offerUndo, dismiss, undo } =
     useQuickTasks(userId);
 
@@ -18,7 +12,6 @@ export default function QuickTasks({
         <QuickTaskDialog
           key={target.projectId + ":" + target.taskId}
           target={target}
-          admin={admin}
           favorite={marked}
           onClose={() => setTarget(null)}
           onChanged={changed}

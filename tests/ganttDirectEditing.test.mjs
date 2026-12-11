@@ -38,9 +38,9 @@ for (const scale of Object.keys(zoom.ganttZoom)) for (let level = 1; level <= 9;
   test(`direct editing ${scale} zoom ${level}: subcell precision and preserved interval`, () => {
     const s = setup(scale, level), start = new Date(2024, 1, 29), end = new Date(2024, 2, 2), x = geo.datePosition(start, s), next = geo.datePosition(new Date(2024, 2, 1), s);
     const partial = { start_date: "2024-02-29", due_date: null, parent_id: 17, state_code: "CERRADO" };
-    const range = snap.programRange(x + .1, x + .2, s, partial);
-    if (scale === "day") { assert.equal(range.schedule.precision, "hour"); assert.equal(Date.parse(range.schedule.end) - Date.parse(range.schedule.start), 3600000); }
-    else { assert.equal(range.start_date, "2024-02-29"); assert.equal(range.due_date, "2024-02-29"); }
+    const range = snap.programRange(x + .1, x + .2, s);
+    assert.equal(range.start_date, "2024-02-29");
+    assert.equal(range.due_date, "2024-02-29");
     const moved = snap.gestureWindow(start, end, x, next - x, s, "move");
     assert.equal(key(moved.start), "2024-03-01"); assert.equal(key(moved.end), "2024-03-03");
     const resize = snap.gestureWindow(start, end, x, next - x, s, "start");
@@ -152,12 +152,13 @@ test("historical closed parent programming includes existing child dates and rem
   assert.equal(result.start_date, "2026-10-07"); assert.equal(result.due_date, "2026-12-07");
   assert.equal(hello.due_date, null); assert.equal(hello.state_code, "COMPLETADA"); assert.equal(child.due_date, null); assert.equal(child.parent_id, 3);
 });
-test("hourly family bounds retain explicit precision and reject a family without a valid interval", () => {
-  const parent = { id: 1, start_date: "2026-11-10", due_date: "2026-11-10", schedule: { precision: "hour", start: "2026-11-10T09:30:00-05:00", end: "2026-11-10T12:30:00-05:00", timezone: "America/Lima" } };
+test("family bounds stay day-only and reject dates outside the parent family", () => {
+  const parent = { id: 1, start_date: "2026-11-10", due_date: "2026-11-10" };
   const task = { id: 2, parent_id: 1, start_date: "2026-11-10", due_date: null };
-  const result = bounds.constrainGanttProgramming({ schedule: { precision: "hour", start: "2026-11-10T08:00:00-05:00", end: "2026-11-10T14:00:00-05:00", timezone: "America/Lima" } }, task, [parent, task], { start_date: null, end_date: null });
-  assert.equal(result.schedule.precision, "hour"); assert.equal(result.schedule.start, "2026-11-10T14:30:00.000Z"); assert.equal(result.schedule.end, "2026-11-10T17:30:00.000Z");
-  assert.equal(bounds.constrainGanttProgramming({ start_date: "2026-11-10", due_date: "2026-11-10" }, task, [parent, task], { start_date: null, end_date: null }), null);
+  const result = bounds.constrainGanttProgramming({ start_date: "2026-11-10", due_date: "2026-11-10" }, task, [parent, task], { start_date: null, end_date: null });
+  assert.equal(result.start_date, "2026-11-10"); assert.equal(result.due_date, "2026-11-10");
+  const child = { id: 3, parent_id: 2, start_date: "2026-11-09", due_date: "2026-11-09" };
+  assert.equal(bounds.constrainGanttProgramming({ start_date: "2026-11-10", due_date: "2026-11-10" }, task, [parent, task, child], { start_date: null, end_date: null }), null);
 });
 
 for (const scale of Object.keys(zoom.ganttZoom)) for (let level = 1; level <= 9; level++) {

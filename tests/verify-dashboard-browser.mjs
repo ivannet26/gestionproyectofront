@@ -18,7 +18,7 @@ try {
   await page.getByLabel("Correo electrónico").fill(fixture.admin.email);
   await page.getByLabel("Contraseña", { exact: true }).fill(fixture.admin.password);
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
-  await page.getByRole("navigation", { name: "Favoritos" }).waitFor();
+  await page.getByRole("heading", { name: "Organización" }).waitFor();
   await page.getByRole("link", { name: "Dashboard general" }).click();
   await heading.waitFor();
   for (const [width, height, theme, accent] of [
@@ -126,13 +126,12 @@ try {
   await workerPage.getByLabel("Correo electrónico").fill(fixture.worker.email);
   await workerPage.getByLabel("Contraseña", { exact: true }).fill(fixture.worker.password);
   await workerPage.getByRole("button", { name: "Ingresar", exact: true }).click();
-  await workerPage.getByRole("navigation", { name: "Favoritos" }).waitFor();
+  await workerPage.getByRole("heading", { name: "Página no encontrada" }).waitFor();
   await workerPage.goto(origin.href + "dashboard");
-  await workerPage.getByRole("heading", { name: "Actividad de tareas" }).waitFor();
+  await workerPage.getByRole("heading", { name: "Página no encontrada" }).waitFor();
   assert.ok((await workerPage.locator("main").boundingBox()).width > 300);
   await workerPage.getByRole("button", { name: "Alternar navegación" }).click();
-  await workerPage.getByRole("link", { name: "Dashboard general" }).click();
-  assert.ok((await workerPage.locator("main").boundingBox()).width > 300);
+  assert.equal(await workerPage.getByRole("link", { name: "Dashboard general" }).count(), 0);
   await workerPage.close();
   const statsRoute = "**/api/projects/dashboard/statistics/**";
   await page.route(statsRoute, (route) => route.abort("failed"));
