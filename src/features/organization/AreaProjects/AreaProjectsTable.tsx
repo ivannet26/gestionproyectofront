@@ -11,6 +11,10 @@ import Table, {
 } from "../../../shared/components/Table/Table";
 import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 
+const lifecycleLabels = {
+  available: "Disponible", assigned: "Asignado", concluded: "Concluido", cancelled: "Cancelado",
+};
+
 interface AreaProjectsTableProps {
   projects: ProjectSummary[];
   isLoading?: boolean;
@@ -63,7 +67,7 @@ export default function AreaProjectsTable({
       icon: ActivityIcon,
       render: (project) => (
         <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
-          {project.available ? "Disponible" : "Asignado"}
+          {project.lifecycle_state ? lifecycleLabels[project.lifecycle_state] : "Sin asignación"}
         </span>
       ),
     },

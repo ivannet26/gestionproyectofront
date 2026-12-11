@@ -10,6 +10,8 @@ export interface ProjectSummary {
   start_date: string | null;
   end_date: string | null;
   state_code: string;
+  lifecycle_state: "available" | "assigned" | "concluded" | "cancelled" | null;
+  sidebar_assigned: boolean;
   available: boolean;
   has_associated_workers: boolean;
   areas: ProjectArea[];

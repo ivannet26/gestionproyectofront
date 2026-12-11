@@ -112,6 +112,8 @@ export default function AreaProjectsPage() {
                 <option value="">Todos los modos</option>
                 <option value="available">Disponible</option>
                 <option value="assigned">Asignado</option>
+                <option value="concluded">Concluido</option>
+                <option value="cancelled">Cancelado</option>
               </Select>
 
               <Select
