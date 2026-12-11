@@ -23,7 +23,7 @@ type TaskFormProps = TaskFormOperation & {
   onClose: () => void;
   feedback?: ReactNode;
   onCheckCreation?: () => Promise<unknown>;
-}
+};
 
 export default function TaskForm({
   project,
@@ -80,8 +80,16 @@ export default function TaskForm({
   return (
     <>
       <Form
-        title={operation.task ? "Editar datos" : parent ? "Nueva subtarea" : "Nueva tarea"}
-        submitLabel={operation.task ? "Guardar" : parent ? "Crear subtarea" : "Crear tarea"}
+        title={
+          operation.task
+            ? "Editar datos"
+            : parent
+              ? "Nueva subtarea"
+              : "Nueva tarea"
+        }
+        submitLabel={
+          operation.task ? "Guardar" : parent ? "Crear subtarea" : "Crear tarea"
+        }
         size="lg"
         submitting={busy}
         submitDisabled={uncertainCreation || blocked}
@@ -104,12 +112,9 @@ export default function TaskForm({
           />
         </div>
         <div className="col-span-2 grid min-w-0 gap-1">
-<<<<<<< HEAD
           <label className="sr-only" htmlFor="task-description">
             Descripción (opcional)
           </label>
-=======
->>>>>>> produccion
           <textarea
             readOnly={Boolean(operation.task && !project.permissions.manage)}
             rows={3}

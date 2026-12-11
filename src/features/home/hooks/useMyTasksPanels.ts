@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../hooks/useAuth";
 import { useToast } from "../../../hooks/useToast";
 import {
-  getMyPriorities,
   getMyTasksPage,
   type TaskItem,
 } from "../../../core/services/myWorkService";
@@ -55,7 +54,7 @@ export function useMyTasksPanels() {
     queryKey: ["my-tasks", "panel-priorities", user?.id],
     enabled: user !== null,
     staleTime: 1000 * 60 * 5,
-    queryFn: () => getMyPriorities({ priority: "1,2,3,4", limit: 5 }),
+    queryFn: () => getMyTasksPage({ primary_priorities: true, page_size: 5 }),
   });
 
   const assigned = useQuery({
@@ -92,7 +91,7 @@ export function useMyTasksPanels() {
 
   return {
     priorities: {
-      tasks: (priorities.data?.tasks ?? []).map(toRow),
+      tasks: rows(priorities.data),
       loading: priorities.isLoading,
     },
     assigned: { tasks: rows(assigned.data), loading: assigned.isLoading },

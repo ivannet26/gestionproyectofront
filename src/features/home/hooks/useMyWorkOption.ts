@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../hooks/useAuth";
 import { useToast } from "../../../hooks/useToast";
 import {
-  getAllMyTasks,
   getMyPriorities,
-  getMyRecentTasks,
+  getMyTasksPage,
+  getMyWorkSummary,
   type TaskItem,
 } from "../../../core/services/myWorkService";
 import { themeColor } from "../utils/themePresentation";
@@ -43,25 +43,26 @@ const OPTION_CONFIG: Record<MyWorkOptionKey, OptionConfig> = {
     title: "Prioridades",
     emptyMessage: "No tienes tareas con prioridad asignadas.",
     showUpdatedAt: false,
-    fetchTasks: async () => (await getMyPriorities({ priority: "1,2,3,4", limit: 50 })).tasks,
+    fetchTasks: () => getMyPriorities(),
   },
   "asignados-para-mi": {
     title: "Asignados para mí",
     emptyMessage: "No tienes tareas asignadas.",
     showUpdatedAt: false,
-    fetchTasks: () => getAllMyTasks(),
+    fetchTasks: async () => (await getMyTasksPage()).results,
   },
   recientes: {
     title: "Recientes",
     emptyMessage: "No tienes tareas recientes.",
     showUpdatedAt: true,
-    fetchTasks: async () => (await getMyRecentTasks({ limit: 50 })).tasks,
+    fetchTasks: async () => (await getMyWorkSummary()).recent,
   },
   "hoy-con-retraso": {
     title: "Hoy con retraso",
     emptyMessage: "No tienes tareas para hoy ni con retraso.",
     showUpdatedAt: false,
-    fetchTasks: () => getAllMyTasks({ due: "today_overdue" }),
+    fetchTasks: async () =>
+      (await getMyTasksPage({ due: "today_overdue" })).results,
   },
 };
 

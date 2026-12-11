@@ -18,8 +18,10 @@ interface AppShellProps {
 
 export default function AppShell({ user, onLogout }: AppShellProps) {
   const { pathname } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(() =>
-    pathname !== dashboardPath || window.matchMedia("(min-width: 48rem)").matches,
+  const [menuOpen, setMenuOpen] = useState(
+    () =>
+      pathname !== dashboardPath ||
+      window.matchMedia("(min-width: 48rem)").matches,
   );
   const canViewAdmin = user?.permissions.manage_accounts ?? false;
   const { isLoading: projectsLoading } = useProjectsByArea();
@@ -48,7 +50,9 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
         activePath={activeModule.path}
         user={user}
         onSectionSelect={(fromLogo) =>
-          setMenuOpen(!fromLogo || window.matchMedia("(min-width: 48rem)").matches)
+          setMenuOpen(
+            !fromLogo || window.matchMedia("(min-width: 48rem)").matches,
+          )
         }
         onLogout={onLogout}
       />
@@ -61,35 +65,30 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
             {isMenuLoading ? (
               <GlobalLoading show />
             ) : (
-<<<<<<< HEAD
               <>
-                <QuickTasks key={user.id} userId={user.id} admin={user.role === "ADMINISTRADOR"} />
+                <QuickTasks
+                  key={user.id}
+                  userId={user.id}
+                  admin={user.role === "ADMINISTRADOR"}
+                />
                 <div className="flex min-h-0 min-w-0 flex-1">
                   {isNavOpen && (
                     <SectionNav
                       activeModule={activeModule}
                       pathname={pathname}
                       onNavigate={() => {
-                        if (!window.matchMedia("(min-width: 48rem)").matches) setMenuOpen(false);
+                        if (!window.matchMedia("(min-width: 48rem)").matches)
+                          setMenuOpen(false);
                       }}
                       canManage={canViewAdmin}
                     />
                   )}
-=======
-              <div className="flex min-h-0 min-w-0 flex-1">
-                {isNavOpen && (
-                  <SectionNav
-                    activeModule={activeModule}
-                    pathname={pathname}
-                    canManage={canViewAdmin}
-                  />
-                )}
->>>>>>> produccion
 
-                <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-3 pb-1">
-                  <AppRoutes canManage={canViewAdmin} />
-                </main>
-              </div>
+                  <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-3 pb-1">
+                    <AppRoutes canManage={canViewAdmin} />
+                  </main>
+                </div>
+              </>
             )}
           </div>
         </div>

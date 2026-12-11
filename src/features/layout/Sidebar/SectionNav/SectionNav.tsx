@@ -40,11 +40,19 @@ export default function SectionNav({
         </h2>
       </header>
 
-<<<<<<< HEAD
-      <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2" onClick={event => {
-        if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.target instanceof Element &&
-            event.target.closest("a[href]")) onNavigate();
-      }}>
+      <nav
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-2"
+        onClick={(event) => {
+          if (
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.shiftKey &&
+            event.target instanceof Element &&
+            event.target.closest("a[href]")
+          )
+            onNavigate();
+        }}
+      >
         {isHome && (
           <HomeNav items={items} pathname={pathname} canManage={canManage} />
         )}
@@ -56,34 +64,6 @@ export default function SectionNav({
         )}
         {!isHome && !isTeams && !isOrganization && (
           <NavLinks items={items} pathname={pathname} />
-=======
-      <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-        {isLoading ? (
-          <SectionNavSkeleton />
-        ) : (
-          <>
-            {isHome && (
-              <HomeNav
-                items={items}
-                pathname={pathname}
-                canManage={canManage}
-              />
-            )}
-            {isTeams && (
-              <TeamsNav
-                items={items}
-                pathname={pathname}
-                canManage={canManage}
-              />
-            )}
-            {isOrganization && (
-              <OrganizationNav items={items} pathname={pathname} />
-            )}
-            {!isHome && !isTeams && !isOrganization && (
-              <NavLinks items={items} pathname={pathname} />
-            )}
-          </>
->>>>>>> produccion
         )}
       </nav>
     </aside>
