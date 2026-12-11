@@ -131,12 +131,7 @@ export function useAreaProjects() {
           !q ||
           p.name.toLowerCase().includes(q) ||
           p.description?.toLowerCase().includes(q);
-        const matchesMode =
-          modeFilter === ""
-            ? true
-            : modeFilter === "available"
-              ? p.available
-              : !p.available;
+        const matchesMode = !modeFilter || modeFilter === p.lifecycle_state;
         return matchesArea && matchesSearch && matchesMode;
       })
       .sort((a, b) => {

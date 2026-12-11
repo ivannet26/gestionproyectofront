@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { isProjectNotice } from "../../../../core/services/projectService";
 import { listAreas } from "../../../../core/services/organizationService";
 import { useAuth } from "../../../../hooks/useAuth";
 import { useProjects } from "../../../home/hooks/useProjects";
@@ -16,7 +15,7 @@ export function useProjectsByArea() {
   const { user, isAdmin } = useAuth();
   const { projects: allProjects, isLoading: projectsLoading } = useProjects();
   const projects = useMemo(
-    () => allProjects.filter((project) => !isProjectNotice(project)),
+    () => allProjects.filter((project) => project.sidebar_assigned),
     [allProjects],
   );
   const showAllAreas = isAdmin || Boolean(user?.all_areas);

@@ -17,7 +17,7 @@ import type {
 import type { ProjectChartsResponse } from "../interfaces/projectOverview.interface";
 
 export function isProjectNotice(project: ProjectSummary): boolean {
-  return project.available && project.has_associated_workers === false;
+  return project.lifecycle_state === "available";
 }
 
 export async function getProjects(): Promise<ProjectSummary[]> {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type {
   Publication,
   PublicationCreateData,
@@ -19,6 +20,7 @@ export function usePublications({
   state,
   project_id: projectId,
 }: PublicationFilters = {}) {
+  const queryClient = useQueryClient();
   const [data, setData] = useState<Publication[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -87,6 +89,8 @@ export function usePublications({
   const apply = useCallback(
     async (publicationId: number) => {
       const updated = await applyToPublication(publicationId);
+      void queryClient.invalidateQueries({ queryKey: ["projects"] });
+      void queryClient.invalidateQueries({ queryKey: ["project", updated.project.id] });
       setData((current) =>
         current
           .map((item) => (item.id === updated.id ? updated : item))
@@ -94,7 +98,7 @@ export function usePublications({
       );
       return updated;
     },
-    [matches],
+    [matches, queryClient],
   );
 
   return { data, loading, error, refetch, create, update, apply };
