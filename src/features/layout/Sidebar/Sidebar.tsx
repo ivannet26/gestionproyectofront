@@ -61,12 +61,16 @@ export default function Sidebar({
           const disabled = !!requiresAdmin && !canManage;
           const cls = `sidebar-item ${
             active
-              ? "border-neutral-200 bg-neutral-100 text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950/70 dark:text-neutral-100"
+              ? "border-neutral-200 bg-neutral-100 text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
               : ""
           }`;
 
           return disabled ? (
-            <span key={path} title={label} className={`${cls} cursor-not-allowed`}>
+            <span
+              key={path}
+              title={label}
+              className={`${cls} cursor-not-allowed`}
+            >
               <Icon className="size-4.5 shrink-0" />
             </span>
           ) : (

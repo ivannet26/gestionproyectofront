@@ -6,7 +6,6 @@ import { useProjects } from "../hooks/useProjects";
 import { useRememberProject } from "../hooks/useRememberProject";
 import ProjectHeader from "../components/ProjectHeader";
 import ShareProjectModal from "../components/ShareProjectModal/ShareProjectModal";
-import ProjectPanel from "../components/ProjectPanel";
 import ProjectTaskWorkspace from "../components/ProjectTaskWorkspace";
 import ListView from "../views/List/ListView";
 import TaskTableSkeleton from "../views/List/components/TaskTableSkeleton";
@@ -14,13 +13,14 @@ import BoardView from "../views/Board/BoardView";
 import OverviewView from "../views/Overview/OverviewView";
 import OverviewSkeleton from "../views/Overview/components/OverviewSkeleton";
 import GanttView from "../views/TaskGantt/GanttView";
+import { useDetailPanel } from "../../layout/DetailPanel/useDetailPanel";
 
 export default function HomePage() {
   const { projectId } = useParams();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [sharing, setSharing] = useState(false);
-  const [showPanel, setShowPanel] = useState(false);
+  const { open } = useDetailPanel();
   const { projects } = useProjects();
   const {
     project,
@@ -113,7 +113,7 @@ export default function HomePage() {
           viewKey={viewKey}
           onToggleFavorite={toggleFavorite}
           onShare={() => setSharing(true)}
-          onOpenPanel={() => setShowPanel(true)}
+          onOpenPanel={() => open("proyecto", project.id)}
           pending={favoritePending}
         />
 
@@ -142,10 +142,6 @@ export default function HomePage() {
             onClose={() => setSharing(false)}
             onAddParticipants={addParticipants}
           />
-        )}
-
-        {showPanel && (
-          <ProjectPanel project={project} onClose={() => setShowPanel(false)} />
         )}
       </main>
     </ProjectTaskWorkspace>

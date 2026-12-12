@@ -10,6 +10,7 @@ import { useProjectsByArea } from "../Sidebar/ProjectsByArea/useProjectsByArea";
 import { useMyTeams } from "../../teams/useMyTeams";
 import AppRoutes from "./AppRoutes";
 import { GlobalLoading } from "../../../shared/states/GlobalLoading/GlobalLoading";
+import DetailPanelHost from "../DetailPanel/DetailPanelHost";
 
 interface AppShellProps {
   user: SessionUser | null;
@@ -61,7 +62,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
         <AppHeader onToggleNav={() => setMenuOpen((prev) => !prev)} />
 
         <div className="flex min-h-0 min-w-0 flex-1 max-md:pl-2">
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950/70">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
             {isMenuLoading ? (
               <GlobalLoading show />
             ) : (
@@ -89,6 +90,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
           </div>
         </div>
       </div>
+      <DetailPanelHost />
     </div>
   );
 }

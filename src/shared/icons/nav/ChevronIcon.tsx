@@ -1,4 +1,5 @@
 ﻿import type { IconProps } from "../types";
+// originalmente el icono esta mirando a bajo, ajustar con el token rotate al estilo que se desea
 export function ChevronIcon({ className, fill }: IconProps) {
   if (fill) {
     return (
@@ -21,15 +22,11 @@ export function ChevronIcon({ className, fill }: IconProps) {
       width="24"
       height="24"
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fill="currentColor"
       className={className}
     >
       <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M6 9l6 6l6 -6" />
+      <path d="M18.707 8.293a1 1 0 0 1 0 1.414l-6 6a1 1 0 0 1 -1.414 0l-6 -6a1 1 0 0 1 1.414 -1.414l5.293 5.293l5.293 -5.293a1 1 0 0 1 1.414 0" />
     </svg>
   );
 }

@@ -1,9 +1,11 @@
 ﻿import EditIcon from "../../shared/icons/actions/EditIcon";
+import EyeIcon from "../../shared/icons/actions/EyeIcon";
 import AtIcon from "../../shared/icons/AtIcon";
 import HashIcon from "../../shared/icons/HashIcon";
 import { avatarFor } from "../../shared/components/Avatar/avatarUtils";
 import { initialColor } from "../../utils/initialColor";
 import type { Worker } from "../../core/interfaces/worker.interface";
+import { useDetailPanel } from "../layout/DetailPanel/useDetailPanel";
 
 interface WorkerCardProps {
   worker: Worker;
@@ -16,6 +18,7 @@ export default function WorkerCard({
   canManage,
   onEdit,
 }: WorkerCardProps) {
+  const { open } = useDetailPanel();
   const name = `${worker.first_names} ${worker.last_names}`;
 
   return (
@@ -26,6 +29,14 @@ export default function WorkerCard({
         >
           <span className="text-5xl font-medium">{avatarFor(name)}</span>
           <div className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
+            <button
+              type="button"
+              onClick={() => open("trabajador", worker.id)}
+              aria-label="Ver detalle del trabajador"
+              className="inline-flex items-center justify-center rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            >
+              <EyeIcon className="size-4" />
+            </button>
             <button
               type="button"
               disabled={!canManage}

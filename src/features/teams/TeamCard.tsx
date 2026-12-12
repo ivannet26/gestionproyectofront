@@ -1,12 +1,14 @@
 ﻿import { Link } from "react-router";
 import ChevronDownIcon from "../../shared/icons/nav/ChevronIcon";
 import EditIcon from "../../shared/icons/actions/EditIcon";
+import EyeIcon from "../../shared/icons/actions/EyeIcon";
 import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import { avatarFor } from "../../shared/components/Avatar/avatarUtils";
 import { initialColor } from "../../utils/initialColor";
 import type { Team } from "../../core/interfaces/organization.interface";
 import BuildingIcon from "../../shared/icons/BuildingIcon";
 import UserIcon from "../../shared/icons/user/UserIcon";
+import { useDetailPanel } from "../layout/DetailPanel/useDetailPanel";
 
 interface TeamCardProps {
   team: Team;
@@ -21,6 +23,7 @@ export default function TeamCard({
   onAddMember,
   onEdit,
 }: TeamCardProps) {
+  const { open } = useDetailPanel();
   const initials = avatarFor(team.name);
 
   return (
@@ -31,9 +34,17 @@ export default function TeamCard({
         >
           <span className="text-5xl font-medium">{initials}</span>
           <div className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
+            <button
+              type="button"
+              onClick={() => open("equipo", team.id)}
+              aria-label="Ver detalle del equipo"
+              className="inline-flex items-center justify-center rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            >
+              <EyeIcon className="size-4" />
+            </button>
             <Link
               to={`/equipos/${team.id}`}
-              title="Ver equipo"
+              aria-label="Abrir equipo"
               className="inline-flex items-center justify-center rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <ChevronDownIcon className="size-4 -rotate-90" />

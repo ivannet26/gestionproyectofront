@@ -52,7 +52,7 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
         setDescription(project.description || "");
         setAreaId(project.areas?.[0]?.id ?? null);
         setDefaultPermission(
-          project.worker_create || project.worker_state
+          project.worker_create || project.worker_state || project.worker_edit
             ? "contribute"
             : "readonly",
         );

@@ -4,8 +4,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-neutral-950: oklch(17% 0 none);
+}
+
 @layer base {
   html.dark {
+    color-scheme: dark;
     background-color: black;
     color: #e5e5e5;
   }

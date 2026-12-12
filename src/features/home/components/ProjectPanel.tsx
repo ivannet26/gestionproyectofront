@@ -1,163 +1,175 @@
-import { useEffect, useId, useRef } from "react";
-import type { ChangeEvent } from "react";
+import { useState } from "react";
+import Panel from "../../../shared/components/Panel/Panel";
 import Button from "../../../shared/components/Button/Button";
+import Input from "../../../shared/components/Input/Input";
+import Select from "../../../shared/components/Select/Select";
 import Textarea from "../../../shared/components/Textarea/Textarea";
-import FolderIcon from "../../../shared/icons/FolderIcon";
-import XIcon from "../../../shared/icons/actions/XIcon";
-import type { Project } from "../../../core/interfaces/task.interface";
+import Avatar from "../../../shared/components/Avatar/Avatar";
+import BuildingIcon from "../../../shared/icons/BuildingIcon";
+import CalendarIcon from "../../../shared/icons/CalendarIcon";
+import HourglassIcon from "../../../shared/icons/HourglassIcon";
+import StatusIcon from "../../../shared/icons/StatusIcon";
+import TeamsIcon from "../../../shared/icons/user/TeamsIcon";
+import { stateNames } from "../views/Dashboard/utils/format";
+import { formatTaskDate } from "../utils/taskHierarchy";
+import { useProject } from "../hooks/useProject";
 import { usePanel } from "../hooks/usePanel";
-import ProjectPanelProperties from "./ProjectPanelProperties";
+import ShareProjectModal from "./ShareProjectModal/ShareProjectModal";
+
+const ROW = "flex items-center gap-3";
+const LABEL =
+  "flex w-28 shrink-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400";
 
 export default function ProjectPanel({
-  project,
+  projectId,
   onClose,
 }: {
-  project: Project;
+  projectId: number;
   onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  const panel = usePanel(project, onClose);
+  const { project, addParticipants } = useProject(projectId);
+  const panel = usePanel(projectId);
+  const [sharing, setSharing] = useState(false);
 
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    const previous = document.activeElement;
-    element.showModal();
-    return () => {
-      element.close();
-      if (previous instanceof HTMLElement && previous.isConnected) {
-        previous.focus();
-      }
-    };
-  }, []);
+  if (!project) return null;
+
+  const participants = project.participants ?? [];
+  const currentArea = project.areas?.[0];
 
   return (
-    <div className="bg-modal">
-      <dialog
-        ref={dialog}
-        aria-labelledby={titleId}
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) onClose();
-        }}
-        onCancel={(e) => {
-          e.preventDefault();
-          onClose();
-        }}
-      >
-        <aside className="my-2 mr-2 ms-auto flex h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-lg flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100">
-          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-5 py-3 dark:border-neutral-800">
-            <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <FolderIcon className="size-4 shrink-0" fill={false} />
-              <h2
-                id={titleId}
-                className="m-0 text-xs font-normal text-neutral-500 dark:text-neutral-400"
-              >
-                Configuración del proyecto
-              </h2>
-            </div>
-            <button
-              type="button"
-              aria-label="Cerrar"
-              disabled={panel.submitting}
-              onClick={onClose}
-              className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-800"
-            >
-              <XIcon className="size-4" />
-            </button>
-          </header>
-
-          <form
-            onSubmit={panel.handleSubmit}
-            noValidate
-            className="flex min-h-0 flex-1 flex-col"
-          >
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5 scrollbar-none">
-              <div className="space-y-1.5">
-                <input
-                  value={panel.name}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    panel.setName(e.target.value)
-                  }
-                  placeholder="Nombre del proyecto"
-                  className="-mx-2 w-[calc(100%+1rem)] rounded-md border border-transparent bg-transparent px-2 py-1 text-lg font-medium text-neutral-800 placeholder:text-neutral-400 hover:bg-neutral-50 focus:border-neutral-300 focus:bg-white focus:outline-none dark:text-neutral-100 dark:hover:bg-neutral-800/50 dark:focus:border-neutral-700 dark:focus:bg-neutral-900"
-                />
-                <p className="text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
-                  Proyecto #{project.id}
-                </p>
-              </div>
-
-              <ProjectPanelProperties
-                project={project}
-                areaId={panel.areaId}
-                onAreaChange={panel.setAreaId}
-                endDate={panel.endDate}
-                onEndDateChange={panel.setEndDate}
-                areas={panel.areas}
-                areasLoading={panel.areasLoading}
-              />
-
-              <div className="space-y-2">
-                <span className="block text-xs text-neutral-500 dark:text-neutral-400">
-                  Descripción
-                </span>
-                <Textarea
-                  rows={4}
-                  value={panel.description}
-                  onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                    panel.setDescription(e.target.value)
-                  }
-                  placeholder="Objetivos y alcance del proyecto"
-                  className="border-neutral-200/80 bg-neutral-50/50 focus:bg-white dark:border-neutral-800 dark:bg-neutral-800/30 dark:focus:bg-neutral-900"
-                />
-              </div>
-
-              {project.requirements?.length > 0 && (
-                <div className="space-y-2">
-                  <span className="block text-xs text-neutral-500 dark:text-neutral-400">
-                    Requisitos
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.requirements.map((req) => (
-                      <span
-                        key={req.id}
-                        className="rounded bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
-                      >
-                        {req.name}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-5 py-3 dark:border-neutral-800">
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                {panel.isDirty ? "Cambios sin guardar" : "Sin cambios"}
+    <>
+      <Panel onClose={onClose}>
+        <div key={project.id} className="flex flex-col gap-6 p-6">
+          <div className="flex flex-col gap-1">
+            <input
+              defaultValue={project.name}
+              onBlur={(e) => panel.saveName(e.target.value, project.name)}
+              placeholder="Nombre del proyecto"
+              className="w-full bg-transparent mt-2 mb-4 text-xl font-medium text-neutral-800 placeholder:text-neutral-400 focus:outline-none dark:text-neutral-100 dark:placeholder:text-neutral-500"
+            />
+            <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500 dark:text-neutral-400">
+              <span className="flex items-center gap-1.5">
+                <HourglassIcon className="size-4 shrink-0" />
+                {formatTaskDate(project.start_date)}
               </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  type="button"
-                  disabled={panel.submitting}
-                  onClick={onClose}
+              <span className="flex items-center gap-1.5">
+                <StatusIcon className="size-4 shrink-0" />
+                {stateNames[project.state_code] ?? project.state_code}
+              </span>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="ml-auto"
+                onClick={() => setSharing(true)}
+              >
+                <TeamsIcon className="size-4" />
+                Uso compartido y permisos
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className={ROW}>
+              <label className={LABEL} htmlFor="panel-area">
+                <BuildingIcon className="size-4 shrink-0" fill={false} />
+                Área
+              </label>
+              <div className="min-w-0 flex-1">
+                <Select
+                  id="panel-area"
+                  defaultValue={project.areas?.[0]?.id ?? ""}
+                  onChange={(e) =>
+                    panel.updateArea(
+                      e.target.value ? Number(e.target.value) : null,
+                    )
+                  }
                 >
-                  Cancelar
-                </Button>
-                <Button
-                  size="sm"
-                  type="submit"
-                  disabled={panel.submitting || !panel.isDirty}
-                >
-                  {panel.submitting ? "Guardando…" : "Guardar"}
-                </Button>
+                  <option value="">Selecciona un área</option>
+                  {currentArea &&
+                    !panel.areas.some((area) => area.id === currentArea.id) && (
+                      <option value={currentArea.id}>{currentArea.name}</option>
+                    )}
+                  {panel.areas.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </Select>
               </div>
-            </footer>
-          </form>
-        </aside>
-      </dialog>
-    </div>
+            </div>
+
+            <div className={ROW}>
+              <label className={LABEL} htmlFor="panel-end-date">
+                <CalendarIcon className="size-4 shrink-0" />
+                Fecha límite
+              </label>
+              <Input
+                id="panel-end-date"
+                type="date"
+                defaultValue={project.end_date?.slice(0, 10) ?? ""}
+                className="appearance-none"
+                onClick={(e) => {
+                  try {
+                    e.currentTarget.showPicker();
+                  } catch {
+                    return;
+                  }
+                }}
+                onChange={(e) => panel.updateEndDate(e.target.value)}
+              />
+            </div>
+
+            <div className={ROW}>
+              <span className={LABEL}>
+                <TeamsIcon className="size-4 shrink-0" />
+                Integrantes
+              </span>
+              <div className="flex -space-x-1.5">
+                {participants.map((member) => (
+                  <Avatar
+                    key={member.id}
+                    name={member.name}
+                    size="sm"
+                    className="rounded-full ring-2 ring-white dark:ring-neutral-900"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <Textarea
+            rows={4}
+            defaultValue={project.description ?? ""}
+            className="p-3! text-sm!"
+            onBlur={(e) =>
+              panel.saveDescription(e.target.value, project.description ?? "")
+            }
+            placeholder="Añade una descripción..."
+          />
+
+          {project.requirements?.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {project.requirements.map((req) => (
+                <span
+                  key={req.id}
+                  className="rounded bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                >
+                  {req.name}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </Panel>
+
+      {sharing && (
+        <ShareProjectModal
+          project={project}
+          onClose={() => setSharing(false)}
+          onAddParticipants={addParticipants}
+        />
+      )}
+    </>
   );
 }
