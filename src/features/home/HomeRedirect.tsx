@@ -9,7 +9,7 @@ import { readLastProject } from "./utils/lastProject";
 export default function HomeRedirect() {
   const { user } = useAuth();
   const isWorker = user?.role === "TRABAJADOR";
-  const { projects, isFetching, isError } = useProjects({ refreshOnMount: isWorker });
+  const { projects, isFetching, isError } = useProjects({ refreshOnMount: isWorker, homeOnly: true });
   if (!user || isFetching) return null;
   if (isWorker && isError) return <Navigate to="/publicaciones" replace />;
 

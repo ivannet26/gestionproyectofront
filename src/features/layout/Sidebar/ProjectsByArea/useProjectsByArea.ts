@@ -17,7 +17,7 @@ const NO_AREA_NAME = "Sin área";
 
 export function useProjectsByArea() {
   const { user, isAdmin } = useAuth();
-  const { projects: allProjects, isLoading: projectsLoading } = useProjects();
+  const { projects: allProjects, isLoading: projectsLoading } = useProjects({ homeOnly: true });
   const projects = useMemo(
     () =>
       isAdmin
