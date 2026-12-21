@@ -21,7 +21,7 @@ const rows = [
 
 export default function SectionNavSkeleton() {
   return (
-    <div className="flex flex-col gap-0.5" aria-busy="true">
+    <div className="flex flex-col gap-0.5">
       {rows.map((width, index) => (
         <div key={index} className="flex items-center gap-2 px-2 py-1.5">
           <Skeleton className="h-4 w-4" />

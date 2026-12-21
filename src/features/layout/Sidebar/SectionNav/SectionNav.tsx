@@ -1,39 +1,41 @@
+import type { CSSProperties } from "react";
 import HomeNav from "./HomeNav/HomeNav";
 import TeamsNav from "./TeamsNav/TeamsNav";
 import OrganizationNav from "./OrganizationNav/OrganizationNav";
 import NavLinks from "./NavLinks/NavLinks";
-import SectionNavSkeleton from "./SectionNavSkeleton";
-import { useProjectsByArea } from "../ProjectsByArea/useProjectsByArea";
-import { useFavoritesNav } from "../../../home/quick/useFavoritesNav";
-import { useMyTeams } from "../../../teams/useMyTeams";
 import { useSectionNav } from "./useSectionNav";
+import { useSectionNavWidth } from "./useSectionNavWidth";
 import type { NavModule } from "../../../../routes";
 
 interface SectionNavProps {
   activeModule: NavModule;
   pathname: string;
-  canManage: boolean;
   onNavigate: () => void;
 }
 
 export default function SectionNav({
   activeModule,
   pathname,
-  canManage,
   onNavigate,
 }: SectionNavProps) {
   const { items, isHome, isTeams, isOrganization } =
     useSectionNav(activeModule);
-  const { isLoading: projectsLoading } = useProjectsByArea();
-  const { isLoading: favoritesLoading } = useFavoritesNav();
-  const { isLoading: teamsLoading } = useMyTeams();
-
-  const isLoading =
-    (isHome && (projectsLoading || favoritesLoading)) ||
-    (isTeams && teamsLoading);
+  const { width, start, move, stop } = useSectionNavWidth();
+  const style = { "--section-nav-width": `${width}px` } as CSSProperties;
 
   return (
-    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 md:w-68 p-0.5">
+    <aside
+      style={style}
+      className="relative flex h-full min-h-0 w-full shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-900 md:w-(--section-nav-width)"
+    >
+      <div
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={stop}
+        onPointerCancel={stop}
+        className="absolute inset-y-0 -right-1 z-1 hidden w-1 border-l-2 border-transparent cursor-col-resize touch-none select-none hover:border-(--accent-btn-hover) md:block"
+      />
+
       <header className="flex items-center px-3 py-2">
         <h2 className="m-0 text-base font-medium text-neutral-700 dark:text-neutral-100">
           {activeModule.label}

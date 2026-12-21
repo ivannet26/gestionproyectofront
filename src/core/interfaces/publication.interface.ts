@@ -43,7 +43,7 @@ export interface Publication {
   can_apply?: boolean;
 }
 
-export interface PublicationCatalogs {
+export interface PublicationOptions {
   levels: number[];
   specialties: PublicationSpecialty[];
   projects: PublicationProject[];

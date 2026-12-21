@@ -2,7 +2,7 @@ import axios from "axios";
 import { httpClient } from "../api/httpClient";
 import type {
   Publication,
-  PublicationCatalogs,
+  PublicationOptions,
   PublicationCreateData,
   PublicationFilters,
   PublicationUpdateData,
@@ -23,9 +23,9 @@ export async function listPublications(
   return data;
 }
 
-export async function getPublicationCatalogs(): Promise<PublicationCatalogs> {
-  const { data } = await httpClient.get<PublicationCatalogs>(
-    "publications/catalogs/",
+export async function getPublicationOptions(): Promise<PublicationOptions> {
+  const { data } = await httpClient.get<PublicationOptions>(
+    "publications/options/",
   );
   return data;
 }

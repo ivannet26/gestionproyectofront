@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import type { PublicationCatalogs } from "../../../core/interfaces/publication.interface";
+import type { PublicationOptions } from "../../../core/interfaces/publication.interface";
 import {
-  getPublicationCatalogs,
+  getPublicationOptions,
   publicationErrorText,
 } from "../../../core/services/publicationService";
 
-export function usePublicationCatalogs(enabled: boolean) {
-  const [data, setData] = useState<PublicationCatalogs | null>(null);
+export function usePublicationOptions(enabled: boolean) {
+  const [data, setData] = useState<PublicationOptions | null>(null);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -14,10 +14,10 @@ export function usePublicationCatalogs(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    getPublicationCatalogs()
-      .then((catalogs) => {
+    getPublicationOptions()
+      .then((options) => {
         if (!active) return;
-        setData(catalogs);
+        setData(options);
         setError("");
       })
       .catch((failure: unknown) => {

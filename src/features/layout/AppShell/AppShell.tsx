@@ -77,7 +77,6 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
                         if (!window.matchMedia("(min-width: 48rem)").matches)
                           setMenuOpen(false);
                       }}
-                      canManage={canViewAdmin}
                     />
                   )}
 

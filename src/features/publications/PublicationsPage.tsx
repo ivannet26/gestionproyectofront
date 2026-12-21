@@ -1,4 +1,4 @@
-﻿import Button from "../../shared/components/Button/Button";
+import Button from "../../shared/components/Button/Button";
 import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
 import EmptyProjectIcon from "../../shared/icons/states/EmptyProjectIcon";
@@ -36,7 +36,7 @@ export default function PublicationsPage({
         action={
           <Button
             type="button"
-            disabled={!canManage || !page.catalogs}
+            disabled={!canManage || !page.options}
             title={
               !canManage
                 ? "Solo los administradores pueden crear publicaciones"
@@ -51,7 +51,7 @@ export default function PublicationsPage({
       />
       <PublicationsFilters
         filters={{ ...page.filters, search: page.search }}
-        projects={page.catalogs?.projects ?? []}
+        projects={page.options?.projects ?? []}
         count={page.data.length}
         onSearch={page.setSearch}
         onChange={page.setFilters}
@@ -95,11 +95,11 @@ export default function PublicationsPage({
           onApply={() => page.applyTo(selected.id)}
         />
       )}
-      {page.form && page.catalogs && (
+      {page.form && page.options && (
         <PublicationForm
           key={page.form.publication?.id ?? "new"}
           publication={page.form.publication}
-          catalogs={page.catalogs}
+          options={page.options}
           onClose={() => page.setForm(null)}
           onSubmit={page.save}
         />
