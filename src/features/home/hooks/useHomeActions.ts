@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createTask } from "../../../core/services/taskService";
 import { createPublication } from "../../../core/services/publicationService";
 import { useToast } from "../../../hooks/useToast";
+import { refreshAfterTaskCreation, refreshProjectState } from "../utils/projectQueries";
 import { errorText } from "../../../core/api/httpClient";
 import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 import type { TaskFormPayload } from "../../../core/interfaces/task.interface";
@@ -21,6 +22,7 @@ export function useHomeActions(project: ProjectSummary | null) {
     },
     onSuccess: () => {
       if (project) {
+        refreshAfterTaskCreation(queryClient, project.id);
         queryClient.invalidateQueries({ queryKey: ["tasks", project.id] });
       }
       setTaskOpen(false);
@@ -44,7 +46,8 @@ export function useHomeActions(project: ProjectSummary | null) {
       if (!project) throw new Error("No hay proyecto activo");
       return createPublication(payload);
     },
-    onSuccess: () => {
+    onSuccess: (publication) => {
+      refreshProjectState(queryClient, publication.project.id);
       queryClient.invalidateQueries({ queryKey: ["publications"] });
       setPubOpen(false);
       addToast({

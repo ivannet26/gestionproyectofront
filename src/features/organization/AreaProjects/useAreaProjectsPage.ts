@@ -23,7 +23,7 @@ export function useAreaProjectsPage() {
   const { areaId: areaIdParam } = useParams<{ areaId: string }>();
   const areaId = Number(areaIdParam);
   const [search, setSearch] = useState("");
-  const [modeFilter, setModeFilter] = useState("");
+  const [stateFilter, setStateFilter] = useState("");
   const [sort, setSort] = useState<ProjectSort>("asc");
   const [areaModal, setAreaModal] = useState<
     { mode: "create" } | { mode: "edit"; area: Area } | null
@@ -95,8 +95,8 @@ export function useAreaProjectsPage() {
           !q ||
           p.name.toLowerCase().includes(q) ||
           p.description?.toLowerCase().includes(q);
-        const matchesMode = !modeFilter || modeFilter === p.lifecycle_state;
-        return matchesArea && matchesSearch && matchesMode;
+        const matchesState = !stateFilter || stateFilter === p.state_code;
+        return matchesArea && matchesSearch && matchesState;
       })
       .sort((a, b) => {
         if (sort === "desc") return b.name.localeCompare(a.name);
@@ -106,7 +106,7 @@ export function useAreaProjectsPage() {
           return (a.start_date || "").localeCompare(b.start_date || "");
         return a.name.localeCompare(b.name);
       });
-  }, [projects, areaId, search, modeFilter, sort]);
+  }, [projects, areaId, search, stateFilter, sort]);
 
   const saveArea = (data: AreaWriteData) => {
     if (!areaModal) return;
@@ -122,8 +122,8 @@ export function useAreaProjectsPage() {
     filteredProjects,
     search,
     setSearch,
-    modeFilter,
-    setModeFilter,
+    stateFilter,
+    setStateFilter,
     sort,
     setSort,
     areaModal,

@@ -10,7 +10,8 @@ import CalendarIcon from "../../../shared/icons/CalendarIcon";
 import HourglassIcon from "../../../shared/icons/HourglassIcon";
 import StatusIcon from "../../../shared/icons/StatusIcon";
 import TeamsIcon from "../../../shared/icons/user/TeamsIcon";
-import { stateNames } from "../views/Dashboard/utils/format";
+import ConfirmModal from "../../../shared/components/ConfirmModal/ConfirmModal";
+import { projectStateLabel, projectStates } from "../utils/projectState";
 import { formatTaskDate } from "../utils/taskHierarchy";
 import { useProjectPanel } from "../hooks/useProjectPanel";
 import ShareProjectModal from "./ShareProjectModal/ShareProjectModal";
@@ -45,7 +46,7 @@ export default function ProjectPanel({
   return (
     <>
       <Panel onClose={onClose}>
-        <div key={project.id} className="flex flex-col gap-6 p-6">
+        <fieldset key={project.id} disabled={!project.permissions.manage} className="flex min-w-0 flex-col gap-6 p-6">
           <div className="flex flex-col gap-1">
             <input
               defaultValue={project.name}
@@ -60,7 +61,7 @@ export default function ProjectPanel({
               </span>
               <span className="flex items-center gap-1.5">
                 <StatusIcon className="size-4 shrink-0" />
-                {stateNames[project.state_code] ?? project.state_code}
+                {projectStateLabel(project.state_code)}
               </span>
               <Button
                 type="button"
@@ -101,6 +102,31 @@ export default function ProjectPanel({
                       {area.name}
                     </option>
                   ))}
+                </Select>
+              </div>
+            </div>
+
+            <div className={ROW}>
+              <label className={LABEL} htmlFor="panel-state">
+                <StatusIcon className="size-4 shrink-0" />
+                Estado
+              </label>
+              <div className="min-w-0 flex-1">
+                <Select
+                  id="panel-state"
+                  value={project.state_code === "PUBLICADO" ? "PENDIENTE" : project.state_code}
+                  disabled={panel.saving}
+                  onChange={(e) => panel.updateState(e.target.value)}
+                >
+                  {projectStates.map(({ code, label }) => (
+                    <option key={code} value={code}>
+                      {code === "PENDIENTE" && project.state_code !== "PENDIENTE"
+                        ? projectStateLabel("PUBLICADO") : label}
+                    </option>
+                  ))}
+                  {project.state_code !== "PUBLICADO" && !projectStates.some(({ code }) => code === project.state_code) && (
+                    <option disabled value={project.state_code}>{projectStateLabel(project.state_code)}</option>
+                  )}
                 </Select>
               </div>
             </div>
@@ -185,8 +211,18 @@ export default function ProjectPanel({
               ))}
             </div>
           )}
-        </div>
+        </fieldset>
       </Panel>
+
+      {panel.confirming && (
+        <ConfirmModal
+          title="Concluir proyecto"
+          message="Todas las tareas y subtareas deben estar en Cerrado. Una vez concluido, el proyecto dejará de ser editable."
+          confirmLabel="Concluir"
+          onConfirm={panel.conclude}
+          onClose={panel.cancelConclusion}
+        />
+      )}
 
       {sharing && (
         <ShareProjectModal

@@ -1,19 +1,20 @@
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorText } from "../../../core/api/httpClient";
 import type { Area } from "../../../core/interfaces/organization.interface";
-import type {
-  CreateProjectPayload,
-  Project,
-} from "../../../core/interfaces/task.interface";
+import type { Project } from "../../../core/interfaces/task.interface";
 import { listAreas } from "../../../core/services/organizationService";
 import { updateProject } from "../../../core/services/projectService";
 import { useToast } from "../../../hooks/useToast";
 import { useProject } from "./useProject";
+import { projectStates } from "../utils/projectState";
+import { refreshProjectLists } from "../utils/projectQueries";
 
 export function useProjectPanel(projectId: number) {
   const { project, addParticipants } = useProject(projectId);
   const queryClient = useQueryClient();
   const { addToast } = useToast();
+  const [confirming, setConfirming] = useState(false);
 
   const { data: areas = [] } = useQuery<Area[]>({
     queryKey: ["areas"],
@@ -23,17 +24,27 @@ export function useProjectPanel(projectId: number) {
   });
 
   const save = useMutation({
-    mutationFn: (patch: Partial<CreateProjectPayload>) =>
+    scope: { id: `project-panel-${projectId}` },
+    mutationFn: (patch: Parameters<typeof updateProject>[1]) =>
       updateProject(projectId, patch),
-    onSuccess: (updated) => {
+    onSuccess: (updated, patch) => {
       queryClient.setQueryData<Project | null>(
         ["project", projectId],
         (prev) => (prev ? { ...prev, ...updated } : updated),
       );
-      void queryClient.invalidateQueries({ queryKey: ["projects"] });
+      refreshProjectLists(queryClient);
+      if ("state_code" in patch) {
+        void queryClient.invalidateQueries({ queryKey: ["projectCharts", projectId] });
+        if (!updated.permissions.manage) {
+          void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
+        }
+      }
       addToast({ icon: "success", title: "Proyecto actualizado correctamente" });
     },
-    onError: (err) => {
+    onError: (err, patch) => {
+      if ("state_code" in patch) {
+        void queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      }
       addToast({
         icon: "error",
         title: "No se pudo actualizar el proyecto",
@@ -46,6 +57,19 @@ export function useProjectPanel(projectId: number) {
     project,
     addParticipants,
     areas,
+    confirming,
+    saving: save.isPending,
+    cancelConclusion: () => setConfirming(false),
+    conclude: () => {
+      setConfirming(false);
+      save.mutate({ state_code: "COMPLETADO" });
+    },
+    updateState: (value: string) => {
+      const state = projectStates.find(({ code }) => code === value);
+      if (!state || !project?.permissions.manage || state.code === project.state_code) return;
+      if (state.code === "COMPLETADO") setConfirming(true);
+      else save.mutate({ state_code: state.code });
+    },
     saveName: (value: string, current: string) => {
       const name = value.trim();
       if (name && name !== current.trim()) save.mutate({ name });

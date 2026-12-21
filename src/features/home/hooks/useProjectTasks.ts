@@ -5,6 +5,7 @@ import type { Task } from "../../../core/interfaces/task.interface";
 import { errorText } from "../../../core/api/httpClient";
 import { useToast } from "../../../hooks/useToast";
 import { reconcileTasks } from "../utils/taskCollection";
+import { refreshAfterTaskCreation } from "../utils/projectQueries";
 
 export function useProjectTasks(projectId: number) {
   const queryClient = useQueryClient();
@@ -38,9 +39,13 @@ export function useProjectTasks(projectId: number) {
 
   const acceptTask = useCallback(
     (saved: Task) => {
+      const current = queryClient.getQueryData<Task[]>(["tasks", projectId]);
+      if (!current?.some((task) => task.id === saved.id)) {
+        refreshAfterTaskCreation(queryClient, projectId);
+      }
       setTasks((current) => reconcileTasks(current, [saved]));
     },
-    [setTasks],
+    [projectId, queryClient, setTasks],
   );
 
   const refetch = useCallback(async () => {
