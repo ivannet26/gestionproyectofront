@@ -1,4 +1,4 @@
-﻿import { createPortal } from "react-dom";
+import { createPortal } from "react-dom";
 import type { PublicationCreateData } from "../../../../core/interfaces/publication.interface";
 import Input from "../../../../shared/components/Input/Input";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
@@ -28,7 +28,7 @@ export default function SidebarCreateMenu({
     activeProject,
     project,
     catalogs,
-    publicationCatalogs,
+    publicationOptions,
     areas,
     homeActions,
     saveArea,
@@ -128,9 +128,9 @@ export default function SidebarCreateMenu({
         />
       )}
 
-      {modal === "publication" && activeProject && publicationCatalogs && (
+      {modal === "publication" && activeProject && publicationOptions && (
         <PublicationForm
-          catalogs={publicationCatalogs}
+          options={publicationOptions}
           defaultProjectId={activeProject.id}
           onClose={closeModal}
           onSubmit={async (data) => {

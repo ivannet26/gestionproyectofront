@@ -6,7 +6,7 @@ import type {
   PublicationUpdateData,
 } from "../../../core/interfaces/publication.interface";
 import { useToast } from "../../../hooks/useToast";
-import { usePublicationCatalogs } from "./usePublicationCatalogs";
+import { usePublicationOptions } from "./usePublicationOptions";
 import { usePublications } from "./usePublications";
 
 export function usePublicationsPage(canManage: boolean) {
@@ -18,7 +18,7 @@ export function usePublicationsPage(canManage: boolean) {
   const [form, setForm] = useState<{ publication?: Publication } | null>(null);
   const { data, loading, error, create, update, apply } =
     usePublications(filters);
-  const catalogs = usePublicationCatalogs(canManage).data;
+  const options = usePublicationOptions(canManage).data;
   const { addToast } = useToast();
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export function usePublicationsPage(canManage: boolean) {
     data,
     loading,
     error,
-    catalogs,
+    options,
     selected,
     detailId,
     setDetailId,

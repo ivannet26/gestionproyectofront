@@ -20,7 +20,7 @@ import type { IconProps } from "../../../../shared/icons/types";
 import { useHomeNav } from "../SectionNav/HomeNav/useHomeNav";
 import { useProject } from "../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../home/hooks/useProjectCatalogs";
-import { usePublicationCatalogs } from "../../../publications/hooks/usePublicationCatalogs";
+import { usePublicationOptions } from "../../../publications/hooks/usePublicationOptions";
 import BuildingIcon from "../../../../shared/icons/BuildingIcon";
 import FileIcon from "../../../../shared/icons/FileIcon";
 import FolderIcon from "../../../../shared/icons/FolderIcon";
@@ -61,7 +61,7 @@ export function useSidebarCreate(canManage: boolean) {
   const { activeProject, actions: homeActions } = useHomeNav(pathname);
   const { project } = useProject(activeProject?.id ?? 0);
   const { catalogs } = useProjectCatalogs();
-  const publicationCatalogs = usePublicationCatalogs(canManage).data;
+  const publicationOptions = usePublicationOptions(canManage).data;
   const { data: areas = [] } = useQuery<Area[]>({
     queryKey: ["areas"],
     queryFn: listAreas,
@@ -203,11 +203,11 @@ export function useSidebarCreate(canManage: boolean) {
         label: "Crear publicación",
         Icon: PublicationIcon,
         iconClass: "text-rose-500",
-        disabled: !activeProject || !canManage || !publicationCatalogs,
+        disabled: !activeProject || !canManage || !publicationOptions,
         onSelect: () => setModal("publication"),
       },
     ],
-    [activeProject, project, canManage, publicationCatalogs],
+    [activeProject, project, canManage, publicationOptions],
   );
   const items = createItems.filter(
     (item) => !query || item.label.toLocaleLowerCase("es").includes(query),
@@ -251,7 +251,7 @@ export function useSidebarCreate(canManage: boolean) {
     activeProject,
     project,
     catalogs,
-    publicationCatalogs,
+    publicationOptions,
     areas,
     homeActions,
     saveArea: (data: AreaWriteData) => areaMutation.mutate(data),

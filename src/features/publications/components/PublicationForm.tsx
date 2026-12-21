@@ -1,6 +1,6 @@
 import type {
   Publication,
-  PublicationCatalogs,
+  PublicationOptions,
   PublicationCreateData,
   PublicationUpdateData,
 } from "../../../core/interfaces/publication.interface";
@@ -13,7 +13,7 @@ import RequirementFields from "./RequirementFields";
 
 interface PublicationFormProps {
   publication?: Publication;
-  catalogs: PublicationCatalogs;
+  options: PublicationOptions;
   defaultProjectId?: number;
   onClose: () => void;
   onSubmit: (
@@ -23,15 +23,15 @@ interface PublicationFormProps {
 
 export default function PublicationForm({
   publication,
-  catalogs,
+  options,
   defaultProjectId,
   onClose,
   onSubmit,
 }: PublicationFormProps) {
-  const levels = catalogs.levels.length ? catalogs.levels : [1, 2, 3];
+  const levels = options.levels.length ? options.levels : [1, 2, 3];
   const form = usePublicationForm(
     publication,
-    catalogs.specialties,
+    options.specialties,
     levels,
     onSubmit,
     onClose,
@@ -39,7 +39,7 @@ export default function PublicationForm({
   );
 
   const projectName = defaultProjectId
-    ? catalogs.projects.find((project) => project.id === defaultProjectId)?.name
+    ? options.projects.find((project) => project.id === defaultProjectId)?.name
     : undefined;
 
   return (
@@ -53,7 +53,7 @@ export default function PublicationForm({
     >
       <PublicationMetaFields
         publication={publication}
-        catalogs={catalogs}
+        options={options}
         projectId={form.draft.projectId}
         projectName={projectName}
         state={form.state}
@@ -82,14 +82,14 @@ export default function PublicationForm({
       </label>
       <RequirementFields
         requirements={form.draft.requirements}
-        specialties={catalogs.specialties}
+        specialties={options.specialties}
         levels={levels}
         onChange={form.updateRequirement}
         onAdd={form.addRequirement}
         onRemove={form.removeRequirement}
         canAdd={
           form.draft.requirements.length <
-          Math.min(50, catalogs.specialties.length)
+          Math.min(50, options.specialties.length)
         }
       />
     </Form>

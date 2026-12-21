@@ -1,6 +1,6 @@
 import type {
   Publication,
-  PublicationCatalogs,
+  PublicationOptions,
   PublicationStateCode,
 } from "../../../core/interfaces/publication.interface";
 import Select from "../../../shared/components/Select/Select";
@@ -8,7 +8,7 @@ import { PUBLICATION_STATE_LABELS } from "../utils/publication";
 
 interface PublicationMetaFieldsProps {
   publication?: Publication;
-  catalogs: PublicationCatalogs;
+  options: PublicationOptions;
   projectId: string;
   projectName?: string;
   state: PublicationStateCode;
@@ -18,7 +18,7 @@ interface PublicationMetaFieldsProps {
 
 export default function PublicationMetaFields({
   publication,
-  catalogs,
+  options,
   projectId,
   projectName,
   state,
@@ -45,7 +45,7 @@ export default function PublicationMetaFields({
             onChange={(event) => onProject(event.target.value)}
           >
             <option value="">Selecciona un proyecto</option>
-            {catalogs.projects.map((project) => (
+            {options.projects.map((project) => (
               <option key={project.id} value={project.id}>
                 {project.name}
               </option>
