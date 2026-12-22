@@ -3,6 +3,8 @@ export interface ProjectArea {
   name: string;
 }
 
+export type ProjectStateCode = "PENDIENTE" | "EN_CURSO" | "COMPLETADO";
+
 export interface ProjectSummary {
   id: number;
   name: string;

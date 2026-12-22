@@ -1,19 +1,27 @@
+import { useState } from "react";
+import { useMatch } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorText } from "../../../core/api/httpClient";
 import type { Area } from "../../../core/interfaces/organization.interface";
-import type {
-  CreateProjectPayload,
-  Project,
-} from "../../../core/interfaces/task.interface";
+import type { Project } from "../../../core/interfaces/task.interface";
 import { listAreas } from "../../../core/services/organizationService";
-import { updateProject } from "../../../core/services/projectService";
+import { reopenProject, updateProject } from "../../../core/services/projectService";
+import { useAuth } from "../../../hooks/useAuth";
+import { areaProjectsPath } from "../../../routes";
 import { useToast } from "../../../hooks/useToast";
 import { useProject } from "./useProject";
+import { projectStates } from "../utils/projectState";
+import { refreshProjectLists } from "../utils/projectQueries";
 
 export function useProjectPanel(projectId: number) {
   const { project, addParticipants } = useProject(projectId);
   const queryClient = useQueryClient();
   const { addToast } = useToast();
+  const { isAdmin } = useAuth();
+  const areaId = Number(useMatch(areaProjectsPath(":areaId"))?.params.areaId);
+  const canReopen = isAdmin && project?.state_code === "COMPLETADO" &&
+    project.areas.some((area) => area.id === areaId);
+  const [confirming, setConfirming] = useState<"reopen" | "conclude" | null>(null);
 
   const { data: areas = [] } = useQuery<Area[]>({
     queryKey: ["areas"],
@@ -23,17 +31,29 @@ export function useProjectPanel(projectId: number) {
   });
 
   const save = useMutation({
-    mutationFn: (patch: Partial<CreateProjectPayload>) =>
-      updateProject(projectId, patch),
-    onSuccess: (updated) => {
+    scope: { id: `project-panel-${projectId}` },
+    mutationFn: (patch: Parameters<typeof updateProject>[1] | { reopenArea: number }) =>
+      "reopenArea" in patch
+        ? reopenProject(projectId, patch.reopenArea)
+        : updateProject(projectId, patch),
+    onSuccess: (updated, patch) => {
       queryClient.setQueryData<Project | null>(
         ["project", projectId],
         (prev) => (prev ? { ...prev, ...updated } : updated),
       );
-      void queryClient.invalidateQueries({ queryKey: ["projects"] });
-      addToast({ icon: "success", title: "Proyecto actualizado correctamente" });
+      refreshProjectLists(queryClient);
+      if ("state_code" in patch || "reopenArea" in patch) {
+        void queryClient.invalidateQueries({ queryKey: ["projectCharts", projectId] });
+        if (!updated.permissions.manage || "reopenArea" in patch) {
+          void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
+        }
+      }
+      addToast({ icon: "success", title: "reopenArea" in patch ? "Proyecto reabierto" : "Proyecto actualizado correctamente" });
     },
-    onError: (err) => {
+    onError: (err, patch) => {
+      if ("state_code" in patch || "reopenArea" in patch) {
+        void queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      }
       addToast({
         icon: "error",
         title: "No se pudo actualizar el proyecto",
@@ -46,6 +66,25 @@ export function useProjectPanel(projectId: number) {
     project,
     addParticipants,
     areas,
+    canReopen,
+    confirming,
+    saving: save.isPending,
+    cancelTransition: () => setConfirming(null),
+    confirmTransition: () => {
+      setConfirming(null);
+      if (confirming === "reopen" && canReopen) save.mutate({ reopenArea: areaId });
+      if (confirming === "conclude" && project?.permissions.manage) save.mutate({ state_code: "COMPLETADO" });
+    },
+    updateState: (value: string) => {
+      if (canReopen && value === "EN_CURSO") {
+        setConfirming("reopen");
+        return;
+      }
+      const state = projectStates.find(({ code }) => code === value);
+      if (!state || !project?.permissions.manage || state.code === project.state_code) return;
+      if (state.code === "COMPLETADO") setConfirming("conclude");
+      else save.mutate({ state_code: state.code });
+    },
     saveName: (value: string, current: string) => {
       const name = value.trim();
       if (name && name !== current.trim()) save.mutate({ name });

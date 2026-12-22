@@ -14,6 +14,7 @@ import {
   updatePublication,
 } from "../../../core/services/publicationService";
 import { publicationMatchesFilters } from "../utils/publication";
+import { refreshProjectState } from "../../home/utils/projectQueries";
 
 export function usePublications({
   search,
@@ -63,6 +64,7 @@ export function usePublications({
   const create = useCallback(
     async (payload: PublicationCreateData) => {
       const created = await createPublication(payload);
+      refreshProjectState(queryClient, created.project.id);
       setData((current) =>
         matches(created)
           ? [created, ...current.filter((item) => item.id !== created.id)]
@@ -70,12 +72,13 @@ export function usePublications({
       );
       return created;
     },
-    [matches],
+    [matches, queryClient],
   );
 
   const update = useCallback(
     async (publicationId: number, payload: PublicationUpdateData) => {
       const updated = await updatePublication(publicationId, payload);
+      refreshProjectState(queryClient, updated.project.id);
       setData((current) =>
         current
           .map((item) => (item.id === updated.id ? updated : item))
@@ -83,14 +86,13 @@ export function usePublications({
       );
       return updated;
     },
-    [matches],
+    [matches, queryClient],
   );
 
   const apply = useCallback(
     async (publicationId: number) => {
       const updated = await applyToPublication(publicationId);
-      void queryClient.invalidateQueries({ queryKey: ["projects"] });
-      void queryClient.invalidateQueries({ queryKey: ["project", updated.project.id] });
+      refreshProjectState(queryClient, updated.project.id);
       setData((current) =>
         current
           .map((item) => (item.id === updated.id ? updated : item))

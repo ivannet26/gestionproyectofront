@@ -9,7 +9,11 @@ import {
   sessionVersion,
 } from "../../../core/api/httpClient";
 
-export function useProjects({ refreshOnMount = false } = {}) {
+function homeProjects(projects: ProjectSummary[]) {
+  return projects.filter((project) => project.state_code !== "COMPLETADO");
+}
+
+export function useProjects({ refreshOnMount = false, homeOnly = false } = {}) {
   const { addToast } = useToast();
   const { isAuthenticated } = useAuth();
   const epoch = sessionVersion();
@@ -22,6 +26,7 @@ export function useProjects({ refreshOnMount = false } = {}) {
     isError,
   } = useQuery<ProjectSummary[]>({
     queryKey: ["projects"],
+    select: homeOnly ? homeProjects : undefined,
     enabled: isAuthenticated,
     queryFn: async () => {
       checkSession(epoch);

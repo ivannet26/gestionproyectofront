@@ -4,6 +4,7 @@ import Button from "../../../shared/components/Button/Button";
 import Modal from "../../../shared/components/Modal/Modal";
 import { PUBLICATION_STATE_HINTS, closingHint } from "../utils/publication";
 import PublicationDetailBody from "./PublicationDetailBody";
+import { useDetailPanel } from "../../layout/DetailPanel/useDetailPanel";
 
 interface PublicationDetailProps {
   publication: Publication;
@@ -23,6 +24,7 @@ export default function PublicationDetail({
   onEdit,
 }: PublicationDetailProps) {
   const [applying, setApplying] = useState(false);
+  const { open } = useDetailPanel();
   const stateHint = PUBLICATION_STATE_HINTS[publication.state];
   const footerHint =
     publication.state === "ABIERTA"
@@ -66,6 +68,14 @@ export default function PublicationDetail({
                     : "Postularme"}
               </Button>
             ))}
+          {canManage && publication.permissions.edit && (
+            <Button variant="secondary" type="button" onClick={() => {
+              onClose();
+              open("proyecto", publication.project.id);
+            }}>
+              Gestionar proyecto
+            </Button>
+          )}
           {canManage && onEdit && publication.permissions.edit && (
             <Button variant="secondary" type="button" onClick={onEdit}>
               Editar

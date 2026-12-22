@@ -2,6 +2,7 @@ import { httpClient } from "../api/httpClient";
 import type {
   ProjectArea,
   ProjectCatalogs,
+  ProjectStateCode,
   ProjectSummary,
   TaskStatusTemplate,
 } from "../interfaces/project.interface";
@@ -175,9 +176,16 @@ export async function addProjectParticipants(
   return data;
 }
 
+export async function reopenProject(projectId: number, areaId: number): Promise<Project> {
+  const { data } = await httpClient.post<Project>(`projects/${projectId}/reopen/`, {
+    area_id: areaId,
+  });
+  return data;
+}
+
 export async function updateProject(
   projectId: number,
-  payload: Partial<CreateProjectPayload>,
+  payload: Partial<CreateProjectPayload> | { state_code: ProjectStateCode },
 ): Promise<Project> {
   const { data } = await httpClient.patch<Project>(
     `projects/${projectId}/`,

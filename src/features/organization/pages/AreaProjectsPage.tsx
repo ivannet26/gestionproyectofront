@@ -1,3 +1,4 @@
+import { projectStates } from "../../home/utils/projectState";
 import { useNavigate } from "react-router";
 import Button from "../../../shared/components/Button/Button";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
@@ -21,8 +22,8 @@ export default function AreaProjectsPage() {
     filteredProjects,
     search,
     setSearch,
-    modeFilter,
-    setModeFilter,
+    stateFilter,
+    setStateFilter,
     sort,
     setSort,
     areaModal,
@@ -33,7 +34,7 @@ export default function AreaProjectsPage() {
     saveArea,
   } = useAreaProjectsPage();
 
-  const hasFilters = search !== "" || modeFilter !== "" || sort !== "asc";
+  const hasFilters = search !== "" || stateFilter !== "" || sort !== "asc";
   const title = area ? `Área de ${area.name}` : "Proyectos del área";
 
   return (
@@ -75,17 +76,16 @@ export default function AreaProjectsPage() {
         </div>
 
         <Select
-          value={modeFilter}
-          aria-label="Filtrar por modo"
+          value={stateFilter}
+          aria-label="Filtrar por estado"
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-            setModeFilter(e.target.value)
+            setStateFilter(e.target.value)
           }
         >
-          <option value="">Todos los modos</option>
-          <option value="available">Disponible</option>
-          <option value="assigned">Asignado</option>
-          <option value="concluded">Concluido</option>
-          <option value="cancelled">Cancelado</option>
+          <option value="">Todos los estados</option>
+          {projectStates.map(({ code, label }) => (
+            <option key={code} value={code}>{label}</option>
+          ))}
         </Select>
 
         <Select
@@ -106,7 +106,7 @@ export default function AreaProjectsPage() {
             type="button"
             onClick={() => {
               setSearch("");
-              setModeFilter("");
+              setStateFilter("");
               setSort("asc");
             }}
             className="text-xs text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-200 px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
