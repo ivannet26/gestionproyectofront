@@ -25,7 +25,7 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
     estados.find((item) => item.id === task.estado_id) ?? task.estado ?? null;
 
   return (
-    <td className="h-10">
+    <td className="h-9">
       <div ref={container} className="relative h-full w-full">
         <button
           type="button"

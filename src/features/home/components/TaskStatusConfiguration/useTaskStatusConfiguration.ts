@@ -43,14 +43,18 @@ export const categories: { value: CategoriaEstado; label: string }[] = [
 ];
 
 export const colorPalette = [
-  "#6b7280",
-  "#4b6b82",
-  "#0284c7",
-  "#6f6486",
-  "#9a6a4a",
-  "#b45309",
-  "#a65d57",
-  "#16a34a",
+  { name: "Gris claro", value: "#A6A6A6" },
+  { name: "Gris oscuro", value: "#7F7F7F" },
+  { name: "Violeta", value: "#6747F1" },
+  { name: "Azul", value: "#3F64DD" },
+  { name: "Celeste", value: "#0091FF" },
+  { name: "Verde", value: "#30A56B" },
+  { name: "Amarillo", value: "#FFC53E" },
+  { name: "Naranja", value: "#F86809" },
+  { name: "Rojo", value: "#E6484E" },
+  { name: "Rosa", value: "#E93C82" },
+  { name: "Morado", value: "#AB49BA" },
+  { name: "Marrón", value: "#A28072" },
 ];
 
 const defaultIconByCategory: Record<CategoriaEstado, string> = {
@@ -60,9 +64,9 @@ const defaultIconByCategory: Record<CategoriaEstado, string> = {
 };
 
 const defaultColorByCategory: Record<CategoriaEstado, string> = {
-  NO_INICIADO: "#6b7280",
-  ACTIVO: "#0284c7",
-  CERRADO: "#16a34a",
+  NO_INICIADO: "#7F7F7F",
+  ACTIVO: "#0091FF",
+  CERRADO: "#30A56B",
 };
 
 export const templates: StatusTemplateOption[] = [
@@ -77,9 +81,9 @@ export const templates: StatusTemplateOption[] = [
     name: "Estándar",
     description: "Flujo básico de 3 estados.",
     states: [
-      { nombre: "Pendiente", categoria: "NO_INICIADO", color: "#6b7280", icono: "circle-dashed", orden: 1 },
-      { nombre: "En proceso", categoria: "ACTIVO", color: "#0284c7", icono: "circle-half", orden: 2 },
-      { nombre: "Completado", categoria: "CERRADO", color: "#16a34a", icono: "check", orden: 3 },
+      { nombre: "Pendiente", categoria: "NO_INICIADO", color: "#7F7F7F", icono: "circle-dashed", orden: 1 },
+      { nombre: "En proceso", categoria: "ACTIVO", color: "#0091FF", icono: "circle-half", orden: 2 },
+      { nombre: "Completado", categoria: "CERRADO", color: "#30A56B", icono: "check", orden: 3 },
     ],
   },
   {
@@ -87,10 +91,10 @@ export const templates: StatusTemplateOption[] = [
     name: "Kanban",
     description: "Incluye seguimiento y bloqueo.",
     states: [
-      { nombre: "Por iniciar", categoria: "NO_INICIADO", color: "#6b7280", icono: "circle-dashed", orden: 1 },
-      { nombre: "En curso", categoria: "ACTIVO", color: "#0284c7", icono: "circle-half", orden: 2 },
-      { nombre: "Bloqueado", categoria: "ACTIVO", color: "#a65d57", icono: "alert-circle", orden: 3 },
-      { nombre: "Terminado", categoria: "CERRADO", color: "#16a34a", icono: "check", orden: 4 },
+      { nombre: "Por iniciar", categoria: "NO_INICIADO", color: "#7F7F7F", icono: "circle-dashed", orden: 1 },
+      { nombre: "En curso", categoria: "ACTIVO", color: "#0091FF", icono: "circle-half", orden: 2 },
+      { nombre: "Bloqueado", categoria: "ACTIVO", color: "#E6484E", icono: "alert-circle", orden: 3 },
+      { nombre: "Terminado", categoria: "CERRADO", color: "#30A56B", icono: "check", orden: 4 },
     ],
   },
   {
@@ -98,11 +102,11 @@ export const templates: StatusTemplateOption[] = [
     name: "Scrum",
     description: "Backlog, desarrollo y revisión.",
     states: [
-      { nombre: "Backlog", categoria: "NO_INICIADO", color: "#6b7280", icono: "circle-dashed", orden: 1 },
-      { nombre: "Por hacer", categoria: "NO_INICIADO", color: "#4b6b82", icono: "circle-dot", orden: 2 },
-      { nombre: "En desarrollo", categoria: "ACTIVO", color: "#0284c7", icono: "circle-half", orden: 3 },
-      { nombre: "En revisión", categoria: "ACTIVO", color: "#6f6486", icono: "search", orden: 4 },
-      { nombre: "Completado", categoria: "CERRADO", color: "#16a34a", icono: "check", orden: 5 },
+      { nombre: "Backlog", categoria: "NO_INICIADO", color: "#7F7F7F", icono: "circle-dashed", orden: 1 },
+      { nombre: "Por hacer", categoria: "NO_INICIADO", color: "#A6A6A6", icono: "circle-dot", orden: 2 },
+      { nombre: "En desarrollo", categoria: "ACTIVO", color: "#0091FF", icono: "circle-half", orden: 3 },
+      { nombre: "En revisión", categoria: "ACTIVO", color: "#AB49BA", icono: "search", orden: 4 },
+      { nombre: "Completado", categoria: "CERRADO", color: "#30A56B", icono: "check", orden: 5 },
     ],
   },
   {
@@ -110,11 +114,11 @@ export const templates: StatusTemplateOption[] = [
     name: "Marketing",
     description: "Desde ideas hasta publicación.",
     states: [
-      { nombre: "Ideas", categoria: "NO_INICIADO", color: "#6b7280", icono: "circle-dashed", orden: 1 },
-      { nombre: "Planificado", categoria: "NO_INICIADO", color: "#4b6b82", icono: "calendar", orden: 2 },
-      { nombre: "En redacción", categoria: "ACTIVO", color: "#0284c7", icono: "edit", orden: 3 },
-      { nombre: "En aprobación", categoria: "ACTIVO", color: "#6f6486", icono: "search", orden: 4 },
-      { nombre: "Publicado", categoria: "CERRADO", color: "#16a34a", icono: "check", orden: 5 },
+      { nombre: "Ideas", categoria: "NO_INICIADO", color: "#7F7F7F", icono: "circle-dashed", orden: 1 },
+      { nombre: "Planificado", categoria: "NO_INICIADO", color: "#A6A6A6", icono: "calendar", orden: 2 },
+      { nombre: "En redacción", categoria: "ACTIVO", color: "#0091FF", icono: "edit", orden: 3 },
+      { nombre: "En aprobación", categoria: "ACTIVO", color: "#FFC53E", icono: "search", orden: 4 },
+      { nombre: "Publicado", categoria: "CERRADO", color: "#30A56B", icono: "check", orden: 5 },
     ],
   },
 ];
@@ -172,7 +176,6 @@ export function useTaskStatusConfiguration(
   const [templateId, setTemplateId] = useState("custom");
   const [adding, setAdding] = useState<CategoriaEstado | null>(null);
   const [addingName, setAddingName] = useState("");
-  const [colorPickerKey, setColorPickerKey] = useState<string | null>(null);
   const [replacements, setReplacements] = useState<Record<string, string>>({});
   const loading =
     Number.isFinite(projectId) && projectId > 0 && loadedProjectId !== projectId;
@@ -261,7 +264,6 @@ export function useTaskStatusConfiguration(
 
   function applyTemplate(id: string) {
     setTemplateId(id);
-    setColorPickerKey(null);
     if (id === "custom") {
       setDraft(toDraft(source));
       setReplacements({});
@@ -326,7 +328,6 @@ export function useTaskStatusConfiguration(
     setDraft((items) =>
       items.map((item) => (item.key === stateKey ? { ...item, color } : item)),
     );
-    setColorPickerKey(null);
   }
 
   function addState(category: CategoriaEstado) {
@@ -492,8 +493,6 @@ export function useTaskStatusConfiguration(
     adding,
     addingName,
     setAddingName,
-    colorPickerKey,
-    setColorPickerKey,
     removedWithTasks,
     replacements,
     missingReassignments,

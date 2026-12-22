@@ -2,8 +2,8 @@
   addCalendarDays,
   calendarDate,
   calendarDateKey,
-} from "../../../utils/calendarDate";
-import { projectToday } from "../../../utils/taskGrouping";
+} from "../../utils/calendarDate";
+import { projectToday } from "../../utils/taskGrouping";
 
 export type DateShortcut = { label: string; value: string };
 
@@ -25,7 +25,12 @@ export function monthEnd(value: string) {
 
 export function startOfGrid(date: Date) {
   const day = (date.getDay() + 6) % 7;
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - day, 12);
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() - day,
+    12,
+  );
 }
 
 function weekendDate(today: string) {

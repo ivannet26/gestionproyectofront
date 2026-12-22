@@ -32,7 +32,7 @@ export default function TeamMemberCard({
               disabled={!canManage || busy}
               onClick={() => onRemove(member.id)}
               title={canManage ? "Quitar integrante" : "Solo administradores"}
-              className="inline-flex items-center justify-center rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="inline-flex items-center justify-center rounded-md p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <TrashIcon className="size-4" />
             </button>

@@ -53,7 +53,7 @@ export default function TaskNameCell({
   }
 
   return (
-    <td className="h-10 pr-3">
+    <td className="h-9 pr-3">
       <div
         className="flex h-full min-w-0 items-center gap-1.5"
         style={{ paddingInlineStart: `${Math.min(depth, 8) * 20}px` }}
@@ -87,7 +87,7 @@ export default function TaskNameCell({
         <div className="flex min-w-0 items-center gap-1">
           <button
             type="button"
-            className="min-w-0 truncate text-left font-medium text-sm text-neutral-700 dark:text-neutral-100"
+            className="min-w-0 truncate text-left font-medium text-sm text-neutral-700 dark:text-neutral-100 group-hover:text-(--accent-btn)"
             onClick={onOpen}
           >
             {task.name}

@@ -13,7 +13,7 @@ export default function AuthLayout({
   children,
 }: AuthLayoutProps) {
   return (
-    <main className="min-h-screen bg-neutral-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100">
+    <main className="min-h-screen bg-neutral-50 text-neutral-800 dark:bg-neutral-950 dark:text-neutral-100">
       <div className="mx-auto grid min-h-screen w-full max-w-sm content-center gap-5 px-6 py-12">
         <header className="grid gap-2">
           <img

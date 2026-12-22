@@ -69,7 +69,7 @@ export default function RequirementFields({
             type="button"
             onClick={() => onRemove(index)}
             aria-label="Quitar requisito"
-            className="rounded-md p-1.5 text-neutral-700 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            className="rounded-md p-1 text-neutral-700 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800"
           >
             <TrashIcon className="size-4" />
           </button>

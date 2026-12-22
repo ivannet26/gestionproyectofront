@@ -1,9 +1,9 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import Avatar from "../../../../../../../shared/components/Avatar/Avatar";
-import AssigneeSelector from "../../../../../shared/task-fields/ResponsiblePicker/AssigneeSelector";
 import { taskAssignees } from "../../../../../utils/taskAssignees";
 import type { TaskFieldView } from "../types";
 import UserPlusIcon from "../../../../../../../shared/icons/user/UserPlusIcon";
+import AssigneeSelector from "../../../../../shared/ResponsiblePicker/AssigneeSelector";
 
 export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
   const { task, project, onPatch } = view;
@@ -31,7 +31,7 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
   };
 
   return (
-    <td className="h-10">
+    <td className="h-9">
       <div ref={container} className="relative h-full w-full">
         <button
           type="button"
@@ -79,5 +79,3 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
     </td>
   );
 }
-
-

@@ -53,7 +53,7 @@ export default function TaskHeader({
         type="button"
         aria-label="Cerrar modal"
         onClick={onClose}
-        className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+        className="rounded-full p-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
       >
         <XIcon className="size-4" />
       </button>

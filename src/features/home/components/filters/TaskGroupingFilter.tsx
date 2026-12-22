@@ -37,8 +37,6 @@ export default function TaskGroupingFilter({
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-haspopup="menu"
-        aria-expanded={open}
         className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200
         bg-indigo-50 px-2.5 py-1 text-xs text-indigo-600 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900"
       >
@@ -46,16 +44,11 @@ export default function TaskGroupingFilter({
         <span>{selected.label}</span>
       </button>
       {open && (
-        <div
-          role="menu"
-          className="absolute left-0 top-full z-20 mt-1 w-52 rounded-xl border border-neutral-200 bg-white p-1.5 dark:border-neutral-800 dark:bg-neutral-900"
-        >
+        <div className="popup absolute left-0 top-full z-20 mt-1 w-52 p-1.5">
           {options.map((option) => (
             <button
               key={option.value}
               type="button"
-              role="menuitemradio"
-              aria-checked={option.value === preferences.mode}
               onClick={() => {
                 onChange({ ...preferences, mode: option.value });
                 setOpen(false);
@@ -75,8 +68,6 @@ export default function TaskGroupingFilter({
             <button
               key={order}
               type="button"
-              role="menuitemradio"
-              aria-checked={order === preferences.order}
               onClick={() =>
                 onChange({
                   ...preferences,

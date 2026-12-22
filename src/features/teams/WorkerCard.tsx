@@ -33,7 +33,7 @@ export default function WorkerCard({
               type="button"
               onClick={() => open("trabajador", worker.id)}
               aria-label="Ver detalle del trabajador"
-              className="inline-flex items-center justify-center rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="inline-flex items-center justify-center rounded-md p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <EyeIcon className="size-4" />
             </button>
@@ -42,7 +42,7 @@ export default function WorkerCard({
               disabled={!canManage}
               onClick={() => onEdit(worker)}
               title={canManage ? "Editar trabajador" : "Solo administradores"}
-              className="inline-flex items-center justify-center rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="inline-flex items-center justify-center rounded-md p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <EditIcon className="size-4" />
             </button>

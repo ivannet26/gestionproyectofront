@@ -38,7 +38,7 @@ export default function AreaProjectsPage() {
   const title = area ? `Área de ${area.name}` : "Proyectos del área";
 
   return (
-    <main className="min-h-full">
+    <main className="h-full min-w-0 overflow-y-auto">
       <SectionHeader
         title={title}
         action={

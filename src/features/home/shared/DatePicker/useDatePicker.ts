@@ -1,8 +1,18 @@
 import { useMemo, useState } from "react";
 import type { KeyboardEvent, RefObject } from "react";
-import { addCalendarDays, calendarDate, calendarDateKey } from "../../../utils/calendarDate";
-import { projectToday } from "../../../utils/taskGrouping";
-import { buildShortcuts, dateInRange, monthEnd, monthStart, startOfGrid } from "./datePicker.utils";
+import {
+  addCalendarDays,
+  calendarDate,
+  calendarDateKey,
+} from "../../utils/calendarDate";
+import { projectToday } from "../../utils/taskGrouping";
+import {
+  buildShortcuts,
+  dateInRange,
+  monthEnd,
+  monthStart,
+  startOfGrid,
+} from "./datePicker.utils";
 
 type UseDatePickerArgs = {
   value: string;
@@ -13,15 +23,33 @@ type UseDatePickerArgs = {
   onClose?: () => void;
 };
 
-export function useDatePicker({ value, minDate, maxDate, closeOnSelect, onChange, onClose }: UseDatePickerArgs) {
+export function useDatePicker({
+  value,
+  minDate,
+  maxDate,
+  closeOnSelect,
+  onChange,
+  onClose,
+}: UseDatePickerArgs) {
   const today = projectToday();
   const initial = value || minDate || today;
   const [month, setMonth] = useState(() => monthStart(initial));
   const [focusDate, setFocusDate] = useState(initial);
 
   const days = useMemo(() => {
-    const first = startOfGrid(new Date(month.getFullYear(), month.getMonth(), 1, 12));
-    return Array.from({ length: 42 }, (_, index) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + index, 12));
+    const first = startOfGrid(
+      new Date(month.getFullYear(), month.getMonth(), 1, 12),
+    );
+    return Array.from(
+      { length: 42 },
+      (_, index) =>
+        new Date(
+          first.getFullYear(),
+          first.getMonth(),
+          first.getDate() + index,
+          12,
+        ),
+    );
   }, [month]);
 
   const shortcuts = useMemo(() => buildShortcuts(today), [today]);
@@ -39,7 +67,12 @@ export function useDatePicker({ value, minDate, maxDate, closeOnSelect, onChange
   }
 
   function moveMonth(offset: number) {
-    const next = new Date(month.getFullYear(), month.getMonth() + offset, 1, 12);
+    const next = new Date(
+      month.getFullYear(),
+      month.getMonth() + offset,
+      1,
+      12,
+    );
     setMonth(next);
     const key = calendarDateKey(next);
     setFocusDate(minDate && key < minDate ? minDate : key);
@@ -49,13 +82,28 @@ export function useDatePicker({ value, minDate, maxDate, closeOnSelect, onChange
     event: KeyboardEvent<HTMLDivElement>,
     gridRef: RefObject<HTMLDivElement | null>,
   ) {
-    if (!(event.target instanceof HTMLButtonElement) || !event.target.dataset.date) return;
-    const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (
+      !(event.target instanceof HTMLButtonElement) ||
+      !event.target.dataset.date
+    )
+      return;
+    const offsets: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -7,
+      ArrowDown: 7,
+    };
     let nextKey = "";
-    if (event.key in offsets) nextKey = addCalendarDays(event.target.dataset.date, offsets[event.key]);
+    if (event.key in offsets)
+      nextKey = addCalendarDays(event.target.dataset.date, offsets[event.key]);
     else if (event.key === "PageUp" || event.key === "PageDown") {
       const current = calendarDate(event.target.dataset.date);
-      const next = new Date(current.getFullYear(), current.getMonth() + (event.key === "PageUp" ? -1 : 1), 1, 12);
+      const next = new Date(
+        current.getFullYear(),
+        current.getMonth() + (event.key === "PageUp" ? -1 : 1),
+        1,
+        12,
+      );
       const last = monthEnd(calendarDateKey(next)).getDate();
       next.setDate(Math.min(current.getDate(), last));
       nextKey = calendarDateKey(next);
@@ -65,11 +113,19 @@ export function useDatePicker({ value, minDate, maxDate, closeOnSelect, onChange
     const next = calendarDate(nextKey);
     setMonth(new Date(next.getFullYear(), next.getMonth(), 1, 12));
     setFocusDate(nextKey);
-    requestAnimationFrame(() => gridRef.current?.querySelector<HTMLElement>(`[data-date="${nextKey}"]`)?.focus());
+    requestAnimationFrame(() =>
+      gridRef.current
+        ?.querySelector<HTMLElement>(`[data-date="${nextKey}"]`)
+        ?.focus(),
+    );
   }
 
-  const prevMonth = calendarDateKey(new Date(month.getFullYear(), month.getMonth(), 0, 12));
-  const nextMonth = calendarDateKey(new Date(month.getFullYear(), month.getMonth() + 1, 1, 12));
+  const prevMonth = calendarDateKey(
+    new Date(month.getFullYear(), month.getMonth(), 0, 12),
+  );
+  const nextMonth = calendarDateKey(
+    new Date(month.getFullYear(), month.getMonth() + 1, 1, 12),
+  );
 
   return {
     today,

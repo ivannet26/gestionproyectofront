@@ -18,7 +18,7 @@ import CalendarIcon from "./shared/icons/CalendarIcon";
 
 export const HomeRedirect = lazy(() => import("./features/home/HomeRedirect"));
 export const HomePage = lazy(() => import("./features/home/pages/HomePage"));
-export const dashboardPath = "/dashboard";
+export const dashboardPath = "/organizacion/dashboard";
 export const MyTasksPage = lazy(
   () => import("./features/home/pages/MyTasksPage"),
 );
@@ -162,9 +162,21 @@ export const appModules: NavModule[] = [
   {
     label: "Organización",
     Icon: AdminIcon,
-    path: dashboardPath,
+    path: "/organizacion/cuentas",
     requiresAdmin: true,
     subRoutes: [
+      {
+        title: "Cuentas y accesos",
+        path: "/organizacion/cuentas",
+        Icon: UserIcon,
+        Component: AccountsPage,
+      },
+      {
+        title: "Recuperaciones",
+        path: "/organizacion/recuperaciones",
+        Icon: KeyIcon,
+        Component: RecoveryRequestsPage,
+      },
       {
         title: "Dashboard general",
         path: dashboardPath,
@@ -174,20 +186,8 @@ export const appModules: NavModule[] = [
         ),
       },
       {
-        title: "Cuentas y accesos",
-        path: "/organizaciones/cuentas",
-        Icon: UserIcon,
-        Component: AccountsPage,
-      },
-      {
-        title: "Recuperaciones",
-        path: "/organizaciones/recuperaciones",
-        Icon: KeyIcon,
-        Component: RecoveryRequestsPage,
-      },
-      {
         title: "Proyectos del área",
-        path: "/organizaciones/areas/:areaId/proyectos",
+        path: "/organizacion/areas/:areaId/proyectos",
         Icon: BuildingIcon,
         Component: AreaProjectsPage,
         hidden: true,
@@ -212,5 +212,5 @@ export function teamPath(teamId: number | string): string {
 }
 
 export function areaProjectsPath(areaId: number | string): string {
-  return `/organizaciones/areas/${areaId}/proyectos`;
+  return `/organizacion/areas/${areaId}/proyectos`;
 }

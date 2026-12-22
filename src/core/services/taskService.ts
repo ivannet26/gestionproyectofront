@@ -54,6 +54,13 @@ export async function updateTask(
   return data;
 }
 
+export async function deleteTask(
+  projectId: number,
+  taskId: number,
+): Promise<void> {
+  await httpClient.delete<void>(`projects/${projectId}/tasks/${taskId}/`);
+}
+
 export async function updateTaskTitle(
   projectId: number,
   taskId: number,

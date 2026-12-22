@@ -9,14 +9,14 @@ import type {
 } from "../../../../core/interfaces/task.interface";
 import type { ProjectCatalogs } from "../../../../core/interfaces/project.interface";
 import type { FieldErrors } from "../../utils/formErrors";
-import AssigneeSelector from "../task-fields/ResponsiblePicker/AssigneeSelector";
 import LabelEditor from "../task-fields/LabelEditor";
-import DatePicker from "../task-fields/DatePicker";
+import DatePicker from "../DatePicker";
 import { formatTaskDate } from "../../utils/taskHierarchy";
 import TaskProperty from "../task-fields/TaskProperty";
 import PriorityOptions from "../task-fields/PriorityOptions";
 import TaskDateValue from "../task-fields/TaskDateValue";
 import { isPastTaskDate } from "../task-fields/taskDates";
+import AssigneeSelector from "../ResponsiblePicker/AssigneeSelector";
 
 export default function TaskOptionalProperties({
   project,
@@ -113,9 +113,7 @@ export default function TaskOptionalProperties({
           compact ? (
             <span
               className={
-                isPastTaskDate(dueDate)
-                  ? "text-red-600 dark:text-red-400"
-                  : ""
+                isPastTaskDate(dueDate) ? "text-red-600 dark:text-red-400" : ""
               }
             >
               <CalendarIcon className="size-4" />
@@ -189,5 +187,3 @@ export default function TaskOptionalProperties({
     </>
   );
 }
-
-

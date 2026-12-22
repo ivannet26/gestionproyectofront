@@ -78,7 +78,7 @@ export default function RecoveryRequestsPage() {
 
   return (
     <main
-      className="min-h-full text-neutral-700 dark:text-neutral-100"
+      className="h-full min-w-0 overflow-y-auto text-neutral-700 dark:text-neutral-100"
       id="main-content"
     >
       <SectionHeader title="Recuperaciones" />

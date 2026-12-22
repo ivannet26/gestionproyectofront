@@ -3,8 +3,8 @@ import type { EditTaskPayload, Project, Task } from "../../types";
 import { taskAssignees } from "../../utils/taskAssignees";
 import Avatar from "../../../../shared/components/Avatar/Avatar";
 import UserIcon from "../../../../shared/icons/user/UserIcon";
-import AssigneeSelector from "../task-fields/ResponsiblePicker/AssigneeSelector";
 import { usePopup } from "./usePopup";
+import AssigneeSelector from "../ResponsiblePicker/AssigneeSelector";
 
 export default function AssigneePopup({
   project,
@@ -81,6 +81,3 @@ export default function AssigneePopup({
     </>
   );
 }
-
-
-

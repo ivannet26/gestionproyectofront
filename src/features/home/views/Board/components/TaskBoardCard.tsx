@@ -71,13 +71,16 @@ export default function TaskBoardCard({
   return (
     <>
       <div
-        ref={setNodeRef} data-task-id={task.id} data-project-id={project.id} tabIndex={0}
+        ref={setNodeRef}
+        data-task-id={task.id}
+        data-project-id={project.id}
+        tabIndex={0}
         {...listeners}
         onClick={(e) => {
           e.stopPropagation();
           onAction("detail", task.id);
         }}
-        className={`rounded-xl border border-neutral-200 bg-white p-1.5 text-xs dark:border-neutral-800 dark:bg-neutral-900 ${
+        className={`rounded-xl border border-neutral-200 bg-white p-1 text-xs dark:border-neutral-800 dark:bg-neutral-900 ${
           draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
         } ${overlay ? "w-70" : ""}`}
       >

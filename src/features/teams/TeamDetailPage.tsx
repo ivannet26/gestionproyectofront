@@ -42,7 +42,7 @@ export default function TeamDetailPage({
               to="/equipos"
               aria-label="Volver a equipos"
               title="Volver a equipos"
-              className="cursor-pointer rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="cursor-pointer rounded-md p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <ChevronDownIcon className="size-4 rotate-90" />
             </Link>

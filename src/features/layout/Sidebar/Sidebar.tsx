@@ -6,10 +6,12 @@ import SidebarCreateMenu from "./SidebarCreateMenu/SidebarCreateMenu";
 import LogoutIcon from "../../../shared/icons/LogoutIcon";
 import SettingsIcon from "../../../shared/icons/SettingsIcon";
 import type { NavModule } from "../../../routes";
-import { dashboardPath } from "../../../routes";
 import gmLogoSmall from "../../../assets/gm-logo-small.png";
 
 const SettingsModal = lazy(() => import("../../SettingsModal/SettingsModal"));
+const ConfirmModal = lazy(
+  () => import("../../../shared/components/ConfirmModal/ConfirmModal"),
+);
 
 interface SidebarProps {
   modules: NavModule[];
@@ -27,12 +29,13 @@ export default function Sidebar({
   onLogout,
 }: SidebarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const canManage = user?.permissions.manage_accounts ?? false;
 
   return (
     <aside className="flex w-13 shrink-0 flex-col items-center gap-1.5 py-1.5 max-md:w-full max-md:flex-row max-md:justify-between">
       <Link
-        to={user?.role === "ADMINISTRADOR" ? dashboardPath : "/"}
+        to={user?.role === "ADMINISTRADOR" ? "/organizacion/cuentas" : "/"}
         aria-label="Inicio de GM"
         onClick={() => onSectionSelect(true)}
         className="flex shrink-0 items-center justify-center rounded-xl bg-neutral-200 p-1 dark:bg-neutral-800 mb-1"
@@ -97,7 +100,7 @@ export default function Sidebar({
 
       <button
         type="button"
-        onClick={onLogout}
+        onClick={() => setLogoutOpen(true)}
         aria-label="Cerrar sesión"
         title="Cerrar sesión"
         className="sidebar-item"
@@ -109,6 +112,20 @@ export default function Sidebar({
         <Suspense fallback={null}>
           <SettingsModal onClose={() => setSettingsOpen(false)} />
         </Suspense>
+      )}
+
+      {logoutOpen && (
+        <ConfirmModal
+          title="Cerrar sesión"
+          message="¿Estás seguro de que quieres cerrar sesión?"
+          confirmLabel="Cerrar sesión"
+          cancelLabel="Cancelar"
+          onClose={() => setLogoutOpen(false)}
+          onConfirm={() => {
+            setLogoutOpen(false);
+            onLogout();
+          }}
+        />
       )}
     </aside>
   );

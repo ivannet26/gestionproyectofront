@@ -1,8 +1,8 @@
 ﻿import { useState } from "react";
-import type { Project } from "../../../../../core/interfaces/task.interface";
-import Avatar from "../../../../../shared/components/Avatar/Avatar";
-import Input from "../../../../../shared/components/Input/Input";
-import UserIcon from "../../../../../shared/icons/user/UserIcon";
+import type { Project } from "../../types";
+import Input from "../../../../shared/components/Input/Input";
+import UserIcon from "../../../../shared/icons/user/UserIcon";
+import Avatar from "../../../../shared/components/Avatar/Avatar";
 
 export default function AssigneeSelector({
   project,
@@ -14,7 +14,9 @@ export default function AssigneeSelector({
   onChange: (value: number[]) => void;
 }) {
   const [query, setQuery] = useState("");
-  const allowed = new Set(project.participants.map((person) => Number(person.id)));
+  const allowed = new Set(
+    project.participants.map((person) => Number(person.id)),
+  );
   const selected = new Set(value.map(Number).filter((id) => allowed.has(id)));
   const term = query.trim().toLocaleLowerCase("es");
   const people = term

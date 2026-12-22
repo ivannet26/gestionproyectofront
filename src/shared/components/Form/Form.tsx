@@ -41,7 +41,7 @@ export default function Form({
           <h3 className="m-0 text-sm font-medium">{title}</h3>
           <button
             type="button"
-            className="inline-flex cursor-pointer items-center justify-center rounded-full p-1.5 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+            className="inline-flex cursor-pointer items-center justify-center rounded-full p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
             onClick={onClose}
             aria-label="Cerrar"
           >

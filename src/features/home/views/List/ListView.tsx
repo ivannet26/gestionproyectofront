@@ -178,9 +178,7 @@ export default function ListView({
     project.permissions.create_tasks &&
     (projectEstados.length > 0
       ? projectEstados.some(
-          (estado) =>
-            String(estado.id) === code ||
-            estado.nombre === code,
+          (estado) => String(estado.id) === code || estado.nombre === code,
         ) &&
         (project.permissions.manage ||
           projectEstados.some(
@@ -295,7 +293,7 @@ export default function ListView({
               <button
                 type="button"
                 onClick={() => setConfiguringStates(true)}
-                className="inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                className="inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
               >
                 <DotsIcon className="size-4" />
               </button>
@@ -358,7 +356,7 @@ export default function ListView({
                 key={group.key}
                 data-group-key={group.key}
               >
-                <h2 className="mt-2 py-1 text-xs">
+                <h2 className="mt-3 pb-2 text-xs">
                   <button
                     type="button"
                     className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-neutral-400  dark:text-neutral-500"

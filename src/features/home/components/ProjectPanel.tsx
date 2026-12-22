@@ -13,7 +13,7 @@ import ConfirmModal from "../../../shared/components/ConfirmModal/ConfirmModal";
 import { projectStateLabel, projectStates } from "../utils/projectState";
 import { formatTaskDate } from "../utils/taskHierarchy";
 import { useProjectPanel } from "../hooks/useProjectPanel";
-import DatePicker from "../shared/task-fields/DatePicker";
+import DatePicker from "../shared/DatePicker";
 import { usePopup } from "../shared/task-popups/usePopup";
 import ShareProjectModal from "./ShareProjectModal/ShareProjectModal";
 
@@ -52,10 +52,15 @@ function ProjectDateField({
         className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
       >
         <CalendarIcon className="size-4 shrink-0 text-neutral-400" />
-        <span className="truncate">{value ? formatTaskDate(value) : "Sin fecha"}</span>
+        <span className="truncate">
+          {value ? formatTaskDate(value) : "Sin fecha"}
+        </span>
       </button>
       {open && (
-        <div ref={panel} className="fixed z-50 w-max max-w-full overflow-y-auto">
+        <div
+          ref={panel}
+          className="fixed z-50 w-max max-w-full overflow-y-auto"
+        >
           <DatePicker
             title={label}
             value={value}
@@ -160,19 +165,34 @@ export default function ProjectPanel({
               <div className="min-w-0 flex-1">
                 <Select
                   id="panel-state"
-                  value={project.state_code === "PUBLICADO" ? "PENDIENTE" : project.state_code}
+                  value={
+                    project.state_code === "PUBLICADO"
+                      ? "PENDIENTE"
+                      : project.state_code
+                  }
                   disabled={panel.saving || (readOnly && !panel.canReopen)}
                   onChange={(e) => panel.updateState(e.target.value)}
                 >
                   {projectStates.map(({ code, label }) => (
-                    <option key={code} value={code} disabled={readOnly && code === "PENDIENTE"}>
-                      {code === "PENDIENTE" && project.state_code !== "PENDIENTE"
-                        ? projectStateLabel("PUBLICADO") : label}
+                    <option
+                      key={code}
+                      value={code}
+                      disabled={readOnly && code === "PENDIENTE"}
+                    >
+                      {code === "PENDIENTE" &&
+                      project.state_code !== "PENDIENTE"
+                        ? projectStateLabel("PUBLICADO")
+                        : label}
                     </option>
                   ))}
-                  {project.state_code !== "PUBLICADO" && !projectStates.some(({ code }) => code === project.state_code) && (
-                    <option disabled value={project.state_code}>{projectStateLabel(project.state_code)}</option>
-                  )}
+                  {project.state_code !== "PUBLICADO" &&
+                    !projectStates.some(
+                      ({ code }) => code === project.state_code,
+                    ) && (
+                      <option disabled value={project.state_code}>
+                        {projectStateLabel(project.state_code)}
+                      </option>
+                    )}
                 </Select>
               </div>
             </div>
@@ -182,7 +202,9 @@ export default function ProjectPanel({
               icon={HourglassIcon}
               value={project.start_date?.slice(0, 10) ?? ""}
               maxDate={project.end_date?.slice(0, 10) ?? undefined}
-              onChange={(value) => panel.updateStartDate(value, project.end_date)}
+              onChange={(value) =>
+                panel.updateStartDate(value, project.end_date)
+              }
             />
 
             <ProjectDateField
@@ -190,7 +212,9 @@ export default function ProjectPanel({
               icon={CalendarIcon}
               value={project.end_date?.slice(0, 10) ?? ""}
               minDate={project.start_date?.slice(0, 10) ?? undefined}
-              onChange={(value) => panel.updateEndDate(value, project.start_date)}
+              onChange={(value) =>
+                panel.updateEndDate(value, project.start_date)
+              }
             />
 
             <div className={ROW}>
@@ -240,9 +264,11 @@ export default function ProjectPanel({
       {panel.confirming && (
         <ConfirmModal
           title={reopening ? "Reabrir proyecto" : "Concluir proyecto"}
-          message={reopening
-            ? "El proyecto volverá a En curso y aparecerá en Inicio. Las tareas conservarán sus estados."
-            : "Todas las tareas y subtareas deben estar en Cerrado. El proyecto dejará de aparecer en Inicio y solo podrá reabrirse desde Organización."}
+          message={
+            reopening
+              ? "El proyecto volverá a En curso y aparecerá en Inicio. Las tareas conservarán sus estados."
+              : "Todas las tareas y subtareas deben estar en Cerrado. El proyecto dejará de aparecer en Inicio y solo podrá reabrirse desde Organización."
+          }
           confirmLabel={reopening ? "Reabrir" : "Concluir"}
           onConfirm={panel.confirmTransition}
           onClose={panel.cancelTransition}

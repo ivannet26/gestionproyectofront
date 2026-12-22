@@ -146,6 +146,7 @@ export interface Task {
     create_child: boolean;
     dependencies: boolean;
     relations?: boolean;
+    delete?: boolean;
   };
 }
 

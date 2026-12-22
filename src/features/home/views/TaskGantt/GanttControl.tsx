@@ -26,7 +26,7 @@ export function GanttIconButton({
           aria-describedby={description}
           className={
             ganttControl +
-            " inline-flex items-center justify-center !p-1.5 " +
+            " inline-flex items-center justify-center !p-1 " +
             className
           }
         >

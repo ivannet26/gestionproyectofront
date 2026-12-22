@@ -10,7 +10,6 @@ import { useTaskCalendarEdit } from "../../utils/useTaskCalendarEdit";
 import { errorText } from "../../../../core/api/httpClient";
 import LabelEditor from "../../shared/task-fields/LabelEditor";
 import { labelSelection } from "../../utils/labelSelection";
-import AssigneeSelector from "../../shared/task-fields/ResponsiblePicker/AssigneeSelector";
 import {
   categoryValue,
   groupTaskStates,
@@ -40,7 +39,8 @@ import type {
 import { formatTaskDate } from "../../utils/taskHierarchy";
 import { themeColor } from "../../utils/themePresentation";
 import CalendarEditFeedback from "../../shared/CalendarEditFeedback";
-import DatePicker from "../../shared/task-fields/DatePicker";
+import DatePicker from "../../shared/DatePicker";
+import AssigneeSelector from "../../shared/ResponsiblePicker/AssigneeSelector";
 
 const styles = {
   editor:

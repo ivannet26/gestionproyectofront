@@ -18,6 +18,7 @@ export default function RecoveryPage() {
           <Input
             type="email"
             autoComplete="email"
+            inputSize="base"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -25,6 +26,7 @@ export default function RecoveryPage() {
         </label>
         <Button
           type="submit"
+          size="base"
           disabled={busy}
           className="w-full px-3 py-1.5 text-sm font-medium"
         >

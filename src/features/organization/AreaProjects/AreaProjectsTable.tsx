@@ -89,7 +89,7 @@ export default function AreaProjectsTable({
         <div className="inline-flex items-center gap-1">
           <Link
             to={`/proyectos/${project.id}`}
-            className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+            className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
             aria-label="Ver proyecto"
           >
             <EyeIcon className="size-4" />
@@ -97,7 +97,7 @@ export default function AreaProjectsTable({
           <button
             type="button"
             onClick={() => open("proyecto", project.id)}
-            className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+            className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
             aria-label="Editar proyecto"
           >
             <EditIcon className="size-4" />

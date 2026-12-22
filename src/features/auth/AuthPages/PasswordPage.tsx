@@ -49,6 +49,7 @@ export default function PasswordPage({ mode }: PasswordPageProps) {
             type="password"
             autoComplete="new-password"
             maxLength={1024}
+            inputSize="base"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
@@ -61,6 +62,7 @@ export default function PasswordPage({ mode }: PasswordPageProps) {
           <Input
             type="password"
             autoComplete="new-password"
+            inputSize="base"
             maxLength={1024}
             value={confirmation}
             onChange={(event) => setConfirmation(event.target.value)}
@@ -69,6 +71,7 @@ export default function PasswordPage({ mode }: PasswordPageProps) {
         <Button
           type="submit"
           disabled={busy}
+          size="base"
           className="w-full px-3 py-1.5 text-sm font-medium"
         >
           {busy ? "Guardando…" : "Guardar contraseña"}

@@ -1,4 +1,4 @@
-import DatePicker from "../../shared/task-fields/DatePicker";
+import DatePicker from "../../shared/DatePicker";
 
 const dateFields = ["start", "end"] as const;
 type DateField = (typeof dateFields)[number];
@@ -34,7 +34,13 @@ export default function GanttRangeFields({
           const selected = active === id;
           return (
             <label key={id} className="grid min-w-0 gap-1">
-              <span className={selected ? "font-medium text-neutral-800 dark:text-neutral-100" : "text-neutral-500 dark:text-neutral-400"}>
+              <span
+                className={
+                  selected
+                    ? "font-medium text-neutral-800 dark:text-neutral-100"
+                    : "text-neutral-500 dark:text-neutral-400"
+                }
+              >
                 {field.label}
               </span>
               <input
@@ -59,10 +65,17 @@ export default function GanttRangeFields({
       {dateFields.map((id) => {
         const field = fields[id];
         return (
-          <fieldset key={id} hidden={active !== id} disabled={busy} className="min-w-0 border-0 p-0">
+          <fieldset
+            key={id}
+            hidden={active !== id}
+            disabled={busy}
+            className="min-w-0 border-0 p-0"
+          >
             <div className="border-t border-neutral-200 pt-3 dark:border-neutral-700">
               <DatePicker
-                key={[field.min?.slice(0, 7), field.value.slice(0, 7)].join(":")}
+                key={[field.min?.slice(0, 7), field.value.slice(0, 7)].join(
+                  ":",
+                )}
                 title={field.label}
                 value={field.value}
                 minDate={field.min}

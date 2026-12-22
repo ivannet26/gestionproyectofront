@@ -3,16 +3,15 @@ import Button from "../../../../shared/components/Button/Button";
 import Select from "../../../../shared/components/Select/Select";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import TrashIcon from "../../../../shared/icons/actions/TrashIcon";
-import { getIcon } from "../../../../shared/icons/icon-catalog";
 import type { ProyectoEstado } from "../../../../core/interfaces/project.interface";
 import type { Project } from "../../../../core/interfaces/task.interface";
 import { TaskStatusSkeleton } from "./TaskStatusConfiguration";
 import {
-  colorPalette,
   templates,
   useTaskStatusConfiguration,
 } from "./useTaskStatusConfiguration";
 import GripIcon from "../../../../shared/icons/actions/GripIcon";
+import StateColorPicker from "./StateColorPicker";
 
 export default function TaskStatusConfigurationDialog({
   project,
@@ -32,8 +31,6 @@ export default function TaskStatusConfigurationDialog({
     adding,
     addingName,
     setAddingName,
-    colorPickerKey,
-    setColorPickerKey,
     removedWithTasks,
     replacements,
     missingReassignments,
@@ -147,26 +144,18 @@ export default function TaskStatusConfigurationDialog({
 
                     <div className="grid gap-1.5">
                       {category.items.map((state) => {
-                        const Icon = getIcon(state.icono);
                         const isLast = category.items.length <= 1;
                         return (
                           <div key={state.key} className="grid gap-1">
                             <div className="flex h-8 items-center gap-1 rounded-lg border border-neutral-200 px-2.5 dark:border-neutral-800">
                               <GripIcon className="size-4 shrink-0 cursor-grab text-neutral-400 dark:text-neutral-500" />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setColorPickerKey(
-                                    colorPickerKey === state.key
-                                      ? null
-                                      : state.key,
-                                  )
+                              <StateColorPicker
+                                color={state.color}
+                                icon={state.icono}
+                                onChange={(color) =>
+                                  updateColor(state.key, color)
                                 }
-                                style={{ color: state.color }}
-                                className="inline-flex shrink-0 items-center justify-center rounded p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                              >
-                                <Icon className="size-4" fill />
-                              </button>
+                              />
                               <input
                                 value={state.nombre}
                                 maxLength={60}
@@ -195,22 +184,6 @@ export default function TaskStatusConfigurationDialog({
                                 <TrashIcon className="size-4" />
                               </button>
                             </div>
-
-                            {colorPickerKey === state.key && (
-                              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-neutral-200 p-2 dark:border-neutral-800">
-                                {colorPalette.map((color) => (
-                                  <button
-                                    key={color}
-                                    type="button"
-                                    onClick={() =>
-                                      updateColor(state.key, color)
-                                    }
-                                    style={{ backgroundColor: color }}
-                                    className={`size-5 rounded-full ${state.color === color ? "ring-2 ring-neutral-500 ring-offset-1" : ""}`}
-                                  />
-                                ))}
-                              </div>
-                            )}
                           </div>
                         );
                       })}
