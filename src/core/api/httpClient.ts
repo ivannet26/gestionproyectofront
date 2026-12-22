@@ -31,6 +31,9 @@ const pendingReads = new Map<string, Promise<unknown>>();
 
 export class ApiError extends Error {
   status?: number;
+  title?: string;
+  timestamp?: string;
+  code?: string;
   payload?: Record<string, unknown>;
 }
 
@@ -78,8 +81,8 @@ function normalizeError(failure: unknown): unknown {
       ? (body as Record<string, unknown>)
       : undefined;
   const detail =
-    payloadText(payload?.detail) ??
     payloadText(payload?.message) ??
+    payloadText(payload?.detail) ??
     payloadText(payload?.error) ??
     payloadText(payload) ??
     (failure.response
@@ -87,6 +90,11 @@ function normalizeError(failure: unknown): unknown {
       : "No se pudo conectar con el servidor");
   const error = new ApiError(detail);
   error.status = failure.response?.status;
+  error.title =
+    typeof payload?.title === "string" ? payload.title : undefined;
+  error.timestamp =
+    typeof payload?.timestamp === "string" ? payload.timestamp : undefined;
+  error.code = typeof payload?.code === "string" ? payload.code : undefined;
   error.payload = payload;
   return error;
 }

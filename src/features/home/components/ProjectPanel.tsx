@@ -1,7 +1,6 @@
-import { useState, type MouseEvent } from "react";
+import { useState, type ComponentType } from "react";
 import Panel from "../../../shared/components/Panel/Panel";
 import Button from "../../../shared/components/Button/Button";
-import Input from "../../../shared/components/Input/Input";
 import Select from "../../../shared/components/Select/Select";
 import Textarea from "../../../shared/components/Textarea/Textarea";
 import Avatar from "../../../shared/components/Avatar/Avatar";
@@ -13,20 +12,62 @@ import TeamsIcon from "../../../shared/icons/user/TeamsIcon";
 import { stateNames } from "../views/Dashboard/utils/format";
 import { formatTaskDate } from "../utils/taskHierarchy";
 import { useProjectPanel } from "../hooks/useProjectPanel";
+import DatePicker from "../shared/task-fields/DatePicker";
+import { usePopup } from "../shared/task-popups/usePopup";
 import ShareProjectModal from "./ShareProjectModal/ShareProjectModal";
 
 const ROW = "flex items-center gap-3";
 const LABEL =
   "flex w-28 shrink-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400";
 
-function openPicker(e: MouseEvent<HTMLInputElement>) {
-  try {
-    e.currentTarget.showPicker();
-  } catch {
-    return;
-  }
-}
+function ProjectDateField({
+  label,
+  icon: Icon,
+  value,
+  minDate,
+  maxDate,
+  onChange,
+}: {
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  value: string;
+  minDate?: string;
+  maxDate?: string;
+  onChange: (value: string) => void;
+}) {
+  const { panel, trigger, open, setOpen } = usePopup();
 
+  return (
+    <div className={ROW}>
+      <span className={LABEL}>
+        <Icon className="size-4 shrink-0" />
+        {label}
+      </span>
+      <button
+        ref={trigger}
+        type="button"
+        title={label}
+        onClick={() => setOpen(!open)}
+        className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
+      >
+        <CalendarIcon className="size-4 shrink-0 text-neutral-400" />
+        <span className="truncate">{value ? formatTaskDate(value) : "Sin fecha"}</span>
+      </button>
+      {open && (
+        <div ref={panel} className="fixed z-50 w-max max-w-full overflow-y-auto">
+          <DatePicker
+            title={label}
+            value={value}
+            minDate={minDate}
+            maxDate={maxDate}
+            onChange={onChange}
+            onClose={() => setOpen(false)}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 export default function ProjectPanel({
   projectId,
   onClose,
@@ -105,45 +146,21 @@ export default function ProjectPanel({
               </div>
             </div>
 
-            <div className={ROW}>
-              <label className={LABEL} htmlFor="panel-start-date">
-                <HourglassIcon className="size-4 shrink-0" />
-                Fecha de inicio
-              </label>
-              <Input
-                id="panel-start-date"
-                type="date"
-                defaultValue={project.start_date?.slice(0, 10) ?? ""}
-                max={project.end_date?.slice(0, 10) ?? undefined}
-                className="appearance-none"
-                onClick={openPicker}
-                onChange={(e) => {
-                  if (!panel.updateStartDate(e.target.value, project.end_date))
-                    e.currentTarget.value =
-                      project.start_date?.slice(0, 10) ?? "";
-                }}
-              />
-            </div>
+            <ProjectDateField
+              label="Fecha de inicio"
+              icon={HourglassIcon}
+              value={project.start_date?.slice(0, 10) ?? ""}
+              maxDate={project.end_date?.slice(0, 10) ?? undefined}
+              onChange={(value) => panel.updateStartDate(value, project.end_date)}
+            />
 
-            <div className={ROW}>
-              <label className={LABEL} htmlFor="panel-end-date">
-                <CalendarIcon className="size-4 shrink-0" />
-                Fecha límite
-              </label>
-              <Input
-                id="panel-end-date"
-                type="date"
-                defaultValue={project.end_date?.slice(0, 10) ?? ""}
-                min={project.start_date?.slice(0, 10) ?? undefined}
-                className="appearance-none"
-                onClick={openPicker}
-                onChange={(e) => {
-                  if (!panel.updateEndDate(e.target.value, project.start_date))
-                    e.currentTarget.value =
-                      project.end_date?.slice(0, 10) ?? "";
-                }}
-              />
-            </div>
+            <ProjectDateField
+              label="Fecha límite"
+              icon={CalendarIcon}
+              value={project.end_date?.slice(0, 10) ?? ""}
+              minDate={project.start_date?.slice(0, 10) ?? undefined}
+              onChange={(value) => panel.updateEndDate(value, project.start_date)}
+            />
 
             <div className={ROW}>
               <span className={LABEL}>

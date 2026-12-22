@@ -4,7 +4,7 @@ import Button from "../../../../shared/components/Button/Button";
 import { useTaskForm, type TaskFormOperation } from "./hooks/useTaskForm";
 
 import LabelList from "../LabelList";
-import TaskStatusConfiguration from "../task-status/TaskStatusConfiguration/TaskStatusConfiguration";
+import TaskStatusConfiguration from "../../components/TaskStatusConfiguration/TaskStatusConfiguration";
 import TaskProperties from "./TaskProperties";
 import type {
   Project,
@@ -38,9 +38,6 @@ export default function TaskForm({
   ...operation
 }: TaskFormProps) {
   const {
-    reason,
-    reasonRequired,
-    setReason,
     name,
     setName,
     description,
@@ -63,7 +60,6 @@ export default function TaskForm({
     canAssign,
     canConfigure,
     submit,
-    configured,
     handleCheckCreation,
   } = useTaskForm({
     project,
@@ -120,24 +116,7 @@ export default function TaskForm({
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
-        {reasonRequired && (
-          <div className="col-span-2 grid gap-1">
-            <label
-              htmlFor="task-reason"
-              className="text-xs text-neutral-700 dark:text-neutral-300"
-            >
-              Motivo obligatorio
-            </label>
-            <input
-              id="task-reason"
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              maxLength={500}
-              required
-              className="rounded-md border border-neutral-200 bg-transparent px-3 py-1.5 text-xs focus:border-neutral-400 focus:outline-none dark:border-neutral-700"
-            />
-          </div>
-        )}
+
         <div className="col-span-2">
           <TaskProperties
             task={operation.task}
@@ -191,7 +170,9 @@ export default function TaskForm({
       {configuring && canConfigure && (
         <TaskStatusConfiguration
           project={project}
-          onConfigured={configured}
+          onConfigured={() => {
+            void onCheckCreation?.();
+          }}
           onClose={() => setConfiguring(false)}
         />
       )}

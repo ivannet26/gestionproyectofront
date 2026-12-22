@@ -33,6 +33,7 @@ import VectorIcon from "./VectorIcon";
 import TablerIcon from "./TablerIcon";
 import CircleHalfIcon from "./states/CircleHalfIcon";
 import CircleDashedIcon from "./states/CircleDashedIcon";
+import SparkleIcon from "./SparkleIcon";
 
 export interface IconProps {
   className?: string;
@@ -44,6 +45,15 @@ const iconMap: Record<string, ComponentType<IconProps>> = {
   dot: DotsIcon,
   "circle-minus": CircleMinusIcon,
   "circle-dot": CircleDotIcon,
+  circle: CircleDashedIcon,
+  clock: CircleHalfIcon,
+  "check-circle": CheckIcon,
+  "pause-circle": CircleMinusIcon,
+  "x-circle": XIcon,
+  play: CircleDotIcon,
+  code: HashIcon,
+  eye: SearchIcon,
+  lightbulb: SparkleIcon,
   calendar: CalendarIcon,
   search: SearchIcon,
   plus: PlusIcon,

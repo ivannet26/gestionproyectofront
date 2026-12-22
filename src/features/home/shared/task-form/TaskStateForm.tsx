@@ -33,7 +33,12 @@ export default function TaskStateForm({
     setBusy(true);
     setError("");
     try {
-      await onSubmit({ state_code: target });
+      const numericId = Number(target);
+      await onSubmit(
+        Number.isFinite(numericId) && numericId > 0
+          ? { estado_id: numericId }
+          : { state_code: target },
+      );
     } catch (failure) {
       setError(errorText(failure));
     } finally {

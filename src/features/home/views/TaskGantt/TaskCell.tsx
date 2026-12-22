@@ -1,30 +1,33 @@
-import { getIcon } from "../../../shared/icons/icon-catalog";
+import { getIcon } from "../../../../shared/icons/icon-catalog";
 import { createElement, useId, useRef, useState } from "react";
 import type { ComponentType } from "react";
-import Avatar from "../../../shared/components/Avatar/Avatar";
-import CalendarIcon from "../../../shared/icons/CalendarIcon";
-import FlagIcon from "../../../shared/icons/FlagIcon";
-import SuccessIcon from "../../../shared/icons/feedback/SuccessIcon";
-import UserIcon from "../../../shared/icons/user/UserIcon";
-import { useTaskCalendarEdit } from "../utils/useTaskCalendarEdit";
-import { errorText } from "../../../core/api/httpClient";
-import LabelEditor from "./task-fields/LabelEditor";
-import { labelSelection } from "../utils/labelSelection";
-import AssigneeSelector from "./task-fields/ResponsiblePicker/AssigneeSelector";
+import Avatar from "../../../../shared/components/Avatar/Avatar";
+import CalendarIcon from "../../../../shared/icons/CalendarIcon";
+import FlagIcon from "../../../../shared/icons/FlagIcon";
+import SuccessIcon from "../../../../shared/icons/feedback/SuccessIcon";
+import UserIcon from "../../../../shared/icons/user/UserIcon";
+import { useTaskCalendarEdit } from "../../utils/useTaskCalendarEdit";
+import { errorText } from "../../../../core/api/httpClient";
+import LabelEditor from "../../shared/task-fields/LabelEditor";
+import { labelSelection } from "../../utils/labelSelection";
+import AssigneeSelector from "../../shared/task-fields/ResponsiblePicker/AssigneeSelector";
 import {
   categoryValue,
   groupTaskStates,
   stateCategories,
-} from "../utils/stateGroups";
-import { taskAssignees } from "../utils/taskAssignees";
-import { tagColor } from "../../../utils/tagColor";
-import PriorityOptions from "./task-fields/PriorityOptions";
-import { getPriority } from "../../../shared/components/PriorityBadge/priorityMeta";
-import { isBeforeTaskCreation, taskCreationDay } from "./task-fields/taskDates";
-import HashIcon from "../../../shared/icons/HashIcon";
-import TaskDateValue from "./task-fields/TaskDateValue";
-import StatusIcon from "../../../shared/icons/StatusIcon";
-import TaskProperty from "./task-fields/TaskProperty";
+} from "../../utils/stateGroups";
+import { taskAssignees } from "../../utils/taskAssignees";
+import { tagColor } from "../../../../utils/tagColor";
+import PriorityOptions from "../../shared/task-fields/PriorityOptions";
+import { getPriority } from "../../../../shared/components/PriorityBadge/priorityMeta";
+import {
+  isBeforeTaskCreation,
+  taskCreationDay,
+} from "../../shared/task-fields/taskDates";
+import HashIcon from "../../../../shared/icons/HashIcon";
+import TaskDateValue from "../../shared/task-fields/TaskDateValue";
+import StatusIcon from "../../../../shared/icons/StatusIcon";
+import TaskProperty from "../../shared/task-fields/TaskProperty";
 import type {
   TaskPatchPayload,
   Label,
@@ -33,11 +36,11 @@ import type {
   ProjectTaskState,
   Task,
   TaskStatePayload,
-} from "../types";
-import { formatTaskDate } from "../utils/taskHierarchy";
-import { themeColor } from "../utils/themePresentation";
-import CalendarEditFeedback from "./CalendarEditFeedback";
-import Calendar from "./task-fields/Calendar";
+} from "../../types";
+import { formatTaskDate } from "../../utils/taskHierarchy";
+import { themeColor } from "../../utils/themePresentation";
+import CalendarEditFeedback from "../../shared/CalendarEditFeedback";
+import DatePicker from "../../shared/task-fields/DatePicker";
 
 const styles = {
   editor:
@@ -355,17 +358,18 @@ function Editor({
           )}
         </div>
         {isDate && (
-          <Calendar
+          <DatePicker
+            title={labels[field]}
             value={value}
-            label={labels[field]}
-            optional={field === "due_date"}
-            warningBefore={taskCreationDay(task.created_at)}
-            min={
+            allowClear={field === "due_date"}
+            closeOnSelect={false}
+            warnBefore={taskCreationDay(task.created_at)}
+            minDate={
               field === "due_date"
                 ? (task.start_date ?? undefined)
                 : (parent?.start_date ?? project.start_date ?? undefined)
             }
-            max={
+            maxDate={
               field === "start_date"
                 ? (task.due_date ?? undefined)
                 : (parent?.due_date ?? project.end_date ?? undefined)
@@ -374,7 +378,6 @@ function Editor({
               setValue(next);
               setError("");
             }}
-            close={() => undefined}
           />
         )}
       </fieldset>

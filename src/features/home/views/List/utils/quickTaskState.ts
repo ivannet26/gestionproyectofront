@@ -7,16 +7,18 @@ export function quickTaskState(
   hasAssignees = false,
 ) {
   const states = project.task_states.states;
-  const initial = states.find(
-    (state) =>
-      state.category === "not_started" ||
-      (!state.category && state.code === "PENDIENTE"),
+  const isInitial = (category?: string, code?: string) =>
+    category === "NO_INICIADO" ||
+    category === "not_started" ||
+    (!category && code === "PENDIENTE");
+
+  const initial = states.find((state) => isInitial(state.category, state.code));
+  const group = states.find(
+    (state) => state.code === groupCode || state.name === groupCode,
   );
-  const group = states.find((state) => state.code === groupCode);
   if (!group || !project.permissions.manage) return initial;
   if (requiresCreationReason(group.code)) return initial;
-  return group.category === "not_started" ||
-    group.code === "PENDIENTE" ||
+  return isInitial(group.category, group.code) ||
     group.code === "OBSERVADA" ||
     hasAssignees
     ? group

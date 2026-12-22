@@ -98,7 +98,7 @@ export default function QuickTaskRow({
           <TaskStateBadge
             name={draft.state.name}
             icon={draft.state.tema?.icono}
-            color={draft.state.tema?.color}
+            color={draft.state.color ?? draft.state.tema?.color}
           />
         )}
         <div className="flex shrink-0 items-center gap-1.5">

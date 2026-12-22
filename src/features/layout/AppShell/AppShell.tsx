@@ -45,7 +45,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
   const isNavOpen = menuOpen && activeModule.subRoutes.length > 0;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 max-md:flex-col pr-1 pb-1 ">
+    <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 text-neutral-800 dark:bg-neutral-800/70 dark:text-neutral-100 max-md:flex-col pr-1 pb-1 ">
       <Sidebar
         modules={appModules}
         activePath={activeModule.path}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { createElement, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { TaskRowModel } from "../types";
@@ -31,7 +31,6 @@ export default function TaskNameCell({
     childCount,
     descendantCount,
   } = row;
-  const StateIcon = getIcon(task.state_tema?.icono);
   const taskDescription = task.description?.trim() ?? "";
 
   useLayoutEffect(() => {
@@ -79,7 +78,10 @@ export default function TaskNameCell({
           style={{ color: themeColor(task.state_tema?.color) }}
           className="shrink-0"
         >
-          <StateIcon className="size-4" fill />
+          {createElement(getIcon(task.state_tema?.icono), {
+            className: "size-4",
+            fill: true,
+          })}
         </span>
 
         <div className="flex min-w-0 items-center gap-1">

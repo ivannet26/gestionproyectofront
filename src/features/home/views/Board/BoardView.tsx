@@ -4,8 +4,8 @@ import Button from "../../../../shared/components/Button/Button";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
 import TaskDialog from "../../shared/task-form/TaskDialog";
-import TaskStatusConfiguration from "../../shared/task-status/TaskStatusConfiguration/TaskStatusConfiguration";
-import TaskStatusSettingsControl from "../../shared/task-status/TaskStatusSettingsControl";
+import TaskStatusConfiguration from "../../components/TaskStatusConfiguration/TaskStatusConfiguration";
+import { getProject } from "../../../../core/services/projectService";
 import type {
   Project,
   TaskActionKind,
@@ -19,6 +19,7 @@ import { useMyTasksFilter } from "../../hooks/useMyTasksFilter";
 import { useTaskGrouping } from "../../hooks/useTaskGrouping";
 import TaskBoard from "./components/TaskBoard";
 import { useBoard } from "./hooks/useBoard";
+import DotsIcon from "../../../../shared/icons/actions/DotsIcon";
 
 interface BoardViewProps {
   project: Project;
@@ -51,6 +52,7 @@ export default function BoardView({
     configuringStates,
     setConfiguringStates,
     configuredStates,
+    refetch,
   } = useBoard(project, onProjectChange, initialCreate, onCreateHandled);
 
   const myTasks = useMyTasksFilter(tasks);
@@ -77,9 +79,13 @@ export default function BoardView({
   const allExpanded =
     parentIds.size > 0 && [...parentIds].every((id) => expandedParents.has(id));
 
-  const canConfigure =
-    project.permissions.manage && project.task_states.can_configure;
+  const canConfigure = Boolean(project.permissions.manage);
   const canCreate = project.permissions.create_tasks;
+  async function refreshProject() {
+    const next = await getProject(project.id);
+    onProjectChange(next);
+    await refetch();
+  }
   const dialog: TaskDialogController = {
     project,
     tasks,
@@ -96,10 +102,13 @@ export default function BoardView({
   function handleAction(
     kind: TaskActionKind | "create",
     id: number,
-    extra?: { stateCode?: string },
+    extra?: { stateCode?: string; estadoId?: number },
   ) {
     if (kind === "create") {
-      setAction({ kind: "create", stateCode: extra?.stateCode });
+      setAction({
+        kind: "create",
+        stateCode: extra?.estadoId ? String(extra.estadoId) : extra?.stateCode,
+      });
     } else {
       setAction({ kind, taskId: id });
     }
@@ -130,9 +139,13 @@ export default function BoardView({
               onChange={setSearch}
             />
             {canConfigure && (
-              <TaskStatusSettingsControl
+              <button
+                type="button"
                 onClick={() => setConfiguringStates(true)}
-              />
+                className="inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+              >
+                <DotsIcon className="size-4" />
+              </button>
             )}
             {canCreate && (
               <Button
@@ -179,7 +192,9 @@ export default function BoardView({
       {configuringStates && (
         <TaskStatusConfiguration
           project={project}
-          onConfigured={configuredStates}
+          onConfigured={() => {
+            void refreshProject();
+          }}
           onClose={() => setConfiguringStates(false)}
         />
       )}

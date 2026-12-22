@@ -1,6 +1,7 @@
 import type {
   ProjectSummary,
   ProjectTaskState,
+  ProyectoEstado,
   StateCategory,
   Tema,
 } from "./project.interface";
@@ -83,6 +84,7 @@ export interface Project extends ProjectSummary {
   participants: { id: number; name: string; role: ProjectMemberRole }[];
   requirements: ProjectRequirement[];
   task_states: ProjectTaskConfiguration;
+  estados?: ProyectoEstado[];
 }
 
 export type DependencyType = "FS" | "SS" | "FF" | "SF";
@@ -118,6 +120,8 @@ export interface Task {
   parent_id: number | null;
   name: string;
   description: string;
+  estado_id: number | null;
+  estado: ProyectoEstado | null;
   state_code: string;
   state_name: string;
   state_category?: StateCategory;
@@ -265,7 +269,8 @@ export interface CreateTaskPayload extends Partial<
   Omit<EditTaskPayload, "name">
 > {
   name: string;
-  state_code: string;
+  state_code?: string;
+  estado_id?: number;
   parent_id: number | null;
   reason?: string;
 }
@@ -273,7 +278,8 @@ export interface CreateTaskPayload extends Partial<
 export type TaskFormPayload = CreateTaskPayload | EditTaskPayload;
 
 export interface TaskStatePayload {
-  state_code: string;
+  state_code?: string;
+  estado_id?: number;
   reason?: string;
 }
 
@@ -297,5 +303,7 @@ export interface TaskCreationRequest {
 export type {
   StateCategory,
   ProjectTaskState,
+  ProyectoEstado,
+  CategoriaEstado,
   Tema,
 } from "./project.interface";

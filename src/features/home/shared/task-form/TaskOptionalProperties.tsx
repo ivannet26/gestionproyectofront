@@ -1,4 +1,4 @@
-﻿import { useId } from "react";
+import { useId } from "react";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import FlagIcon from "../../../../shared/icons/FlagIcon";
 import HashIcon from "../../../../shared/icons/HashIcon";
@@ -11,7 +11,7 @@ import type { ProjectCatalogs } from "../../../../core/interfaces/project.interf
 import type { FieldErrors } from "../../utils/formErrors";
 import AssigneeSelector from "../task-fields/ResponsiblePicker/AssigneeSelector";
 import LabelEditor from "../task-fields/LabelEditor";
-import Calendar from "../task-fields/Calendar";
+import DatePicker from "../task-fields/DatePicker";
 import { formatTaskDate } from "../../utils/taskHierarchy";
 import TaskProperty from "../task-fields/TaskProperty";
 import PriorityOptions from "../task-fields/PriorityOptions";
@@ -107,6 +107,7 @@ export default function TaskOptionalProperties({
         value={dueDate ? formatTaskDate(dueDate) : "Sin fecha límite"}
         icon={CalendarIcon}
         compact={compact}
+        bare
         selected={Boolean(dueDate)}
         content={
           compact ? (
@@ -129,13 +130,13 @@ export default function TaskOptionalProperties({
         error={errors["task-due"]}
       >
         {(close) => (
-          <Calendar
+          <DatePicker
+            title="Fecha límite"
             value={dueDate}
-            min={min ?? project.start_date ?? undefined}
-            max={max ?? project.end_date ?? undefined}
-            label="Fecha límite"
+            minDate={min ?? project.start_date ?? undefined}
+            maxDate={max ?? project.end_date ?? undefined}
             onChange={onDate}
-            close={close}
+            onClose={close}
           />
         )}
       </TaskProperty>

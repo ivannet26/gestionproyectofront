@@ -20,7 +20,9 @@ function apply(theme: Theme) {
 if (typeof window !== "undefined") {
   try {
     apply(storedTheme());
-  } catch {}
+  } catch {
+    apply("system");
+  }
 }
 
 export function useTheme() {

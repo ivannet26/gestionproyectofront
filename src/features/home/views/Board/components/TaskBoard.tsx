@@ -35,7 +35,7 @@ interface TaskBoardProps {
   onAction: (
     kind: TaskActionKind | "create",
     id: number,
-    extra?: { stateCode?: string },
+    extra?: { stateCode?: string; estadoId?: number },
   ) => void;
   onState: (task: Task, data: TaskStatePayload) => Promise<void>;
   onPatch: (task: Task, data: TaskPatchPayload) => Promise<void>;
@@ -63,12 +63,8 @@ export default function TaskBoard({
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
-  const states = project.task_states.states;
-  const stateByCode = useMemo(
-    () => new Map(states.map((state) => [state.code, state])),
-    [states],
-  );
-  const stateGrouping = preferences.mode === "state";
+  const projectStates = useMemo(() => [...(project.estados ?? [])].sort((a, b) => a.orden - b.orden || a.id - b.id), [project.estados]);
+  const stateGrouping = preferences.mode === "state" && projectStates.length > 0;
 
   const taskById = useMemo(
     () => new Map(tasks.map((task) => [task.id, task])),
@@ -118,16 +114,11 @@ export default function TaskBoard({
       setActiveId(null);
       setOverId(null);
       if (!stateGrouping || !over) return;
-      const taskId = Number(active.id);
-      const target = String(over.id);
-      const task = taskById.get(taskId);
-      if (!task || task.state_code === target) return;
+      const task = taskById.get(Number(active.id));
+      const targetId = Number(String(over.id).replace("estado:", ""));
+      if (!task || !Number.isFinite(targetId) || task.estado_id === targetId) return;
       if (!task.permissions.state) return;
-      const transition = task.transitions.find(
-        (item) => item.target === target,
-      );
-      if (!transition) return;
-      await onState(task, { state_code: target }).catch(() => undefined);
+      await onState(task, { estado_id: targetId }).catch(() => undefined);
     },
     [stateGrouping, taskById, onState],
   );
@@ -168,28 +159,33 @@ export default function TaskBoard({
           onWheel={handleBoardWheel}
           className="flex min-h-0 flex-1 items-start gap-4 overflow-x-scroll"
         >
-          {groups.map((group) => {
-            const state = group.stateCode
-              ? stateByCode.get(group.stateCode)
-              : undefined;
+          {(stateGrouping
+            ? projectStates.map((estado) => ({
+                key: `estado:${estado.id}`,
+                name: estado.nombre,
+                estado,
+                items: tasks.filter((task) => task.estado_id === estado.id && task.parent_id === null && visibleIds.has(task.id)),
+              }))
+            : groups.map((group) => ({
+                key: group.key,
+                name: group.name,
+                group,
+                items: group.roots,
+              }))).map((column) => {
+            const estado = "estado" in column ? column.estado : undefined;
+            const group = "group" in column ? column.group : undefined;
             return (
               <TaskBoardColumn
-                key={group.key}
-                group={group}
-                state={state}
+                key={column.key}
+                group={group ?? { key: column.key, name: column.name, tokens: [], rank: 0, members: new Set(), visible: new Set(), roots: column.items }}
+                estado={estado}
                 mode={preferences.mode}
-                tasks={group.roots}
+                tasks={column.items}
                 taskById={taskById}
                 view={view}
-                isOver={Boolean(
-                  stateGrouping && state && overId === state.code,
-                )}
-                droppable={stateGrouping && Boolean(state)}
-                canCreate={
-                  stateGrouping &&
-                  Boolean(state) &&
-                  project.permissions.create_tasks
-                }
+                isOver={Boolean(stateGrouping && estado && overId === `estado:${estado.id}`)}
+                droppable={stateGrouping && Boolean(estado)}
+                canCreate={stateGrouping && Boolean(estado) && project.permissions.create_tasks}
               />
             );
           })}

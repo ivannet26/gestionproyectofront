@@ -1,7 +1,7 @@
-import { themeColor, themeIcon } from "../../../utils/themePresentation";
+import { createElement } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import type {
-  ProjectTaskState,
+  ProyectoEstado,
   Task,
   TaskGroupingMode,
   TaskListGroup,
@@ -12,12 +12,12 @@ import FlagIcon from "../../../../../shared/icons/FlagIcon";
 import UserIcon from "../../../../../shared/icons/user/UserIcon";
 import HashIcon from "../../../../../shared/icons/HashIcon";
 import CalendarIcon from "../../../../../shared/icons/CalendarIcon";
-import TaskStateBadge from "../../../../../shared/components/TaskStateBadge/TaskStateBadge";
 import { getPriority } from "../../../../../shared/components/PriorityBadge/priorityMeta";
+import { getIcon } from "../../../../../shared/icons/icon-catalog";
 
 interface TaskBoardColumnProps {
   group: TaskListGroup;
-  state?: ProjectTaskState;
+  estado?: ProyectoEstado;
   mode: TaskGroupingMode;
   tasks: Task[];
   taskById: Map<number, Task>;
@@ -29,7 +29,7 @@ interface TaskBoardColumnProps {
 
 export default function TaskBoardColumn({
   group,
-  state,
+  estado,
   mode,
   tasks,
   taskById,
@@ -39,10 +39,10 @@ export default function TaskBoardColumn({
   canCreate,
 }: TaskBoardColumnProps) {
   const { setNodeRef } = useDroppable({
-    id: group.stateCode ?? group.key,
+    id: estado ? `estado:${estado.id}` : group.key,
     disabled: !droppable,
   });
-  const color = themeColor(state?.tema?.color) ?? "#737373";
+  const color = estado?.color ?? "#737373";
   const GroupIcon =
     mode === "priority"
       ? FlagIcon
@@ -51,39 +51,27 @@ export default function TaskBoardColumn({
         : mode === "labels"
           ? HashIcon
           : CalendarIcon;
-
   return (
     <section
       ref={setNodeRef}
-      style={{
-        backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
-      }}
+      style={{ backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)` }}
       className={`flex max-h-full w-70 shrink-0 flex-col gap-2 rounded-xl p-2 ${isOver ? "ring-2 ring-inset ring-neutral-400" : ""}`}
     >
       <header className="flex min-w-0 shrink-0 items-center gap-4 px-1 py-1.5">
-        {state ? (
-          <TaskStateBadge
-            name={group.name}
-            icon={themeIcon(state.tema?.icono)}
-            color={state.tema?.color ?? state.color}
-          />
+        {estado ? (
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200">
+            <span style={{ color }} className="inline-flex shrink-0">
+              {createElement(getIcon(estado.icono), { className: "size-4" })}
+            </span>
+            <span className="truncate">{estado.nombre}</span>
+          </span>
         ) : (
           <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200">
-            <GroupIcon
-              className={`size-3.5 shrink-0 ${
-                mode === "priority"
-                  ? getPriority(group.priority).textClass
-                  : ""
-              }`}
-              fill={mode === "priority"}
-            />
+            <GroupIcon className={`size-3.5 shrink-0 ${mode === "priority" ? getPriority(group.priority).textClass : ""}`} fill={mode === "priority"} />
             <span className="truncate">{group.name}</span>
           </span>
         )}
-        <span
-          className="shrink-0 text-sm font-medium text-neutral-600 dark:text-neutral-300"
-          style={state?.tema ? { color } : undefined}
-        >
+        <span className="shrink-0 text-sm font-medium text-neutral-600 dark:text-neutral-300" style={estado ? { color } : undefined}>
           {tasks.length}
         </span>
       </header>
@@ -94,20 +82,16 @@ export default function TaskBoardColumn({
             key={task.id}
             task={task}
             view={view}
-            parent={
-              task.parent_id != null ? taskById.get(task.parent_id) : undefined
-            }
-            draggable={mode === "state"}
-            dragPrefix={mode === "state" ? undefined : group.key}
+            parent={task.parent_id != null ? taskById.get(task.parent_id) : undefined}
+            draggable={Boolean(estado)}
+            dragPrefix={estado ? undefined : group.key}
           />
         ))}
 
-        {canCreate && state && (
+        {canCreate && estado && (
           <button
             type="button"
-            onClick={() =>
-              view.onAction("create", 0, { stateCode: state.code })
-            }
+            onClick={() => view.onAction("create", 0, { estadoId: estado.id, stateCode: estado.nombre })}
             style={{ color }}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium hover:bg-current/15 dark:hover:bg-current/15"
           >

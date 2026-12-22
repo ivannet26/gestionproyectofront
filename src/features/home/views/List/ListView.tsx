@@ -7,8 +7,7 @@ import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
 import TaskDialog from "../../shared/task-form/TaskDialog";
-import TaskStatusConfiguration from "../../shared/task-status/TaskStatusConfiguration/TaskStatusConfiguration";
-import TaskStatusSettingsControl from "../../shared/task-status/TaskStatusSettingsControl";
+import TaskStatusConfiguration from "../../components/TaskStatusConfiguration/TaskStatusConfiguration";
 import type {
   Project,
   Task,
@@ -28,9 +27,11 @@ import TaskTable, { TaskTableHeader } from "./components/TaskTable/TaskTable";
 import type { TaskChanges, TaskRowModel } from "./components/TaskTable/types";
 import { useTaskTableColumns } from "./components/TaskTable/useTaskTableColumns";
 import { useList } from "./hooks/useList";
+import { getProject } from "../../../../core/services/projectService";
 import { useMyTasksFilter } from "../../hooks/useMyTasksFilter";
 import { useTaskGrouping } from "../../hooks/useTaskGrouping";
 import CirclePlusIcon from "../../../../shared/icons/CirclePlusIcon";
+import DotsIcon from "../../../../shared/icons/actions/DotsIcon";
 
 interface ListViewProps {
   project: Project;
@@ -65,6 +66,7 @@ export default function ListView({
     configuringStates,
     setConfiguringStates,
     configuredStates,
+    refetch,
     setSearch,
     setPreferences,
     groupControls,
@@ -103,6 +105,13 @@ export default function ListView({
   const myTasks = useMyTasksFilter(tasks);
 
   const states = project.task_states?.states;
+  const projectEstados = useMemo(
+    () =>
+      [...(project.estados ?? [])].sort(
+        (a, b) => a.orden - b.orden || a.id - b.id,
+      ),
+    [project.estados],
+  );
   const { hierarchy, groups } = useTaskGrouping(
     myTasks.tasks,
     search,
@@ -167,14 +176,33 @@ export default function ListView({
 
   const canCreateIn = (code: string) =>
     project.permissions.create_tasks &&
-    (states ?? []).some((state) => state.code === code) &&
-    (project.permissions.manage ||
-      (states ?? []).some(
-        (state) =>
-          state.code === code &&
-          (state.category === "not_started" ||
-            (!state.category && code === "PENDIENTE")),
-      ));
+    (projectEstados.length > 0
+      ? projectEstados.some(
+          (estado) =>
+            String(estado.id) === code ||
+            estado.nombre === code,
+        ) &&
+        (project.permissions.manage ||
+          projectEstados.some(
+            (estado) =>
+              (String(estado.id) === code || estado.nombre === code) &&
+              estado.categoria === "NO_INICIADO",
+          ))
+      : (states ?? []).some((state) => state.code === code) &&
+        (project.permissions.manage ||
+          (states ?? []).some(
+            (state) =>
+              state.code === code &&
+              (state.category === "not_started" ||
+                state.category === "NO_INICIADO" ||
+                (!state.category && code === "PENDIENTE")),
+          )));
+
+  async function refreshAfterStatusChange() {
+    const next = await getProject(project.id);
+    onProjectChange(next);
+    await refetch();
+  }
 
   function onAction(kind: TaskActionKind, id: number) {
     setAction({ kind, taskId: id });
@@ -264,9 +292,13 @@ export default function ListView({
               onChange={setSearch}
             />
             {canConfigure && (
-              <TaskStatusSettingsControl
+              <button
+                type="button"
                 onClick={() => setConfiguringStates(true)}
-              />
+                className="inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+              >
+                <DotsIcon className="size-4" />
+              </button>
             )}
             {canCreate && (
               <Button
@@ -371,7 +403,9 @@ export default function ListView({
                 </h2>
 
                 <div id={groupId} hidden={!open}>
-                  <TaskTable widths={widths}>{rows(group.roots, group)}</TaskTable>
+                  <TaskTable widths={widths}>
+                    {rows(group.roots, group)}
+                  </TaskTable>
 
                   {canCreateGroup && draftGroup === group.key ? (
                     <QuickTaskRow
@@ -429,7 +463,9 @@ export default function ListView({
       {configuringStates && (
         <TaskStatusConfiguration
           project={project}
-          onConfigured={configuredStates}
+          onConfigured={() => {
+            void refreshAfterStatusChange();
+          }}
           onClose={() => setConfiguringStates(false)}
         />
       )}
