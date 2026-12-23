@@ -2,13 +2,20 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { errorText } from "../../../../core/api/httpClient";
 import DependencyTypeSelect from "../task-fields/DependencyTypeSelect";
-import type { DependencyType, Task } from "../../../../core/interfaces/task.interface";
+import type {
+  DependencyType,
+  Task,
+} from "../../../../core/interfaces/task.interface";
 import Form from "../../../../shared/components/Form/Form";
 
 interface DependencyFormProps {
   task: Task;
   tasks: Task[];
-  onChange: (id: number, remove: boolean, type?: DependencyType) => Promise<void>;
+  onChange: (
+    id: number,
+    remove: boolean,
+    type?: DependencyType,
+  ) => Promise<void>;
   onClose: () => void;
 }
 
@@ -78,7 +85,7 @@ export default function DependencyForm({
           disabled={locked}
           value={selected}
           onChange={(event) => setSelected(event.target.value)}
-          className="rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+          className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
         >
           <option value="">Selecciona una tarea</option>
           {candidates.map((item) => (
@@ -87,7 +94,11 @@ export default function DependencyForm({
             </option>
           ))}
         </select>
-        <DependencyTypeSelect disabled={locked} value={type} onChange={setType} />
+        <DependencyTypeSelect
+          disabled={locked}
+          value={type}
+          onChange={setType}
+        />
       </div>
 
       {task.dependencies.length > 0 && (
@@ -103,7 +114,7 @@ export default function DependencyForm({
               return (
                 <li
                   key={dependencyId}
-                  className="flex items-center justify-between gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-200"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-200"
                 >
                   <span className="truncate">
                     {predecessor?.name ?? `Tarea #${dependencyId}`}

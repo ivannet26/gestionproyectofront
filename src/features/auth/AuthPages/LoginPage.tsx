@@ -19,6 +19,7 @@ export default function LoginPage() {
             type="email"
             autoComplete="username"
             required
+            inputSize="base"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
@@ -30,12 +31,14 @@ export default function LoginPage() {
             autoComplete="current-password"
             required
             value={password}
+            inputSize="base"
             onChange={(event) => setPassword(event.target.value)}
           />
         </label>
         <Button
           type="submit"
           disabled={busy}
+          size="base"
           className="w-full px-3 py-1.5 text-base font-medium"
         >
           {busy ? "Ingresando…" : "Ingresar"}

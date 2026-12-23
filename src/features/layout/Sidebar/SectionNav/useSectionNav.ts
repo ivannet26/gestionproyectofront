@@ -1,8 +1,4 @@
-import {
-  dashboardPath,
-  type NavModule,
-  type SubRoute,
-} from "../../../../routes";
+import type { NavModule, SubRoute } from "../../../../routes";
 
 export function useSectionNav(activeModule: NavModule) {
   const items: SubRoute[] = activeModule.subRoutes.filter(
@@ -14,7 +10,7 @@ export function useSectionNav(activeModule: NavModule) {
     isHome: activeModule.path === "/",
     isTeams: activeModule.path.startsWith("/equipos"),
     isOrganization:
-      activeModule.path === dashboardPath ||
-      activeModule.path.startsWith("/organizaciones"),
+      activeModule.path === "/organizacion/cuentas" ||
+      activeModule.path.startsWith("/organizacion"),
   };
 }

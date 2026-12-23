@@ -39,7 +39,8 @@ export function projectToday(now = new Date()): string {
 export function taskDueGroup(task: Task, today: string) {
   if (
     task.state_code !== "CANCELADA" &&
-    (task.state_category === "done" ||
+    (task.state_category === "CERRADO" ||
+      task.state_category === "done" ||
       task.state_category === "closed" ||
       (!task.state_category && task.state_code === "COMPLETADA"))
   ) {
@@ -129,13 +130,17 @@ export function groupTasks(
   function descriptors(task: Task): Descriptor[] {
     switch (preferences.mode) {
       case "state": {
-        const state = stateByCode.get(task.state_code);
+        const key =
+          task.estado_id != null && stateByCode.has(String(task.estado_id))
+            ? String(task.estado_id)
+            : task.state_code;
+        const state = stateByCode.get(key);
         return [
           {
-            key: task.state_code,
-            name: state?.name ?? task.state_name,
+            key,
+            name: state?.name ?? task.estado?.nombre ?? task.state_name,
             rank: state?.rank ?? states.length,
-            stateCode: task.state_code,
+            stateCode: key,
             tokens: [],
           },
         ];

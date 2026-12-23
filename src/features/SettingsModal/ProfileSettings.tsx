@@ -102,7 +102,7 @@ export default function ProfileSettings({ settings }: ProfileSettingsProps) {
               type="button"
               onClick={handleCopyId}
               aria-label={copied ? "Copiado" : "Copiar ID"}
-              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+              className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
             >
               <IdIcon className="size-4" />
               <span>{copied ? "Copiado" : (settings.profile?.id ?? "—")}</span>

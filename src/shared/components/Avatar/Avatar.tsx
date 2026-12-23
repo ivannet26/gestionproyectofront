@@ -29,13 +29,24 @@ export default function Avatar({
   return (
     <span
       {...props}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold select-none text-neutral-100 ${initialColor(
+      className={`inline-flex shrink-0 items-center justify-center align-middle rounded-full font-semibold select-none text-neutral-100 ${initialColor(
         name,
       )} ${avatarSizes[size]} ${className}`}
     >
-      <span className="leading-none tracking-normal uppercase flex items-center justify-center">
-        {initials}
-      </span>
+      <svg viewBox="0 0 100 100" className="size-full">
+        <text
+          x="50%"
+          y="50%"
+          textAnchor="middle"
+          dominantBaseline="alphabetic"
+          dy="0.35em"
+          fill="currentColor"
+          className="uppercase font-semibold"
+          style={{ fontSize: "48px" }}
+        >
+          {initials}
+        </text>
+      </svg>
     </span>
   );
 }

@@ -83,7 +83,7 @@ export default function ProjectHeader({
                 }
                 aria-pressed={project.is_favorite}
                 onClick={onToggleFavorite}
-                className={`rounded-md p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
+                className={`rounded-lg p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
                   project.is_favorite ? "text-yellow-400" : "text-neutral-400"
                 }`}
               >

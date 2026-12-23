@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { createElement, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { TaskRowModel } from "../types";
@@ -31,7 +31,6 @@ export default function TaskNameCell({
     childCount,
     descendantCount,
   } = row;
-  const StateIcon = getIcon(task.state_tema?.icono);
   const taskDescription = task.description?.trim() ?? "";
 
   useLayoutEffect(() => {
@@ -54,7 +53,7 @@ export default function TaskNameCell({
   }
 
   return (
-    <td className="h-10 pr-3">
+    <td className="h-9 pr-3">
       <div
         className="flex h-full min-w-0 items-center gap-1.5"
         style={{ paddingInlineStart: `${Math.min(depth, 8) * 20}px` }}
@@ -79,13 +78,16 @@ export default function TaskNameCell({
           style={{ color: themeColor(task.state_tema?.color) }}
           className="shrink-0"
         >
-          <StateIcon className="size-4" fill />
+          {createElement(getIcon(task.state_tema?.icono), {
+            className: "size-4",
+            fill: true,
+          })}
         </span>
 
         <div className="flex min-w-0 items-center gap-1">
           <button
             type="button"
-            className="min-w-0 truncate text-left font-medium text-sm text-neutral-700 dark:text-neutral-100"
+            className="min-w-0 truncate text-left font-medium text-sm text-neutral-700 dark:text-neutral-100 group-hover:text-(--accent-btn)"
             onClick={onOpen}
           >
             {task.name}
@@ -95,7 +97,7 @@ export default function TaskNameCell({
               <button
                 ref={trigger}
                 type="button"
-                className="inline-flex size-5 shrink-0 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                className="inline-flex size-5 shrink-0 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
                 onClick={() => setDescriptionOpen((prev) => !prev)}
                 onMouseLeave={closeOnMouseLeave}
               >

@@ -1,5 +1,5 @@
-﻿import type { IconProps } from "../types";
-function SearchIcon({ className, fill = false }: IconProps) {
+import type { IconProps } from "../types";
+function SearchIcon({ className }: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -13,9 +13,8 @@ function SearchIcon({ className, fill = false }: IconProps) {
       strokeLinejoin="round"
       className={className}
     >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
-      <path d="M21 21l-6 -6" />
+      <path d="m21 21-4.34-4.34" />
+      <circle cx="11" cy="11" r="8" />
     </svg>
   );
 }

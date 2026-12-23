@@ -16,12 +16,15 @@ export default function MyTasksToggle({
     <button
       type="button"
       onClick={onToggle}
-      aria-pressed={active}
       aria-label={active ? "Ver todas las tareas" : "Ver solo mis tareas"}
       title={active ? "Ver todas las tareas" : "Ver solo mis tareas"}
-      className="inline-flex cursor-pointer items-center justify-center rounded-full"
+      className={`inline-flex cursor-pointer items-center justify-center rounded-full border p-px ${
+        active
+          ? "border-neutral-300 dark:border-neutral-700"
+          : "border-transparent"
+      }`}
     >
-      <Avatar name={user.name} size="sm" className="rounded-full" />
+      <Avatar name={user.name.slice(0, 1)} size="xs" className="rounded-full" />
     </button>
   );
 }

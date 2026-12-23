@@ -63,7 +63,7 @@ export default function TaskSubtasksList({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate({ projectId, taskId: item.id })}
-                className="flex w-full items-center justify-between gap-4 rounded-md py-2 pl-4 pr-2 text-left text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
+                className="flex w-full items-center justify-between gap-4 rounded-lg py-2 pl-4 pr-2 text-left text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
               >
                 <span className="flex min-w-0 flex-1 items-center gap-2.5">
                   <span
@@ -108,7 +108,7 @@ export default function TaskSubtasksList({
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="flex items-center gap-2 rounded-md py-1.5 pl-4 pr-2 text-xs text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                className="flex items-center gap-2 rounded-lg py-1.5 pl-4 pr-2 text-xs text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
               >
                 <PlusIcon className="size-3.5" />
                 <span>Añadir subtarea</span>

@@ -25,7 +25,7 @@ export default function PriorityPopup({
         type="button"
         disabled={!task.permissions.edit}
         onClick={() => setOpen(!open)}
-        className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-neutral-200 px-2 py-1 text-xs hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 dark:border-neutral-800 dark:hover:bg-neutral-800"
+        className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-2 py-1 text-xs hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 dark:border-neutral-800 dark:hover:bg-neutral-800"
       >
         <FlagIcon
           className={`size-4 shrink-0 ${getPriority(task.priority).textClass}`}
@@ -54,4 +54,3 @@ export default function PriorityPopup({
     </>
   );
 }
-

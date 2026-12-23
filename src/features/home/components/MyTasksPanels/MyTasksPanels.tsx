@@ -98,7 +98,7 @@ function TaskList({
               <li key={task.id}>
                 <Link
                   to={`${projectPath(task.projectId)}?tarea=${task.id}`}
-                  className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
+                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
                 >
                   {showPriority ? (
                     <span className="shrink-0">

@@ -1,5 +1,6 @@
-﻿import type { IconProps } from "../types";
-function EditIcon({ className, fill = false }: IconProps) {
+import type { IconProps } from "../types";
+
+function EditIcon({ className }: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -7,16 +8,21 @@ function EditIcon({ className, fill = false }: IconProps) {
       height="24"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       className={className}
     >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
-      <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415" />
-      <path d="M16 5l3 3" />
+      <g
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        fill="none"
+      >
+        <path d="m7.992 16l.724-2.896a3.96 3.96 0 0 1 1.042-1.84l6.66-6.659l.99-.99a2.1 2.1 0 0 1 2.97 2.97l-.99.99l-6.66 6.66a3.96 3.96 0 0 1-1.84 1.041z" />
+
+        <path
+          strokeLinecap="round"
+          d="M18.992 13.5c0 3.288 0 4.931-.908 6.038a4 4 0 0 1-.554.554C16.423 21 14.78 21 11.492 21h-.5c-3.771 0-5.657 0-6.828-1.172S2.992 16.771 2.992 13v-.5c0-3.287 0-4.931.908-6.038a4 4 0 0 1 .555-.554C5.56 5 7.205 5 10.492 5"
+        />
+      </g>
     </svg>
   );
 }

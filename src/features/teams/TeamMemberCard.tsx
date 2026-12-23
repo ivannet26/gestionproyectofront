@@ -26,13 +26,13 @@ export default function TeamMemberCard({
           className={`relative flex aspect-square w-full items-center justify-center rounded-xl ${initialColor(member.worker_name)} text-neutral-100`}
         >
           <span className="text-4xl ">{avatarFor(member.worker_name)}</span>
-          <div className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
+          <div className="absolute right-2 top-2 flex items-center gap-1 rounded-lg bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
             <button
               type="button"
               disabled={!canManage || busy}
               onClick={() => onRemove(member.id)}
               title={canManage ? "Quitar integrante" : "Solo administradores"}
-              className="inline-flex items-center justify-center rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="inline-flex items-center justify-center rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <TrashIcon className="size-4" />
             </button>

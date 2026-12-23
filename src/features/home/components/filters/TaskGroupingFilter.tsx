@@ -37,8 +37,6 @@ export default function TaskGroupingFilter({
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-haspopup="menu"
-        aria-expanded={open}
         className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200
         bg-indigo-50 px-2.5 py-1 text-xs text-indigo-600 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900"
       >
@@ -46,21 +44,16 @@ export default function TaskGroupingFilter({
         <span>{selected.label}</span>
       </button>
       {open && (
-        <div
-          role="menu"
-          className="absolute left-0 top-full z-20 mt-1 w-52 rounded-xl border border-neutral-200 bg-white p-1.5 dark:border-neutral-800 dark:bg-neutral-900"
-        >
+        <div className="popup absolute left-0 top-full z-20 mt-1 w-52 p-1.5">
           {options.map((option) => (
             <button
               key={option.value}
               type="button"
-              role="menuitemradio"
-              aria-checked={option.value === preferences.mode}
               onClick={() => {
                 onChange({ ...preferences, mode: option.value });
                 setOpen(false);
               }}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1 text-left text-xs text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-left text-xs text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <span>{option.label}</span>
               {option.value === preferences.mode && (
@@ -75,15 +68,13 @@ export default function TaskGroupingFilter({
             <button
               key={order}
               type="button"
-              role="menuitemradio"
-              aria-checked={order === preferences.order}
               onClick={() =>
                 onChange({
                   ...preferences,
                   order,
                 })
               }
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1 text-left text-xs text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-left text-xs text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <span>{order === "asc" ? "Ascendente" : "Descendente"}</span>
               {order === preferences.order && (

@@ -32,9 +32,9 @@ export default function HomeNav({ items, pathname }: HomeNavProps) {
       <div className="mb-1 flex flex-col gap-1">
         <button
           type="button"
-          disabled={!activeProject}
+          disabled={!activeProject?.permissions.create_tasks}
           onClick={() => actions.setTaskOpen(true)}
-          className="badge w-full disabled:opacity-50"
+          className="badge w-full disabled:cursor-not-allowed"
         >
           <EditIcon className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate text-left">Nueva tarea</span>
@@ -53,7 +53,7 @@ export default function HomeNav({ items, pathname }: HomeNavProps) {
             <button
               type="button"
               onClick={() => setAreaModal({ mode: "create" })}
-              className="nav-action hidden group-hover:block shrink-0 rounded-md p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+              className="nav-action hidden group-hover:block shrink-0 rounded-lg p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700"
             >
               <PlusIcon className="size-3.5" />
             </button>

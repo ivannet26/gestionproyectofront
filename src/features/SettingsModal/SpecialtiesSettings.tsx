@@ -26,7 +26,7 @@ export default function SpecialtiesSettings({
             {settings.specialties.map((item) => (
               <li
                 key={item.id}
-                className="inline-flex items-center gap-1.5 rounded-md bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
               >
                 <span>
                   {item.name} ·{" "}

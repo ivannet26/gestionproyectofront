@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import PlusIcon from "../../shared/icons/actions/PlusIcon";
@@ -8,15 +8,11 @@ import WorkerForm from "./WorkerForm/WorkerForm";
 import TeamForm from "../organization/teams/TeamForm/TeamForm";
 import type { TeamFormState } from "../organization/teams/TeamForm/useTeamForm";
 import TeamMembersModal from "../organization/teams/TeamMembersModal";
+import InvitationModal from "../organization/accounts/InvitationModal/InvitationModal";
 import { useAuth } from "../../hooks/useAuth";
 import { usePeople } from "./usePeople";
 import TeamsList from "./TeamsList";
 import WorkersList from "./WorkersList";
-
-const InvitationModal = lazy(
-  () =>
-    import("../organization/accounts/InvitationModal/InvitationModal"),
-);
 
 const emptyTeam: TeamFormState = { area: "", name: "", active: false };
 
@@ -147,16 +143,14 @@ export default function TeamsPage({
       )}
 
       {invitingWorker && (
-        <Suspense fallback={null}>
-          <InvitationModal
-            areas={people.areas}
-            onClose={() => setInvitingWorker(false)}
-            onUpdate={() => {
-              void queryClient.invalidateQueries({ queryKey: ["workers"] });
-              void queryClient.invalidateQueries({ queryKey: ["accounts"] });
-            }}
-          />
-        </Suspense>
+        <InvitationModal
+          areas={people.areas}
+          onClose={() => setInvitingWorker(false)}
+          onUpdate={() => {
+            void queryClient.invalidateQueries({ queryKey: ["workers"] });
+            void queryClient.invalidateQueries({ queryKey: ["accounts"] });
+          }}
+        />
       )}
     </main>
   );

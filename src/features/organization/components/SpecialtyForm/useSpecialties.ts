@@ -11,7 +11,7 @@ import type {
   SpecialtyWriteData,
 } from "../../../../core/interfaces/organization.interface";
 import { useToast } from "../../../../hooks/useToast";
-import { errorText } from "../../../../core/api/httpClient";
+import { ApiError, errorText } from "../../../../core/api/httpClient";
 
 export type SpecialtyModalState =
   | { mode: "create" }
@@ -92,7 +92,10 @@ export const useSpecialties = () => {
     } catch (error) {
       addToast({
         icon: "error",
-        title: "Error al guardar",
+        title:
+          error instanceof ApiError && error.title
+            ? error.title
+            : "Error al guardar",
         message: errorText(error),
       });
     } finally {

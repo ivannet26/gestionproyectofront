@@ -40,7 +40,7 @@ export function useTaskMutations({
       setBusy(true);
       setError("");
       try {
-        if (!("state_code" in data)) {
+        if (!("state_code" in data) && !("estado_id" in data)) {
           throw new Error("Acción no disponible.");
         }
         const saved: Task = await apiCreateTask(
@@ -122,10 +122,10 @@ export function useTaskMutations({
         onTaskSaved(updated);
         return updated;
       } catch (err: unknown) {
-        const failure = err as { status?: number; payload?: { code?: string } };
+        const failure = err as { status?: number; code?: string; payload?: { code?: string } };
         if (
           failure?.status === 409 &&
-          failure?.payload?.code === "calendar_revision_conflict"
+          (failure?.code ?? failure?.payload?.code) === "calendar_revision_conflict"
         ) {
           try {
             const fresh = await apiGetTaskDetail({

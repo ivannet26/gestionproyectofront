@@ -17,7 +17,7 @@ type CalendarBase = Pick<
 
 export function calendarProblem(failure: unknown): CalendarProblem | null {
   if (!(failure instanceof ApiError)) return null;
-  const code = failure.payload?.code;
+  const code = failure.code ?? failure.payload?.code;
   if (failure.status === 409 && code === "calendar_revision_conflict")
     return "revision";
   if (failure.status === 409 && code === "calendar_intent_reused") return "key";

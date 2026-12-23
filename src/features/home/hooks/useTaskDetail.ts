@@ -213,9 +213,9 @@ export function useTaskDetail(
     setBusy(true);
     try {
       const saved =
-        "state_code" in data
-          ? sync.confirm(await changeTaskState(projectId, task.id, data))
-          : await sync.patch(task.id, data);
+        "state_code" in data || "estado_id" in data
+          ? sync.confirm(await changeTaskState(projectId, task.id, data as TaskStatePayload))
+          : await sync.patch(task.id, data as TaskPatchPayload);
       await accept(saved, true);
     } finally {
       pending.current = false;

@@ -43,17 +43,14 @@ export default function SidebarCreateMenu({
         ref={triggerRef}
         type="button"
         onClick={toggle}
-        className="rounded-full bg-neutral-200 p-1.5 text-neutral-800 hover:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+        className="rounded-full bg-neutral-200 p-1 text-neutral-800 hover:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
       >
         <PlusIcon className="size-4.5 shrink-0" />
       </button>
 
       {open &&
         createPortal(
-          <div
-            ref={menuRef}
-            className="popup fixed w-72"
-          >
+          <div ref={menuRef} className="popup fixed w-72">
             <div className="relative mb-2">
               <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
                 <SearchIcon className="size-3.5 text-neutral-400 dark:text-neutral-500" />
@@ -75,36 +72,38 @@ export default function SidebarCreateMenu({
                 </span>
               )}
 
-              {items.map(({ id, label, Icon, disabled, onSelect, shortcut }) => {
-                const cleanLabel = label.replace(/^crear\s+/i, "");
-                const displayLabel =
-                  cleanLabel.charAt(0).toUpperCase() + cleanLabel.slice(1);
+              {items.map(
+                ({ id, label, Icon, disabled, onSelect, shortcut }) => {
+                  const cleanLabel = label.replace(/^crear\s+/i, "");
+                  const displayLabel =
+                    cleanLabel.charAt(0).toUpperCase() + cleanLabel.slice(1);
 
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => {
-                      close();
-                      onSelect();
-                    }}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm text-neutral-700 hover:bg-neutral-100 
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        close();
+                        onSelect();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm text-neutral-700 hover:bg-neutral-100 
                     disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800"
-                  >
-                    <Icon
-                      className="size-4 shrink-0 text-neutral-500 dark:text-neutral-400"
-                      fill={false}
-                    />
-                    <span className="min-w-0 flex-1">{displayLabel}</span>
-                    {shortcut && (
-                      <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
-                        {shortcut}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                    >
+                      <Icon
+                        className="size-4 shrink-0 text-neutral-500 dark:text-neutral-400"
+                        fill={false}
+                      />
+                      <span className="min-w-0 flex-1">{displayLabel}</span>
+                      {shortcut && (
+                        <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
+                          {shortcut}
+                        </span>
+                      )}
+                    </button>
+                  );
+                },
+              )}
 
               {items.length === 0 && (
                 <p className="px-2.5 py-3 text-center text-xs text-neutral-500 dark:text-neutral-400">
@@ -165,5 +164,3 @@ export default function SidebarCreateMenu({
     </>
   );
 }
-
-

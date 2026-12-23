@@ -31,7 +31,25 @@ export interface ProjectAreaGroup extends ProjectArea {
   projects: ProjectSummary[];
 }
 
-export type StateCategory = "not_started" | "active" | "done" | "closed";
+export type StateCategory =
+  | "not_started"
+  | "active"
+  | "done"
+  | "closed"
+  | CategoriaEstado;
+
+export type CategoriaEstado = "NO_INICIADO" | "ACTIVO" | "CERRADO";
+
+export interface ProyectoEstado {
+  id: number;
+  proyecto_id: number;
+  nombre: string;
+  categoria: CategoriaEstado;
+  color: string;
+  icono: string;
+  orden: number;
+  task_count?: number;
+}
 
 export type Tema = {
   id: number;

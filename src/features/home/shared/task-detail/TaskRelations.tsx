@@ -23,7 +23,7 @@ const labels: Record<RelationKind, string> = {
   custom: "Nueva relación personalizada",
 };
 const button =
-  "rounded-md px-3 py-2 text-left text-xs text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800";
+  "rounded-lg px-3 py-2 text-left text-xs text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800";
 
 function RelationPicker({
   target,
@@ -254,7 +254,11 @@ function RelationChooser({
         <button
           type="button"
           key={mode}
-          disabled={mode === "custom" ? !task.permissions.relations : !task.permissions.dependencies}
+          disabled={
+            mode === "custom"
+              ? !task.permissions.relations
+              : !task.permissions.dependencies
+          }
           className={`${button} disabled:cursor-default disabled:opacity-50`}
           onClick={() => setKind(mode)}
         >
@@ -302,7 +306,7 @@ export default function TaskRelations({
         value=""
         disabled={!task.permissions.relations && !task.permissions.dependencies}
         content={
-          <span className="flex min-w-0 max-w-full! items-center gap-2 rounded-md bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-100">
+          <span className="flex min-w-0 max-w-full! items-center gap-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-100">
             <RelationIcon className="size-4" />
             <span className="truncate">
               Relacionar elementos o añadir dependencias
@@ -344,11 +348,7 @@ export default function TaskRelations({
       {(error || mutation.error) && (
         <p className="text-xs text-red-700 dark:text-red-400">
           {error || mutation.error}{" "}
-          <button
-            type="button"
-            className="underline"
-            onClick={retry}
-          >
+          <button type="button" className="underline" onClick={retry}>
             Reintentar
           </button>
         </p>
@@ -368,7 +368,7 @@ export default function TaskRelations({
             </span>
             <button
               type="button"
-              className="min-w-0 flex-1 break-words rounded-md px-1 py-1 text-left text-neutral-700 dark:text-neutral-100"
+              className="min-w-0 flex-1 break-words rounded-lg px-1 py-1 text-left text-neutral-700 dark:text-neutral-100"
               onClick={() =>
                 onNavigate({
                   projectId: target.projectId,
@@ -388,7 +388,9 @@ export default function TaskRelations({
                 onConvert={mutation.convert}
               />
             )}
-            {(relation.kind === "custom" ? task.permissions.relations : task.permissions.dependencies) &&
+            {(relation.kind === "custom"
+              ? task.permissions.relations
+              : task.permissions.dependencies) &&
               (removing === relation.id ? (
                 <>
                   <button

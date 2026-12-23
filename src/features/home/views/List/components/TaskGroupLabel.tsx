@@ -48,7 +48,7 @@ export default function TaskGroupLabel({
             key={token.id}
             className={
               mode === "labels"
-                ? "max-w-48 truncate rounded-md px-2 py-0.5 text-xs text-neutral-700 dark:text-neutral-100"
+                ? "max-w-48 truncate rounded-lg px-2 py-0.5 text-xs text-neutral-700 dark:text-neutral-100"
                 : "max-w-56 truncate text-xs text-neutral-700 dark:text-neutral-100"
             }
           >

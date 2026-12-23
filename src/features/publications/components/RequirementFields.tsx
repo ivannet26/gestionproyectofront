@@ -29,7 +29,7 @@ export default function RequirementFields({
   canAdd,
 }: RequirementFieldsProps) {
   return (
-    <fieldset className="col-span-2 grid gap-2 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
+    <fieldset className="col-span-2 grid gap-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
       <legend className="text-xs text-neutral-600 dark:text-neutral-400">
         Requisitos
       </legend>
@@ -69,7 +69,7 @@ export default function RequirementFields({
             type="button"
             onClick={() => onRemove(index)}
             aria-label="Quitar requisito"
-            className="rounded-md p-1.5 text-neutral-700 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            className="rounded-lg p-1 text-neutral-700 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800"
           >
             <TrashIcon className="size-4" />
           </button>

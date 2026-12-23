@@ -53,7 +53,7 @@ export default function AppearanceSettings({
                       : "border-neutral-200 bg-white hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700"
                   }`}
                 >
-                  <Icon className="aspect-video w-full rounded-md" />
+                  <Icon className="aspect-video w-full rounded-lg" />
                   <span className="text-xs font-medium text-neutral-700 dark:text-neutral-200">
                     {option.label}
                   </span>

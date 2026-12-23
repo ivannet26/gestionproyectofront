@@ -21,7 +21,7 @@ function Filter({
     <div className="flex min-w-0 flex-col gap-1 text-xs font-medium text-neutral-600 dark:text-neutral-400">
       <label htmlFor={id}>{label}</label>
       <select
-        className="w-full min-w-0 rounded-md border border-neutral-200 bg-white px-2 py-1.5 text-sm text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+        className="w-full min-w-0 rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-sm text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
         id={id}
         value={value ?? ""}
         onChange={(e) => change(e.target.value)}
@@ -40,14 +40,21 @@ function Filter({
   );
 }
 
-export default function DashboardFilters({ model }: { model: ReturnType<typeof useDashboard> }) {
+export default function DashboardFilters({
+  model,
+}: {
+  model: ReturnType<typeof useDashboard>;
+}) {
   const { filters, days, change, areas, projects, workers } = model;
   return (
     <div className="grid grid-cols-2 gap-2 @xl:grid-cols-4 @3xl:max-w-4xl">
       <Filter
         label="Periodo de actividad"
         value={days}
-        options={[7, 30, 90, 365].map((id) => ({ id, name: `Últimos ${id} días` }))}
+        options={[7, 30, 90, 365].map((id) => ({
+          id,
+          name: `Últimos ${id} días`,
+        }))}
         change={(v) => change("dias", v)}
       />
       <Filter

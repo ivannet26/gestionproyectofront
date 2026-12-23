@@ -14,6 +14,8 @@ export type {
   ProjectAreaGroup,
   ProjectCatalogs,
   ProjectTaskState,
+  ProyectoEstado,
+  CategoriaEstado,
   StateCategory,
   TaskStatusTemplate,
 } from "../../core/interfaces/project.interface";

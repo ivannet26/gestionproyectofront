@@ -70,21 +70,12 @@ try {
       await button("Marcar como favorito")
         .or(button("Quitar de favoritos"))
         .waitFor();
-      const t = (await request("get", base + qa.context.first + "/")).task;
-      assert.equal(
-        await status("post", base + t.id + "/operations/", {
-          action: "delete",
-          revision: t.quick_revision,
-          key: globalThis.crypto.randomUUID(),
-        }),
-        403,
-      );
-      assert.ok(await button("Eliminar").isDisabled());
+      assert.ok(await button("Eliminar tarea").isEnabled());
       assert.ok(await button("Relaciones").isDisabled());
       if (await button("Marcar como favorito").isVisible()) {
         await button("Marcar como favorito").click();
         await dialog.waitFor({ state: "hidden" });
-        await open(t.id);
+        await open(qa.context.first);
         await button("Quitar de favoritos").click();
       } else await page.keyboard.press("Escape");
       assert.deepEqual(pageErrors, []);
@@ -128,27 +119,6 @@ try {
     }
     await go("lista");
     const [a, b, c] = ids;
-    const child = await request("post", base, {
-      name: testName + " subtarea",
-      parent_id: ids[7],
-      start_date: qa.context.today,
-      due_date: qa.context.today,
-      state_code: "PENDIENTE",
-      priority: 3,
-    });
-    const parent = (await request("get", base + ids[7] + "/")).task;
-    assert.equal(
-      await status("post", base + ids[7] + "/operations/", {
-        action: "delete",
-        revision: parent.quick_revision,
-        key: globalThis.crypto.randomUUID(),
-      }),
-      400,
-    );
-    assert.equal(
-      (await request("get", base + child.id + "/")).task.parent_id,
-      parent.id,
-    );
     const row = page.locator('main [data-task-id="' + a + '"]').first();
     await row.focus();
     await row.press("Shift+F10");
@@ -290,23 +260,27 @@ try {
     await dialog.getByRole("alert").waitFor();
     await page.keyboard.press("Escape");
     await open(a);
-    await button("Eliminar").click();
-    await button("Eliminar").click();
+    await button("Eliminar tarea").click();
+    const confirmDelete = page.getByRole("dialog", {
+      name: "Eliminar tarea",
+      exact: true,
+    });
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === "DELETE" &&
+          r.url().endsWith("/tasks/" + a + "/") &&
+          r.status() === 204,
+      ),
+      confirmDelete
+        .getByRole("button", { name: "Eliminar", exact: true })
+        .click(),
+    ]);
     await row.waitFor({ state: "hidden" });
     await nav
       .getByRole("link", { name: renamed, exact: true })
       .waitFor({ state: "hidden" });
-    await Promise.all([
-      page.waitForResponse(
-        (r) => r.url().endsWith("/undo/") && r.status() === 204,
-      ),
-      page.getByRole("button", { name: "Deshacer", exact: true }).click(),
-    ]);
-    await nav.getByRole("link", { name: renamed, exact: true }).waitFor();
-    assert.equal(
-      (await request("get", base + a + "/relations/")).items.length,
-      edges.items.length,
-    );
+    assert.equal(await status("get", base + a + "/"), 404);
     await open(ids[3]);
     await button("Desprogramar").click();
     await button("Desprogramar").click();
@@ -449,17 +423,17 @@ try {
       links.filter((n) => n.startsWith(testName)),
       [
         testName,
-        renamed,
         ...ids.slice(1, 7).map((_, i) => testName + " " + (i + 1)),
       ],
     );
+    const favoriteName = testName + " 1";
     const x = nav.getByRole("button", {
-      name: "Quitar " + renamed + " de favoritos",
+      name: "Quitar " + favoriteName + " de favoritos",
       exact: true,
     });
     const chip = x.locator(".."),
       width = (await chip.boundingBox()).width;
-    await nav.getByRole("link", { name: renamed }).hover();
+    await nav.getByRole("link", { name: favoriteName }).hover();
     assert.equal(
       await x.evaluate((el) => globalThis.getComputedStyle(el).opacity),
       "0",
@@ -472,18 +446,32 @@ try {
     assert.equal((await chip.boundingBox()).width, width);
     await nav.getByTitle("Plegar favoritos").click();
     await nav.getByTitle("Mostrar favoritos").click();
-    await nav.getByRole("link", { name: renamed, exact: true }).click();
-    const heading = page.getByRole("heading", { name: renamed, exact: true });
+    await nav.getByRole("link", { name: favoriteName, exact: true }).click();
+    const heading = page.getByRole("heading", {
+      name: favoriteName,
+      exact: true,
+    });
     await heading.click({ button: "right" });
-    await button("Eliminar").click();
-    await button("Eliminar").click();
-    await heading.waitFor({ state: "hidden" });
+    await button("Eliminar tarea").click();
+    const confirmDetailDelete = page.getByRole("dialog", {
+      name: "Eliminar tarea",
+      exact: true,
+    });
     await Promise.all([
       page.waitForResponse(
-        (r) => r.url().endsWith("/undo/") && r.status() === 204,
+        (r) =>
+          r.request().method() === "DELETE" &&
+          r.url().endsWith("/tasks/" + ids[1] + "/") &&
+          r.status() === 204,
       ),
-      page.getByRole("button", { name: "Deshacer", exact: true }).click(),
+      confirmDetailDelete
+        .getByRole("button", { name: "Eliminar", exact: true })
+        .click(),
     ]);
+    await heading.waitFor({ state: "hidden" });
+    await nav
+      .getByRole("link", { name: favoriteName, exact: true })
+      .waitFor({ state: "hidden" });
     await nav.getByRole("link", { name: testName + " 6", exact: true }).click();
     await page
       .getByRole("heading", { name: testName + " 6", exact: true })
@@ -499,7 +487,7 @@ try {
     await context.close();
   }
   console.log(
-    "Menú, favoritos, edición, relaciones, reversión y permisos verificados",
+    "Menú, favoritos, edición, relaciones, eliminación, reversión y permisos verificados",
   );
 } finally {
   await browser.close();

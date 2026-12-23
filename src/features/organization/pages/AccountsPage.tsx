@@ -193,7 +193,7 @@ export default function AccountsPage() {
                   : "Solo disponible para cuentas pendientes de activación"
               }
               onClick={() => resendInvitation(account.id)}
-              className="rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
+              className="rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               {resendingId === account.id ? (
                 <HourglassIcon className="size-4" />
@@ -206,17 +206,13 @@ export default function AccountsPage() {
               disabled={busy || !canUnlock}
               aria-busy={unlockingId === account.id ? "true" : undefined}
               aria-label={
-                canUnlock
-                  ? "Desbloquear acceso"
-                  : "La cuenta no está bloqueada"
+                canUnlock ? "Desbloquear acceso" : "La cuenta no está bloqueada"
               }
               title={
-                canUnlock
-                  ? "Desbloquear acceso"
-                  : "La cuenta no está bloqueada"
+                canUnlock ? "Desbloquear acceso" : "La cuenta no está bloqueada"
               }
               onClick={() => unlockAccount(account.id)}
-              className="rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
+              className="rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               {unlockingId === account.id ? (
                 <HourglassIcon className="size-4" />
@@ -232,7 +228,7 @@ export default function AccountsPage() {
 
   return (
     <main
-      className="min-h-full text-neutral-700 dark:text-neutral-100"
+      className="h-full min-w-0 overflow-y-auto text-neutral-700 dark:text-neutral-100"
       id="main-content"
     >
       <SectionHeader

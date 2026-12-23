@@ -112,11 +112,11 @@ export function useTaskDetail(
     pending.current = true;
     try {
       const saved =
-        "state_code" in payload
+        "state_code" in payload || "estado_id" in payload
           ? sync.confirm(
-              await changeTaskState(target.projectId, task.id, payload),
+              await changeTaskState(target.projectId, task.id, payload as TaskStatePayload),
             )
-          : await sync.patch(task.id, payload);
+          : await sync.patch(task.id, payload as TaskPatchPayload);
       if (task.id === target.taskId) accept(saved);
       else if (sync.isCurrent()) onUpdated?.(sync.current(saved));
       return saved;
@@ -216,15 +216,15 @@ export function useTaskDetail(
     relationsChanged,
     onSubtaskCreated,
     acceptTask: accept,
-    patchTask: async (patch: TaskPatchPayload) => {
+    patchTask: async (patch: TaskPatchPayload | TaskStatePayload) => {
       if (!task) throw new Error("Consulta la tarea antes de editar.");
-      await mutation.mutateAsync({ task, payload: patch });
+      await mutation.mutateAsync({ task, payload: patch as TaskPatchPayload });
     },
-    onPatch: async (item: Task, patch: TaskPatchPayload) => {
-      await mutation.mutateAsync({ task: item, payload: patch });
+    onPatch: async (item: Task, patch: TaskPatchPayload | TaskStatePayload) => {
+      await mutation.mutateAsync({ task: item, payload: patch as TaskPatchPayload });
     },
     onState: async (item: Task, state: TaskStatePayload) => {
-      await mutation.mutateAsync({ task: item, payload: state });
+      await mutation.mutateAsync({ task: item, payload: state as unknown as TaskPatchPayload });
     },
   };
 }

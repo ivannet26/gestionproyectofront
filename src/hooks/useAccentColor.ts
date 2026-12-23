@@ -15,7 +15,9 @@ if (typeof window !== "undefined") {
   try {
     const stored = localStorage.getItem(STORAGE_KEY) ?? DEFAULT_ACCENT;
     applyAccent(stored);
-  } catch {}
+  } catch {
+    applyAccent(DEFAULT_ACCENT);
+  }
 }
 
 export function useAccentColor() {
@@ -25,7 +27,9 @@ export function useAccentColor() {
       if (stored && ACCENT_OPTIONS.some((c) => c.id === stored)) {
         return stored;
       }
-    } catch {}
+    } catch {
+      return DEFAULT_ACCENT;
+    }
     return DEFAULT_ACCENT;
   });
 
@@ -36,7 +40,9 @@ export function useAccentColor() {
   const setAccent = useCallback((id: string) => {
     try {
       localStorage.setItem(STORAGE_KEY, id);
-    } catch {}
+    } catch {
+      void 0;
+    }
     setAccentState(id);
     applyAccent(id);
   }, []);

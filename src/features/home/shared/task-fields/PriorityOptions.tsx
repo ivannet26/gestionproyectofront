@@ -21,7 +21,7 @@ export default function PriorityOptions({
             key={String(item.code)}
             type="button"
             onClick={() => onChange(item.code)}
-            className={`flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${isSelected ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
+            className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${isSelected ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
           >
             <FlagIcon
               className={`size-4 shrink-0 ${getPriority(item.code).textClass}`}

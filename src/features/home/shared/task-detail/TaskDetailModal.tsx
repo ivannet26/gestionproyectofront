@@ -123,7 +123,7 @@ export default function TaskDetailModal({ model }: { model: TaskDetailModel }) {
                 }
                 onBlur={handleDescriptionBlur}
                 placeholder="Añadir una descripción…"
-                className="w-full resize-none rounded-md border border-neutral-200 bg-transparent p-2.5 text-xs text-neutral-800 placeholder-neutral-400 outline-none focus:border-neutral-400 dark:border-neutral-800 dark:text-neutral-200 dark:placeholder-neutral-500"
+                className="w-full resize-none rounded-lg border border-neutral-200 bg-transparent p-2.5 text-xs text-neutral-800 placeholder-neutral-400 outline-none focus:border-neutral-400 dark:border-neutral-800 dark:text-neutral-200 dark:placeholder-neutral-500"
               />
 
               <TaskSubtasksList

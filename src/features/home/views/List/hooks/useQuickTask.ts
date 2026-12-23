@@ -87,9 +87,12 @@ export function useQuickTask(
     setErrors({});
     setError("");
     try {
+      const numericId = Number(state.code);
       const saved = await createTask(project.id, {
         name: name.trim(),
-        state_code: state.code,
+        ...(Number.isFinite(numericId) && numericId > 0
+          ? { estado_id: numericId }
+          : { state_code: state.code }),
         parent_id: parent?.id ?? null,
         reason: "",
         priority,

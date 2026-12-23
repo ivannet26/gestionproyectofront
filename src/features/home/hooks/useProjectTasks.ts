@@ -2,7 +2,7 @@ import { projectTaskQuery } from "./projectTaskQuery";
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Task } from "../../../core/interfaces/task.interface";
-import { errorText } from "../../../core/api/httpClient";
+import { ApiError, errorText } from "../../../core/api/httpClient";
 import { useToast } from "../../../hooks/useToast";
 import { reconcileTasks } from "../utils/taskCollection";
 import { refreshAfterTaskCreation } from "../utils/projectQueries";
@@ -19,7 +19,10 @@ export function useProjectTasks(projectId: number) {
     projectTaskQuery(projectId, queryClient, (error) => {
       addToast({
         icon: "error",
-        title: "Error al cargar tareas",
+        title:
+          error instanceof ApiError && error.title
+            ? error.title
+            : "Error al cargar tareas",
         message: errorText(error),
       });
     }),

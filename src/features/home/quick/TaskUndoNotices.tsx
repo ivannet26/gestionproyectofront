@@ -29,7 +29,7 @@ export default function TaskUndoNotices({
       {notices.map((n) => (
         <div
           key={n.key}
-          className="relative flex items-center gap-3 rounded-md border border-neutral-300 bg-white py-2 pl-3 pr-8 text-xs dark:border-neutral-600 dark:bg-neutral-900"
+          className="relative flex items-center gap-3 rounded-lg border border-neutral-300 bg-white py-2 pl-3 pr-8 text-xs dark:border-neutral-600 dark:bg-neutral-900"
         >
           {n.label}
           <button

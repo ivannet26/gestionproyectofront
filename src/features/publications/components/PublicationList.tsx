@@ -19,7 +19,12 @@ export default function PublicationList({
   onApply,
 }: PublicationListProps) {
   if (publications.length === 0) {
-    return <EmptyState icon={ProjectsIcon} message="No hay publicaciones disponibles." />;
+    return (
+      <EmptyState
+        icon={ProjectsIcon}
+        title="No hay publicaciones disponibles"
+      />
+    );
   }
 
   return (
@@ -45,7 +50,7 @@ export default function PublicationList({
               {publication.requirements.map((requirement) => (
                 <span
                   key={requirement.specialty_id}
-                  className="rounded-md bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                  className="rounded-lg bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
                 >
                   {requirement.specialty_name}
                 </span>

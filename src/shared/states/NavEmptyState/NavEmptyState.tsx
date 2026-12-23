@@ -56,7 +56,7 @@ export default function NavEmptyState({
 
       <div className="relative z-10 flex flex-col items-center justify-center">
         <div
-          className="flex size-7 items-center justify-center rounded-md"
+          className="flex size-7 items-center justify-center rounded-lg"
           style={{ backgroundColor: color }}
         >
           <Icon className="size-4 text-neutral-800" fill={true} />

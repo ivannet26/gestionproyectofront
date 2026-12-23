@@ -33,7 +33,7 @@ export default function PasswordPage({ mode }: PasswordPageProps) {
     >
       <form className="grid gap-4" onSubmit={submit}>
         {details && (
-          <div className="flex items-start gap-2 rounded-md border border-neutral-200 bg-neutral-100 px-3 py-2 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+          <div className="flex items-start gap-2 rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
             <UserIcon className="mt-0.5 size-4 shrink-0" />
             <span className="grid gap-0.5">
               <span className="font-medium text-neutral-800 dark:text-neutral-100">
@@ -49,6 +49,7 @@ export default function PasswordPage({ mode }: PasswordPageProps) {
             type="password"
             autoComplete="new-password"
             maxLength={1024}
+            inputSize="base"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
@@ -61,6 +62,7 @@ export default function PasswordPage({ mode }: PasswordPageProps) {
           <Input
             type="password"
             autoComplete="new-password"
+            inputSize="base"
             maxLength={1024}
             value={confirmation}
             onChange={(event) => setConfirmation(event.target.value)}
@@ -69,6 +71,7 @@ export default function PasswordPage({ mode }: PasswordPageProps) {
         <Button
           type="submit"
           disabled={busy}
+          size="base"
           className="w-full px-3 py-1.5 text-sm font-medium"
         >
           {busy ? "Guardando…" : "Guardar contraseña"}
@@ -76,7 +79,7 @@ export default function PasswordPage({ mode }: PasswordPageProps) {
       </form>
       <Link
         className="w-fit cursor-pointer text-xs text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
-        to="/"
+        to="/login"
       >
         Volver al acceso
       </Link>

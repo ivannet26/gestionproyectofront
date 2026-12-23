@@ -1,4 +1,4 @@
-﻿import type { ButtonHTMLAttributes, ComponentType, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentType, ReactNode } from "react";
 import type { IconProps } from "../../../../shared/icons/types";
 import { useTaskProperty } from "./useTaskProperty";
 
@@ -14,6 +14,7 @@ interface Props {
   selected?: boolean;
   appearance?: string;
   fitViewport?: boolean;
+  bare?: boolean;
   triggerClassName?: string;
   triggerProps?: Pick<
     ButtonHTMLAttributes<HTMLButtonElement>,
@@ -41,6 +42,7 @@ export default function TaskProperty(props: Props) {
     triggerProps,
     appearance,
     fitViewport,
+    bare,
   } = props;
   const {
       panel: panelRef,
@@ -85,8 +87,8 @@ export default function TaskProperty(props: Props) {
             className={
               triggerClassName ??
               (compact
-                ? "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-neutral-200 p-1 text-xs text-neutral-500 hover:border-neutral-300 disabled:cursor-default dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600"
-                : `inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 py-1.5 text-xs text-neutral-700 hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700 disabled:cursor-default dark:text-neutral-200 dark:hover:border-neutral-600 dark:focus-visible:outline-neutral-300 ${cell ? "w-full" : "max-w-full"}`)
+                ? "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 p-1 text-xs text-neutral-500 hover:border-neutral-300 disabled:cursor-default dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600"
+                : `inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 text-xs text-neutral-700 hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700 disabled:cursor-default dark:text-neutral-200 dark:hover:border-neutral-600 dark:focus-visible:outline-neutral-300 ${cell ? "w-full" : "max-w-full"}`)
             }
             disabled={disabled}
             aria-label={item.label}
@@ -119,7 +121,11 @@ export default function TaskProperty(props: Props) {
         role="dialog"
         aria-label={label}
         data-return-focus={id}
-        className="fixed inset-auto m-0 w-72 max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-xl border border-neutral-200 bg-white p-2 text-xs text-neutral-700 backdrop:bg-transparent dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 [&_input:not([type=checkbox]):not([type=radio])]:w-full [&_input:not([type=checkbox]):not([type=radio])]:rounded-md [&_input]:border-neutral-300 [&_input:not([type=checkbox]):not([type=radio])]:px-2 [&_input:not([type=checkbox]):not([type=radio])]:py-1.5 [&_select]:w-full [&_select]:rounded-md [&_select]:border [&_select]:border-neutral-200 [&_select]:px-2 [&_select]:py-1.5 dark:[&_input]:bg-neutral-900 dark:[&_select]:bg-neutral-900 [&_label]:text-xs"
+        className={
+          bare
+            ? "fixed inset-auto m-0 w-max max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain bg-transparent p-0 backdrop:bg-transparent"
+            : "fixed inset-auto m-0 w-max min-w-72 max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-xl border border-neutral-200 bg-white p-3 text-xs text-neutral-700 backdrop:bg-transparent dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200 [&_input:not([type=checkbox]):not([type=radio])]:w-full [&_input:not([type=checkbox]):not([type=radio])]:rounded-lg [&_input]:border-neutral-300 [&_input:not([type=checkbox]):not([type=radio])]:px-2 [&_input:not([type=checkbox]):not([type=radio])]:py-1.5 [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-neutral-200 [&_select]:px-2 [&_select]:py-1.5 dark:[&_input]:bg-neutral-900 dark:[&_select]:bg-neutral-900 [&_label]:text-xs"
+        }
         onToggle={(event) => setOpen(event.newState === "open")}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
@@ -134,4 +140,3 @@ export default function TaskProperty(props: Props) {
     </div>
   );
 }
-

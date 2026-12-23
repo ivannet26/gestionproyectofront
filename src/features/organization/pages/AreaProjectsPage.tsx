@@ -38,7 +38,7 @@ export default function AreaProjectsPage() {
   const title = area ? `Área de ${area.name}` : "Proyectos del área";
 
   return (
-    <main className="min-h-full">
+    <main className="h-full min-w-0 overflow-y-auto">
       <SectionHeader
         title={title}
         action={
@@ -84,7 +84,9 @@ export default function AreaProjectsPage() {
         >
           <option value="">Todos los estados</option>
           {projectStates.map(({ code, label }) => (
-            <option key={code} value={code}>{label}</option>
+            <option key={code} value={code}>
+              {label}
+            </option>
           ))}
         </Select>
 
@@ -109,7 +111,7 @@ export default function AreaProjectsPage() {
               setStateFilter("");
               setSort("asc");
             }}
-            className="text-xs text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-200 px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+            className="text-xs text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-200 px-2 py-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
           >
             Limpiar
           </button>

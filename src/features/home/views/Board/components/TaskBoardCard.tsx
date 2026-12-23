@@ -71,13 +71,16 @@ export default function TaskBoardCard({
   return (
     <>
       <div
-        ref={setNodeRef} data-task-id={task.id} data-project-id={project.id} tabIndex={0}
+        ref={setNodeRef}
+        data-task-id={task.id}
+        data-project-id={project.id}
+        tabIndex={0}
         {...listeners}
         onClick={(e) => {
           e.stopPropagation();
           onAction("detail", task.id);
         }}
-        className={`rounded-xl border border-neutral-200 bg-white p-1.5 text-xs dark:border-neutral-800 dark:bg-neutral-900 ${
+        className={`rounded-xl border border-neutral-200 bg-white p-1 text-xs dark:border-neutral-800 dark:bg-neutral-900 ${
           draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
         } ${overlay ? "w-70" : ""}`}
       >
@@ -104,7 +107,7 @@ export default function TaskBoardCard({
         {children.length > 0 && (
           <button
             type="button"
-            className="inline-flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm font-medium text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+            className="inline-flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm font-medium text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
             onPointerDown={stop}
             onClick={(e) => {
               e.stopPropagation();

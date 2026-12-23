@@ -1,5 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { errorText, sessionVersion } from "../../../core/api/httpClient";
 import {
   getTaskDetail,
@@ -14,8 +18,10 @@ import {
   type Receipt,
 } from "../../../core/services/quickTaskService";
 import type {
-  TaskIdentity,
   RelationKind,
+  Task,
+  TaskDetailData,
+  TaskIdentity,
 } from "../../../core/interfaces/task.interface";
 // GM requires an explicit dependency type. Quick blocking actions use finish-to-start.
 const blockingType = "FS";
@@ -25,7 +31,7 @@ export interface Anchor extends TaskIdentity {
   y: number;
   trigger: HTMLElement;
 }
-type Mode = "menu" | "rename" | "relations" | "picker" | "unschedule" | "archive";
+type Mode = "menu" | "rename" | "relations" | "picker" | "unschedule";
 export interface DialogActions {
   target: Anchor;
   favorite: boolean;
@@ -48,21 +54,35 @@ export function useQuickTaskDialog({
     [custom, setCustom] = useState(""),
     [newType, setNewType] = useState(false);
   const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [confirmingDelete, setConfirmingDelete] = useState(false);
   const [key] = useState(() => crypto.randomUUID()),
     lock = useRef(false),
-    panel = useRef<HTMLDialogElement>(null);
-  const data = useQuery({
-    queryKey: [
-      "quick-detail",
+    panel = useRef<HTMLDialogElement>(null),
+    client = useQueryClient();
+  const detailKey = [
+    "quick-detail",
+    sessionVersion(),
+    target.projectId,
+    target.taskId,
+  ];
+  const cachedTask =
+    client
+      .getQueryData<Task[]>(["tasks", target.projectId])
+      ?.find((task) => task.id === target.taskId) ??
+    client.getQueryData<TaskDetailData>([
+      "task",
       sessionVersion(),
       target.projectId,
       target.taskId,
-    ],
+    ])?.task;
+  const data = useQuery({
+    queryKey: detailKey,
     queryFn: () => getTaskDetail(target),
-    gcTime: 0,
+    staleTime: 1000 * 30,
+    gcTime: 1000 * 60 * 5,
   });
-  const task = data.data?.task;
+  const task = data.data?.task ?? cachedTask;
   const options = useQuery({
     queryKey: ["relation-options", sessionVersion(), target.projectId],
     queryFn: () => relationOptions(target),
@@ -136,8 +156,8 @@ export function useQuickTaskDialog({
     setMode("picker");
     setError("");
   }
-  async function execute(fn: () => Promise<unknown>) {
-    if (lock.current) return;
+  async function execute(fn: () => Promise<unknown>): Promise<boolean> {
+    if (lock.current) return false;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -145,8 +165,10 @@ export function useQuickTaskDialog({
       await fn();
       onChanged();
       onClose();
+      return true;
     } catch (e) {
       setError(errorText(e));
+      return false;
     } finally {
       lock.current = false;
       setBusy(false);
@@ -164,7 +186,6 @@ export function useQuickTaskDialog({
           ? "Esta tarea bloquea…"
           : "Esta tarea está bloqueada por…",
     unschedule: "Desprogramar tarea",
-    archive: "Eliminar tarea",
   }[mode];
   function link(id: number) {
     return execute(() =>
@@ -184,16 +205,38 @@ export function useQuickTaskDialog({
     return execute(async () => {
       if (mode === "rename")
         await updateTaskTitle(target.projectId, target.taskId, name.trim());
-      else if ((mode === "unschedule" || mode === "archive") && task.quick_revision) {
-        const receipt = await taskOperation(
-          target,
-          mode,
-          task.quick_revision,
-          key,
-        );
-        onUndo(receipt);
+      else if (mode === "unschedule") {
+        const fresh =
+          data.isSuccess && !data.isStale
+            ? data.data
+            : await client.fetchQuery({
+                queryKey: detailKey,
+                queryFn: () => getTaskDetail(target),
+                staleTime: 0,
+              });
+        if (fresh.task.quick_revision) {
+          const receipt = await taskOperation(
+            target,
+            mode,
+            fresh.task.quick_revision,
+            key,
+          );
+          onUndo(receipt);
+        }
       }
     });
+  }
+  async function deleteCurrentTask() {
+    const deleted = await execute(async () => {
+      const revision = task?.quick_revision ?? (await client.fetchQuery({
+        queryKey: detailKey,
+        queryFn: () => getTaskDetail(target),
+        staleTime: 0,
+      })).task.quick_revision;
+      if (!revision) throw new Error("Vuelve a abrir la tarea antes de eliminarla.");
+      onUndo(await taskOperation(target, "archive", revision, key));
+    });
+    if (!deleted) setConfirmingDelete(false);
   }
   return {
     panel,
@@ -216,6 +259,9 @@ export function useQuickTaskDialog({
     setQuery,
     name,
     setName,
+    confirmingDelete,
+    setConfirmingDelete,
+    deleteCurrentTask,
     toggleFavorite: () => task && execute(() => onFavorite(task.name)),
     message:
       error ||

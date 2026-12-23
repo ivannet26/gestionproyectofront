@@ -4,6 +4,7 @@ import type {
   AuthSessionPayload,
   SessionUser,
 } from "../interfaces/auth.interface";
+import type { ApiErrorResponse } from "../interfaces/api.interface";
 
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -31,6 +32,9 @@ const pendingReads = new Map<string, Promise<unknown>>();
 
 export class ApiError extends Error {
   status?: number;
+  title?: string;
+  timestamp?: string;
+  code?: string;
   payload?: Record<string, unknown>;
 }
 
@@ -65,6 +69,14 @@ function payloadText(value: unknown): string | undefined {
   return undefined;
 }
 
+function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
+  return (
+    Boolean(value) &&
+    typeof value === "object" &&
+    typeof (value as ApiErrorResponse).title === "string"
+  );
+}
+
 function normalizeError(failure: unknown): unknown {
   if (
     failure instanceof ApiError ||
@@ -73,13 +85,22 @@ function normalizeError(failure: unknown): unknown {
   )
     return failure;
   const body = failure.response?.data;
+  if (isApiErrorResponse(body)) {
+    const error = new ApiError(typeof body.message === "string" ? body.message : "");
+    error.status = failure.response?.status;
+    error.title = body.title;
+    if (typeof body.timestamp === "string") error.timestamp = body.timestamp;
+    if (typeof body.code === "string") error.code = body.code;
+    error.payload = { ...body };
+    return error;
+  }
   const payload =
     body && typeof body === "object"
       ? (body as Record<string, unknown>)
       : undefined;
   const detail =
-    payloadText(payload?.detail) ??
     payloadText(payload?.message) ??
+    payloadText(payload?.detail) ??
     payloadText(payload?.error) ??
     payloadText(payload) ??
     (failure.response
@@ -87,6 +108,11 @@ function normalizeError(failure: unknown): unknown {
       : "No se pudo conectar con el servidor");
   const error = new ApiError(detail);
   error.status = failure.response?.status;
+  error.title =
+    typeof payload?.title === "string" ? payload.title : undefined;
+  error.timestamp =
+    typeof payload?.timestamp === "string" ? payload.timestamp : undefined;
+  error.code = typeof payload?.code === "string" ? payload.code : undefined;
   error.payload = payload;
   return error;
 }

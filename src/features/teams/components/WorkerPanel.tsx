@@ -17,16 +17,14 @@ export default function WorkerPanel({
   const name = worker ? `${worker.first_names} ${worker.last_names}` : "";
 
   return (
-    <Panel
-      onClose={onClose}
-    >
+    <Panel onClose={onClose}>
       {!worker ? (
         <div className="flex flex-col gap-4 px-5 py-5" aria-busy={isLoading}>
           {isLoading ? (
             <>
               <Skeleton className="h-7 w-[70%]" />
-              <Skeleton className="h-14 w-full rounded-md" />
-              <Skeleton className="h-14 w-full rounded-md" />
+              <Skeleton className="h-14 w-full rounded-lg" />
+              <Skeleton className="h-14 w-full rounded-lg" />
             </>
           ) : (
             <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">
@@ -77,8 +75,12 @@ export default function WorkerPanel({
               </span>
             </div>
             <div className="grid grid-cols-[120px_1fr] items-center gap-3 py-2.5">
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">Estado</span>
-              <span className={`px-2 text-xs ${worker.active ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-500 dark:text-neutral-400"}`}>
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                Estado
+              </span>
+              <span
+                className={`px-2 text-xs ${worker.active ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-500 dark:text-neutral-400"}`}
+              >
                 {worker.active ? "Activo" : "Inactivo"}
               </span>
             </div>

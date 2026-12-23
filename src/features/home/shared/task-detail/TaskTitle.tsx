@@ -71,12 +71,12 @@ export default function TaskTitle({
           onClick={handleCopyId}
           aria-label={copied ? "Copiado" : "Copiar ID"}
           title={copied ? "Copiado" : "Copiar ID"}
-          className="rounded-md p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          className="rounded-lg p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
         >
           <IdIcon className="size-4" />
         </button>
 
-        <span className="flex items-center gap-1.5 rounded-md p-1 font-medium text-neutral-600 dark:text-neutral-400">
+        <span className="flex items-center gap-1.5 rounded-lg p-1 font-medium text-neutral-600 dark:text-neutral-400">
           <ListIcon className="size-4" />
           {subtasksCount} {subtasksCount === 1 ? "subtarea" : "subtareas"}
         </span>
@@ -96,14 +96,14 @@ export default function TaskTitle({
               e.currentTarget.blur();
             }
           }}
-          className="w-full resize-none overflow-hidden rounded-md border border-neutral-300 bg-transparent px-2 py-0.5 text-lg font-medium text-neutral-800 outline-none focus:border-neutral-400 dark:border-neutral-700 dark:text-neutral-100"
+          className="w-full resize-none overflow-hidden rounded-lg border border-neutral-300 bg-transparent px-2 py-0.5 text-lg font-medium text-neutral-800 outline-none focus:border-neutral-400 dark:border-neutral-700 dark:text-neutral-100"
         />
       ) : (
         <button
           type="button"
           disabled={!task.permissions.edit}
           onClick={() => setEditing(true)}
-          className="w-full break-words rounded-md px-2 py-0.5 text-left text-lg font-medium text-neutral-800 hover:bg-neutral-100 disabled:cursor-default disabled:hover:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800 dark:disabled:hover:bg-transparent"
+          className="w-full break-words rounded-lg px-2 py-0.5 text-left text-lg font-medium text-neutral-800 hover:bg-neutral-100 disabled:cursor-default disabled:hover:bg-transparent dark:text-neutral-100 dark:hover:bg-neutral-800 dark:disabled:hover:bg-transparent"
         >
           {task.name}
         </button>

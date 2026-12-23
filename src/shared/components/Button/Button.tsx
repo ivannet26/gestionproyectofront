@@ -6,7 +6,7 @@ type ButtonVariant = "primary" | "secondary";
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "btn-primary",
   secondary:
-    "border border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-800",
+    "text-neutral-800 dark:text-neutral-300 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-800",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

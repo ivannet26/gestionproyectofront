@@ -37,7 +37,7 @@ export default function OrganizationNav({
                     <Avatar
                       name={area.name.slice(0, 1)}
                       size="xs"
-                      className="rounded-md lowercase"
+                      className="rounded-lg lowercase"
                     />
                     <span className="min-w-0 flex-1 truncate">{area.name}</span>
                   </Link>

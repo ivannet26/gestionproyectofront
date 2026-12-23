@@ -1,7 +1,6 @@
-import { useState, type MouseEvent } from "react";
+import { useState, type ComponentType } from "react";
 import Panel from "../../../shared/components/Panel/Panel";
 import Button from "../../../shared/components/Button/Button";
-import Input from "../../../shared/components/Input/Input";
 import Select from "../../../shared/components/Select/Select";
 import Textarea from "../../../shared/components/Textarea/Textarea";
 import Avatar from "../../../shared/components/Avatar/Avatar";
@@ -14,20 +13,67 @@ import ConfirmModal from "../../../shared/components/ConfirmModal/ConfirmModal";
 import { projectStateLabel, projectStates } from "../utils/projectState";
 import { formatTaskDate } from "../utils/taskHierarchy";
 import { useProjectPanel } from "../hooks/useProjectPanel";
+import DatePicker from "../shared/DatePicker";
+import { usePopup } from "../shared/task-popups/usePopup";
 import ShareProjectModal from "./ShareProjectModal/ShareProjectModal";
 
 const ROW = "flex items-center gap-3";
 const LABEL =
   "flex w-28 shrink-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400";
 
-function openPicker(e: MouseEvent<HTMLInputElement>) {
-  try {
-    e.currentTarget.showPicker();
-  } catch {
-    return;
-  }
-}
+function ProjectDateField({
+  label,
+  icon: Icon,
+  value,
+  minDate,
+  maxDate,
+  onChange,
+}: {
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  value: string;
+  minDate?: string;
+  maxDate?: string;
+  onChange: (value: string) => void;
+}) {
+  const { panel, trigger, open, setOpen } = usePopup();
 
+  return (
+    <div className={ROW}>
+      <span className={LABEL}>
+        <Icon className="size-4 shrink-0" />
+        {label}
+      </span>
+      <button
+        ref={trigger}
+        type="button"
+        title={label}
+        onClick={() => setOpen(!open)}
+        className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
+      >
+        <CalendarIcon className="size-4 shrink-0 text-neutral-400" />
+        <span className="truncate">
+          {value ? formatTaskDate(value) : "Sin fecha"}
+        </span>
+      </button>
+      {open && (
+        <div
+          ref={panel}
+          className="fixed z-50 w-max max-w-full overflow-y-auto"
+        >
+          <DatePicker
+            title={label}
+            value={value}
+            minDate={minDate}
+            maxDate={maxDate}
+            onChange={onChange}
+            onClose={() => setOpen(false)}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 export default function ProjectPanel({
   projectId,
   onClose,
@@ -119,64 +165,57 @@ export default function ProjectPanel({
               <div className="min-w-0 flex-1">
                 <Select
                   id="panel-state"
-                  value={project.state_code === "PUBLICADO" ? "PENDIENTE" : project.state_code}
+                  value={
+                    project.state_code === "PUBLICADO"
+                      ? "PENDIENTE"
+                      : project.state_code
+                  }
                   disabled={panel.saving || (readOnly && !panel.canReopen)}
                   onChange={(e) => panel.updateState(e.target.value)}
                 >
                   {projectStates.map(({ code, label }) => (
-                    <option key={code} value={code} disabled={readOnly && code === "PENDIENTE"}>
-                      {code === "PENDIENTE" && project.state_code !== "PENDIENTE"
-                        ? projectStateLabel("PUBLICADO") : label}
+                    <option
+                      key={code}
+                      value={code}
+                      disabled={readOnly && code === "PENDIENTE"}
+                    >
+                      {code === "PENDIENTE" &&
+                      project.state_code !== "PENDIENTE"
+                        ? projectStateLabel("PUBLICADO")
+                        : label}
                     </option>
                   ))}
-                  {project.state_code !== "PUBLICADO" && !projectStates.some(({ code }) => code === project.state_code) && (
-                    <option disabled value={project.state_code}>{projectStateLabel(project.state_code)}</option>
-                  )}
+                  {project.state_code !== "PUBLICADO" &&
+                    !projectStates.some(
+                      ({ code }) => code === project.state_code,
+                    ) && (
+                      <option disabled value={project.state_code}>
+                        {projectStateLabel(project.state_code)}
+                      </option>
+                    )}
                 </Select>
               </div>
             </div>
 
-            <div className={ROW}>
-              <label className={LABEL} htmlFor="panel-start-date">
-                <HourglassIcon className="size-4 shrink-0" />
-                Fecha de inicio
-              </label>
-              <Input
-                id="panel-start-date"
-                disabled={readOnly}
-                type="date"
-                defaultValue={project.start_date?.slice(0, 10) ?? ""}
-                max={project.end_date?.slice(0, 10) ?? undefined}
-                className="appearance-none"
-                onClick={openPicker}
-                onChange={(e) => {
-                  if (!panel.updateStartDate(e.target.value, project.end_date))
-                    e.currentTarget.value =
-                      project.start_date?.slice(0, 10) ?? "";
-                }}
-              />
-            </div>
+            <ProjectDateField
+              label="Fecha de inicio"
+              icon={HourglassIcon}
+              value={project.start_date?.slice(0, 10) ?? ""}
+              maxDate={project.end_date?.slice(0, 10) ?? undefined}
+              onChange={(value) =>
+                panel.updateStartDate(value, project.end_date)
+              }
+            />
 
-            <div className={ROW}>
-              <label className={LABEL} htmlFor="panel-end-date">
-                <CalendarIcon className="size-4 shrink-0" />
-                Fecha límite
-              </label>
-              <Input
-                id="panel-end-date"
-                disabled={readOnly}
-                type="date"
-                defaultValue={project.end_date?.slice(0, 10) ?? ""}
-                min={project.start_date?.slice(0, 10) ?? undefined}
-                className="appearance-none"
-                onClick={openPicker}
-                onChange={(e) => {
-                  if (!panel.updateEndDate(e.target.value, project.start_date))
-                    e.currentTarget.value =
-                      project.end_date?.slice(0, 10) ?? "";
-                }}
-              />
-            </div>
+            <ProjectDateField
+              label="Fecha límite"
+              icon={CalendarIcon}
+              value={project.end_date?.slice(0, 10) ?? ""}
+              minDate={project.start_date?.slice(0, 10) ?? undefined}
+              onChange={(value) =>
+                panel.updateEndDate(value, project.start_date)
+              }
+            />
 
             <div className={ROW}>
               <span className={LABEL}>
@@ -225,9 +264,11 @@ export default function ProjectPanel({
       {panel.confirming && (
         <ConfirmModal
           title={reopening ? "Reabrir proyecto" : "Concluir proyecto"}
-          message={reopening
-            ? "El proyecto volverá a En curso y aparecerá en Inicio. Las tareas conservarán sus estados."
-            : "Todas las tareas y subtareas deben estar en Cerrado. El proyecto dejará de aparecer en Inicio y solo podrá reabrirse desde Organización."}
+          message={
+            reopening
+              ? "El proyecto volverá a En curso y aparecerá en Inicio. Las tareas conservarán sus estados."
+              : "Todas las tareas y subtareas deben estar en Cerrado. El proyecto dejará de aparecer en Inicio y solo podrá reabrirse desde Organización."
+          }
           confirmLabel={reopening ? "Reabrir" : "Concluir"}
           onConfirm={panel.confirmTransition}
           onClose={panel.cancelTransition}

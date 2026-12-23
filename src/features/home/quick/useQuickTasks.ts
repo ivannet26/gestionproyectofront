@@ -163,6 +163,7 @@ export function useQuickTasks(userId: number) {
       "dashboardStatistics",
       "relation-options",
       "quick-candidates",
+      "quick-detail",
     ]);
     void client.invalidateQueries({
       predicate: (q) => scopes.has(String(q.queryKey[0])),

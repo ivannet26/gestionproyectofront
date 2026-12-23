@@ -1,5 +1,5 @@
 import type { IconProps } from "../types";
-function UserCogIcon({ className, fill = false }: IconProps) {
+function UserCogIcon({ className }: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

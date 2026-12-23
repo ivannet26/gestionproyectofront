@@ -11,14 +11,22 @@ const queues = [
   ["unscheduled", "Sin programación"],
 ] as const;
 
-export default function Attention({ attention }: Pick<DashboardStatistics, "attention">) {
+export default function Attention({
+  attention,
+}: Pick<DashboardStatistics, "attention">) {
   return (
-    <Panel title="Atención operativa" className="@3xl:col-span-12 @min-[90rem]:col-span-8">
+    <Panel
+      title="Atención operativa"
+      className="@3xl:col-span-12 @min-[90rem]:col-span-8"
+    >
       <div className="grid items-start gap-2 @lg:grid-cols-2 @5xl:grid-cols-4">
         {queues.map(([key, label]) => {
           const queue = attention[key];
           return (
-            <details key={key} className="min-w-0 rounded-md bg-neutral-50 dark:bg-neutral-800/60">
+            <details
+              key={key}
+              className="min-w-0 rounded-lg bg-neutral-50 dark:bg-neutral-800/60"
+            >
               <summary className="cursor-pointer px-3 py-2 text-sm hover:underline">
                 {label}
                 <span className="ml-2 rounded bg-white px-1.5 text-xs font-semibold tabular-nums dark:bg-neutral-700">
@@ -44,7 +52,8 @@ export default function Attention({ attention }: Pick<DashboardStatistics, "atte
                   ))}
                   {queue.total > queue.items.length && (
                     <li className="text-xs text-neutral-600 dark:text-neutral-400">
-                      Primeras {queue.items.length} de {count.format(queue.total)}
+                      Primeras {queue.items.length} de{" "}
+                      {count.format(queue.total)}
                     </li>
                   )}
                 </ul>

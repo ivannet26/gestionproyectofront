@@ -42,11 +42,11 @@ export default function TeamDetailPage({
               to="/equipos"
               aria-label="Volver a equipos"
               title="Volver a equipos"
-              className="cursor-pointer rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="cursor-pointer rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <ChevronDownIcon className="size-4 rotate-90" />
             </Link>
-            <Avatar name={team.name} size="lg" className="rounded-md" />
+            <Avatar name={team.name} size="lg" className="rounded-lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="m-0 truncate text-sm  text-neutral-700 dark:text-neutral-100">
