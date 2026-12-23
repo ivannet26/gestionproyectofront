@@ -36,7 +36,7 @@ export default function PublicationMetaFields({
           Proyecto
         </span>
         {publication || projectName ? (
-          <span className="rounded-md border border-neutral-200 px-3 py-1.5 text-xs text-neutral-700 dark:border-neutral-800 dark:text-neutral-100">
+          <span className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs text-neutral-700 dark:border-neutral-800 dark:text-neutral-100">
             {publication?.project.name ?? projectName}
           </span>
         ) : (

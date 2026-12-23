@@ -67,7 +67,7 @@ export default function TaskSearchFilter({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Buscar tareas"
-          className={`inline-flex cursor-pointer items-center justify-center rounded-md p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
+          className={`inline-flex cursor-pointer items-center justify-center rounded-lg p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
             value
               ? "text-violet-700 dark:text-violet-300"
               : "text-neutral-500 dark:text-neutral-400"

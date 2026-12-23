@@ -2,7 +2,7 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Button from "../../../../shared/components/Button/Button";
 import EmptyState from "../../../../shared/states/EmptyState/EmptyState";
-import EmptyProjectIcon from "../../../../shared/icons/states/EmptyProjectIcon";
+import EmptyProjectIcon from "../../../../shared/icons/illustrations/EmptyProjectIcon";
 import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
@@ -293,7 +293,7 @@ export default function ListView({
               <button
                 type="button"
                 onClick={() => setConfiguringStates(true)}
-                className="inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg p-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
               >
                 <DotsIcon className="size-4" />
               </button>
@@ -334,7 +334,25 @@ export default function ListView({
           <div className="flex mt-12">
             <EmptyState
               icon={EmptyProjectIcon}
-              message="No hay tareas disponibles"
+              title="Aún no hay tareas"
+              description={
+                canCreate
+                  ? "Este proyecto todavía no tiene tareas. Crea la primera para empezar."
+                  : "Este proyecto todavía no tiene tareas y no tienes permiso para crear una."
+              }
+              actions={
+                canCreate && (
+                  <Button
+                    type="button"
+                    size="base"
+                    variant="secondary"
+                    onClick={() => setAction({ kind: "create" })}
+                  >
+                    <PlusIcon className="size-4" />
+                    Crear tarea
+                  </Button>
+                )
+              }
               style="large"
             />
           </div>
@@ -382,7 +400,7 @@ export default function ListView({
                             group.stateColor ??
                             "#525252",
                         }}
-                        className="inline-flex items-center rounded-md px-1.5 py-1 uppercase text-xs text-neutral-100"
+                        className="inline-flex items-center rounded-lg px-1.5 py-1 uppercase text-xs text-neutral-100"
                       >
                         <TaskGroupLabel
                           group={group}

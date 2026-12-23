@@ -60,7 +60,7 @@ export function taskMetadataCell(
             <span
               tabIndex={0}
               aria-describedby={id}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-neutral-200 px-1 py-0.5 tabular-nums dark:border-neutral-700"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-neutral-200 px-1 py-0.5 tabular-nums dark:border-neutral-700"
             >
               <RelationIcon className="size-4 text-neutral-500 dark:text-neutral-400" />
               <span aria-hidden="true">
@@ -134,7 +134,7 @@ export function taskMetadataCell(
       return (
         <span
           style={{ "--gm-state-color": gantt.gmState.color } as CSSProperties}
-          className="inline-flex min-w-0 items-center rounded-md bg-[color-mix(in_srgb,var(--gm-state-color)_12%,transparent)] px-1.5 py-0.5 dark:bg-[color-mix(in_srgb,var(--gm-state-color)_23%,transparent)]"
+          className="inline-flex min-w-0 items-center rounded-lg bg-[color-mix(in_srgb,var(--gm-state-color)_12%,transparent)] px-1.5 py-0.5 dark:bg-[color-mix(in_srgb,var(--gm-state-color)_23%,transparent)]"
         >
           <StateLabel {...gantt.gmState} />
         </span>
@@ -147,7 +147,7 @@ export function taskMetadataCell(
         <button
           type="button"
           aria-label={`Definir ${due ? "fecha límite" : "fecha de inicio"} de ${task.name}`}
-          className="rounded-md p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          className="rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
           onClick={(event) => {
             event.stopPropagation();
             actions.metadata?.editDates(task, {

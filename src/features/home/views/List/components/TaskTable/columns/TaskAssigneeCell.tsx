@@ -39,7 +39,7 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
             setSelectedIds(people.map((person) => person.id));
             setOpen((previous) => !previous);
           }}
-          className="flex h-full w-full items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-neutral-700 hover:border-neutral-300 dark:text-neutral-300 dark:hover:border-neutral-700"
+          className="flex h-full w-full items-center gap-1.5 rounded-lg border border-transparent px-2 text-xs text-neutral-700 hover:border-neutral-300 dark:text-neutral-300 dark:hover:border-neutral-700"
         >
           {people.length > 0 ? (
             <span className="flex items-center gap-1">

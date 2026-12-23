@@ -36,7 +36,7 @@ export default function PublicationSkeleton({
               <Skeleton className="h-3 w-11" />
               <Skeleton className="h-3 w-[54px]" />
             </div>
-            <Skeleton className="h-6.5 w-[82px] rounded-md" />
+            <Skeleton className="h-6.5 w-[82px] rounded-lg" />
           </div>
         </article>
       ))}

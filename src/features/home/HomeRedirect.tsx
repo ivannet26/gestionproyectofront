@@ -1,20 +1,29 @@
-import { Link, Navigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { projectPath } from "../../routes";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
-import ProjectsIcon from "../../shared/icons/ProjectsIcon";
+import EmptyProjectIcon from "../../shared/icons/illustrations/EmptyProjectIcon";
 import { useProjects } from "./hooks/useProjects";
 import { readLastProject } from "./utils/lastProject";
+import Button from "../../shared/components/Button/Button";
 
 export default function HomeRedirect() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isWorker = user?.role === "TRABAJADOR";
-  const { projects, isFetching, isError } = useProjects({ refreshOnMount: isWorker, homeOnly: true });
-  if (!user || isFetching) return null;
-  if (isWorker && isError) return <Navigate to="/publicaciones" replace />;
+  const { projects, isLoading, isError } = useProjects({ homeOnly: true });
 
+  if (!user || isLoading) return null;
+  if (isWorker && isError && projects.length === 0)
+    return <Navigate to="/publicaciones" replace />;
+
+  const homeProjects = isWorker
+    ? projects.filter((project) => project.sidebar_assigned)
+    : projects;
   const remembered = isWorker ? readLastProject(user.id) : null;
-  const project = projects.find(({ id }) => String(id) === remembered) ?? projects[0];
+  const project =
+    homeProjects.find(({ id }) => String(id) === remembered) ?? homeProjects[0];
+
   if (project) {
     return <Navigate to={projectPath(project.id)} replace />;
   }
@@ -23,15 +32,25 @@ export default function HomeRedirect() {
     <div className="flex min-h-full items-center justify-center p-6 text-sm text-neutral-500 dark:text-neutral-400">
       <div className="flex max-w-md flex-col items-center text-center">
         <EmptyState
-          icon={ProjectsIcon}
-          message="Sin proyectos asignados. Aún no formas parte de ningún proyecto. Puedes revisar las ofertas disponibles en Publicaciones o solicitar al administrador que te añada."
+          icon={EmptyProjectIcon}
+          title={
+            isWorker
+              ? "Aún no tienes proyectos asignados"
+              : "No hay proyectos disponibles"
+          }
+          description={
+            "Cuando te asignen a un proyecto aparecerá aquí. Mientras tanto, puedes revisar las publicaciones."
+          }
+          actions={
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/publicaciones")}
+              size="base"
+            >
+              Ver publicaciones
+            </Button>
+          }
         />
-        <Link
-          to="/publicaciones"
-          className="btn-primary mt-3 inline-flex items-center rounded-md px-3 py-1.5 text-xs font-medium"
-        >
-          Ver publicaciones
-        </Link>
       </div>
     </div>
   );

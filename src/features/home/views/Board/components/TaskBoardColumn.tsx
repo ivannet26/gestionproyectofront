@@ -54,7 +54,9 @@ export default function TaskBoardColumn({
   return (
     <section
       ref={setNodeRef}
-      style={{ backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)` }}
+      style={{
+        backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
+      }}
       className={`flex max-h-full w-70 shrink-0 flex-col gap-2 rounded-xl p-2 ${isOver ? "ring-2 ring-inset ring-neutral-400" : ""}`}
     >
       <header className="flex min-w-0 shrink-0 items-center gap-4 px-1 py-1.5">
@@ -67,11 +69,17 @@ export default function TaskBoardColumn({
           </span>
         ) : (
           <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200">
-            <GroupIcon className={`size-3.5 shrink-0 ${mode === "priority" ? getPriority(group.priority).textClass : ""}`} fill={mode === "priority"} />
+            <GroupIcon
+              className={`size-3.5 shrink-0 ${mode === "priority" ? getPriority(group.priority).textClass : ""}`}
+              fill={mode === "priority"}
+            />
             <span className="truncate">{group.name}</span>
           </span>
         )}
-        <span className="shrink-0 text-sm font-medium text-neutral-600 dark:text-neutral-300" style={estado ? { color } : undefined}>
+        <span
+          className="shrink-0 text-sm font-medium text-neutral-600 dark:text-neutral-300"
+          style={estado ? { color } : undefined}
+        >
           {tasks.length}
         </span>
       </header>
@@ -82,7 +90,9 @@ export default function TaskBoardColumn({
             key={task.id}
             task={task}
             view={view}
-            parent={task.parent_id != null ? taskById.get(task.parent_id) : undefined}
+            parent={
+              task.parent_id != null ? taskById.get(task.parent_id) : undefined
+            }
             draggable={Boolean(estado)}
             dragPrefix={estado ? undefined : group.key}
           />
@@ -91,9 +101,14 @@ export default function TaskBoardColumn({
         {canCreate && estado && (
           <button
             type="button"
-            onClick={() => view.onAction("create", 0, { estadoId: estado.id, stateCode: estado.nombre })}
+            onClick={() =>
+              view.onAction("create", 0, {
+                estadoId: estado.id,
+                stateCode: estado.nombre,
+              })
+            }
             style={{ color }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium hover:bg-current/15 dark:hover:bg-current/15"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium hover:bg-current/15 dark:hover:bg-current/15"
           >
             <PlusIcon className="size-4" />
             <span>Añadir tarea</span>

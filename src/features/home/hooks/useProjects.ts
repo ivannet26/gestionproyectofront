@@ -4,6 +4,7 @@ import { getProjects } from "../../../core/services/projectService";
 import { useAuth } from "../../../hooks/useAuth";
 import { useToast } from "../../../hooks/useToast";
 import {
+  ApiError,
   checkSession,
   errorText,
   sessionVersion,
@@ -13,9 +14,9 @@ function homeProjects(projects: ProjectSummary[]) {
   return projects.filter((project) => project.state_code !== "COMPLETADO");
 }
 
-export function useProjects({ refreshOnMount = false, homeOnly = false } = {}) {
+export function useProjects({ homeOnly = false } = {}) {
   const { addToast } = useToast();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const epoch = sessionVersion();
 
   const {
@@ -25,7 +26,7 @@ export function useProjects({ refreshOnMount = false, homeOnly = false } = {}) {
     isFetching,
     isError,
   } = useQuery<ProjectSummary[]>({
-    queryKey: ["projects"],
+    queryKey: ["projects", user?.id],
     select: homeOnly ? homeProjects : undefined,
     enabled: isAuthenticated,
     queryFn: async () => {
@@ -38,14 +39,16 @@ export function useProjects({ refreshOnMount = false, homeOnly = false } = {}) {
         checkSession(epoch);
         addToast({
           icon: "error",
-          title: "Error al cargar proyectos",
+          title:
+            err instanceof ApiError && err.title
+              ? err.title
+              : "Error al cargar proyectos",
           message: errorText(err),
         });
         throw err;
       }
     },
     staleTime: 1000 * 60 * 5,
-    refetchOnMount: refreshOnMount ? "always" : true,
   });
 
   return { projects, refetch, isLoading, isFetching, isError };

@@ -31,7 +31,7 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
           type="button"
           disabled={!task.permissions.state}
           onClick={() => setOpen((prev) => !prev)}
-          className="flex h-full w-full items-center gap-1.5 rounded-md border border-transparent px-2 text-xs hover:border-neutral-300 disabled:cursor-default dark:hover:border-neutral-700"
+          className="flex h-full w-full items-center gap-1.5 rounded-lg border border-transparent px-2 text-xs hover:border-neutral-300 disabled:cursor-default dark:hover:border-neutral-700"
         >
           <TaskStateBadge
             name={current?.nombre ?? task.state_name}
@@ -53,7 +53,7 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
                         void onState(task, { estado_id: estado.id });
                         setOpen(false);
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
                     >
                       <span
                         className="inline-flex shrink-0"
@@ -85,7 +85,7 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
                         );
                         setOpen(false);
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
                     >
                       <StateItemIcon className="size-4" fill />
                       <span

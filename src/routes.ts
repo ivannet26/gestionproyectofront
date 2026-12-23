@@ -1,4 +1,3 @@
-import { lazy } from "react";
 import type { ComponentType } from "react";
 import TeamsIcon from "./shared/icons/user/TeamsIcon";
 import BuildingIcon from "./shared/icons/BuildingIcon";
@@ -15,27 +14,18 @@ import type { IconProps } from "./shared/icons/types";
 import AdminIcon from "./shared/icons/user/AdminIcon";
 import UserCheckIcon from "./shared/icons/user/UserCheckIcon";
 import CalendarIcon from "./shared/icons/CalendarIcon";
+import HomeRedirect from "./features/home/HomeRedirect";
+import HomePage from "./features/home/pages/HomePage";
+import MyTasksPage from "./features/home/pages/MyTasksPage";
+import PublicationsPage from "./features/publications/PublicationsPage";
+import TeamsPage from "./features/teams/TeamsPage";
+import TeamDetailPage from "./features/teams/TeamDetailPage";
+import AreaProjectsPage from "./features/organization/pages/AreaProjectsPage";
+import AccountsPage from "./features/organization/pages/AccountsPage";
+import RecoveryRequestsPage from "./features/organization/pages/RecoveryRequestsPage";
+import DashboardPage from "./features/home/views/Dashboard/DashboardPage";
 
-export const HomeRedirect = lazy(() => import("./features/home/HomeRedirect"));
-export const HomePage = lazy(() => import("./features/home/pages/HomePage"));
 export const dashboardPath = "/organizacion/dashboard";
-export const MyTasksPage = lazy(
-  () => import("./features/home/pages/MyTasksPage"),
-);
-export const PublicationsPage = lazy(
-  () => import("./features/publications/PublicationsPage"),
-);
-const TeamsPage = lazy(() => import("./features/teams/TeamsPage"));
-const TeamDetailPage = lazy(() => import("./features/teams/TeamDetailPage"));
-const AreaProjectsPage = lazy(
-  () => import("./features/organization/pages/AreaProjectsPage"),
-);
-const AccountsPage = lazy(
-  () => import("./features/organization/pages/AccountsPage"),
-);
-const RecoveryRequestsPage = lazy(
-  () => import("./features/organization/pages/RecoveryRequestsPage"),
-);
 
 export interface NavChildRoute {
   title: string;
@@ -181,9 +171,7 @@ export const appModules: NavModule[] = [
         title: "Dashboard general",
         path: dashboardPath,
         Icon: ActivityIcon,
-        Component: lazy(
-          () => import("./features/home/views/Dashboard/DashboardPage"),
-        ),
+        Component: DashboardPage,
       },
       {
         title: "Proyectos del área",

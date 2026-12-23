@@ -11,7 +11,7 @@ import {
   setProjectFavorite,
 } from "../../../core/services/projectService";
 import { setProjectMemberRole } from "../services";
-import { errorText } from "../../../core/api/httpClient";
+import { ApiError, errorText } from "../../../core/api/httpClient";
 import { useToast } from "../../../hooks/useToast";
 
 export function useProject(projectId: number) {
@@ -72,7 +72,10 @@ export function useProject(projectId: number) {
       );
       addToast({
         icon: "error",
-        title: "Error al actualizar favorito",
+        title:
+          err instanceof ApiError && err.title
+            ? err.title
+            : "Error al actualizar favorito",
         message: errorText(err),
       });
     } finally {

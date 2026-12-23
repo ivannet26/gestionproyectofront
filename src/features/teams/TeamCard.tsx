@@ -33,19 +33,19 @@ export default function TeamCard({
           className={`relative flex aspect-square w-full items-center justify-center rounded-xl ${initialColor(team.name)} text-neutral-100`}
         >
           <span className="text-5xl font-medium">{initials}</span>
-          <div className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
+          <div className="absolute right-2 top-2 flex items-center gap-1 rounded-lg bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
             <button
               type="button"
               onClick={() => open("equipo", team.id)}
               aria-label="Ver detalle del equipo"
-              className="inline-flex items-center justify-center rounded-md p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="inline-flex items-center justify-center rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <EyeIcon className="size-4" />
             </button>
             <Link
               to={`/equipos/${team.id}`}
               aria-label="Abrir equipo"
-              className="inline-flex items-center justify-center rounded-md p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="inline-flex items-center justify-center rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <ChevronDownIcon className="size-4 -rotate-90" />
             </Link>
@@ -54,7 +54,7 @@ export default function TeamCard({
               disabled={!canManage}
               onClick={() => onEdit(team)}
               title={canManage ? "Editar equipo" : "Solo administradores"}
-              className="inline-flex items-center justify-center rounded-md p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="inline-flex items-center justify-center rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <EditIcon className="size-4" />
             </button>
@@ -63,7 +63,7 @@ export default function TeamCard({
               disabled={!canManage}
               onClick={() => onAddMember(team)}
               title={canManage ? "Añadir integrante" : "Solo administradores"}
-              className="inline-flex items-center justify-center rounded-md p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
+              className="inline-flex items-center justify-center rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <PlusIcon className="size-4" />
             </button>

@@ -35,7 +35,7 @@ export default function RecoveryPage() {
       </form>
       <Link
         className="w-fit cursor-pointer text-xs text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
-        to="/"
+        to="/login"
       >
         Volver al acceso
       </Link>

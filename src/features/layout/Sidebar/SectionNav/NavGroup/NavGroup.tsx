@@ -24,7 +24,7 @@ export default function NavGroup({
           {title}
         </p>
       ) : (
-        <div className="group mb-1 h-7 flex items-center gap-1 rounded-md px-2 py-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800 [&:has(.nav-action:hover)]:bg-transparent dark:[&:has(.nav-action:hover)]:bg-transparent">
+        <div className="group mb-1 h-7 flex items-center gap-1 rounded-lg px-2 py-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800 [&:has(.nav-action:hover)]:bg-transparent dark:[&:has(.nav-action:hover)]:bg-transparent">
           <button
             type="button"
             onClick={() => setOpen((current) => !current)}

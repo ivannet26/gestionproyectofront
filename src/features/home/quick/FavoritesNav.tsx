@@ -36,7 +36,7 @@ export default function FavoritesNav() {
                 </Link>
                 <button
                   type="button"
-                  className="nav-action hidden group-hover:block shrink-0 rounded-md p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                  className="nav-action hidden group-hover:block shrink-0 rounded-lg p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700"
                   onClick={() => remove(item)}
                 >
                   <XIcon className="size-3.5" />

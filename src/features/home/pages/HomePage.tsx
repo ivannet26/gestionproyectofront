@@ -71,14 +71,17 @@ export default function HomePage() {
         <div className="flex max-w-md flex-col items-center text-center">
           <EmptyState
             icon={ProjectsIcon}
-            message="No tienes acceso a este proyecto o aún no formas parte de él. Puedes revisar las ofertas en Publicaciones o solicitar acceso a un administrador."
+            title="Proyecto no disponible"
+            description="No tienes acceso a este proyecto o aún no formas parte de él. Puedes revisar las ofertas en Publicaciones o solicitar acceso a un administrador."
+            actions={
+              <Link
+                to="/publicaciones"
+                className="inline-flex items-center rounded-lg bg-neutral-800 px-3 py-1.5 text-xs font-medium text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-800 dark:hover:bg-neutral-200"
+              >
+                Ver publicaciones
+              </Link>
+            }
           />
-          <Link
-            to="/publicaciones"
-            className="mt-3 inline-flex items-center rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-100 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
-          >
-            Ver publicaciones
-          </Link>
         </div>
       </main>
     );

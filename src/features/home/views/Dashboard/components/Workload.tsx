@@ -3,13 +3,18 @@ import type { DashboardStatistics } from "../../../../../core/interfaces/dashboa
 import { count } from "../utils/format";
 import Panel from "./Panel";
 
-export default function Workload({ workload }: Pick<DashboardStatistics, "workload">) {
+export default function Workload({
+  workload,
+}: Pick<DashboardStatistics, "workload">) {
   const [group, setGroup] = useState<"areas" | "responsibles">("areas");
   const rows = workload[group];
   const max = rows.reduce((n, row) => Math.max(n, row.count), 1);
   return (
-    <Panel title="Carga de trabajo" className="@3xl:col-span-5 @min-[90rem]:col-span-4">
-      <div className="mb-3 inline-flex rounded-md bg-neutral-100 p-0.5 dark:bg-neutral-800">
+    <Panel
+      title="Carga de trabajo"
+      className="@3xl:col-span-5 @min-[90rem]:col-span-4"
+    >
+      <div className="mb-3 inline-flex rounded-lg bg-neutral-100 p-0.5 dark:bg-neutral-800">
         {(
           [
             ["areas", "Por área"],

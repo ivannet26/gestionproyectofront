@@ -48,16 +48,30 @@ export default function TaskProperties({
   startDate,
 }: TaskPropertiesProps) {
   const [stateSearch, setStateSearch] = useState("");
-  const canAssign = project.permissions.assign_tasks && (!task || task.permissions.assign);
-  const states = [...(project.estados ?? [])].sort((a, b) => a.orden - b.orden || a.id - b.id);
-  const filtered = states.filter((state) => state.nombre.toLocaleLowerCase("es").includes(stateSearch.trim().toLocaleLowerCase("es")));
-  const current = states.find((state) => String(state.id) === stateCode || state.nombre === stateCode);
+  const canAssign =
+    project.permissions.assign_tasks && (!task || task.permissions.assign);
+  const states = [...(project.estados ?? [])].sort(
+    (a, b) => a.orden - b.orden || a.id - b.id,
+  );
+  const filtered = states.filter((state) =>
+    state.nombre
+      .toLocaleLowerCase("es")
+      .includes(stateSearch.trim().toLocaleLowerCase("es")),
+  );
+  const current = states.find(
+    (state) => String(state.id) === stateCode || state.nombre === stateCode,
+  );
   const stateName = current?.nombre ?? "Estado";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       {!task && (
-        <TaskProperty id="task-initial-state" label="Estado inicial" value={stateName} icon={StatusIcon}>
+        <TaskProperty
+          id="task-initial-state"
+          label="Estado inicial"
+          value={stateName}
+          icon={StatusIcon}
+        >
           {(close) => (
             <>
               <input
@@ -66,9 +80,9 @@ export default function TaskProperties({
                 placeholder="Buscar estado"
                 value={stateSearch}
                 onChange={(event) => setStateSearch(event.target.value)}
-                className="w-full rounded-md border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 placeholder:text-neutral-500 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 placeholder:text-neutral-500 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
               />
-              <div className="mt-2 max-h-60 overflow-y-auto rounded-md border border-neutral-200 dark:border-neutral-800">
+              <div className="mt-2 max-h-60 overflow-y-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
                 {filtered.map((state) => {
                   const Icon = getIcon(state.icono);
                   return (
@@ -82,16 +96,25 @@ export default function TaskProperties({
                       }}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex shrink-0" style={{ color: state.color }}>
+                        <span
+                          className="inline-flex shrink-0"
+                          style={{ color: state.color }}
+                        >
                           <Icon className="size-4" />
                         </span>
                         <span>{state.nombre}</span>
                       </div>
-                      {String(state.id) === stateCode && <CheckIcon className="size-4" />}
+                      {String(state.id) === stateCode && (
+                        <CheckIcon className="size-4" />
+                      )}
                     </button>
                   );
                 })}
-                {filtered.length === 0 && <p className="p-3 text-xs text-neutral-500 dark:text-neutral-400">No hay estados.</p>}
+                {filtered.length === 0 && (
+                  <p className="p-3 text-xs text-neutral-500 dark:text-neutral-400">
+                    No hay estados.
+                  </p>
+                )}
               </div>
             </>
           )}

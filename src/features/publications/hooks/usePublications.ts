@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   Publication,
   PublicationCreateData,
@@ -13,8 +12,8 @@ import {
   publicationErrorText,
   updatePublication,
 } from "../../../core/services/publicationService";
-import { publicationMatchesFilters } from "../utils/publication";
 import { refreshProjectState } from "../../home/utils/projectQueries";
+import { useAuth } from "../../../hooks/useAuth";
 
 export function usePublications({
   search,
@@ -22,86 +21,52 @@ export function usePublications({
   project_id: projectId,
 }: PublicationFilters = {}) {
   const queryClient = useQueryClient();
-  const [data, setData] = useState<Publication[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
+  const { user } = useAuth();
+  const filters = { search, state, project_id: projectId };
+  const queryKey = ["publications", user?.id, filters] as const;
+  const query = useQuery<Publication[]>({
+    queryKey,
+    queryFn: () => listPublications(filters),
+    enabled: Boolean(user),
+  });
 
-  useEffect(() => {
-    let active = true;
-    listPublications({ search, state, project_id: projectId })
-      .then((response) => {
-        if (!active) return;
-        setData(Array.isArray(response) ? response : []);
-        setError("");
-      })
-      .catch((failure: unknown) => {
-        if (active) setError(publicationErrorText(failure));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [search, state, projectId, reloadKey]);
+  function invalidatePublications() {
+    void queryClient.invalidateQueries({
+      queryKey: ["publications", user?.id],
+    });
+  }
 
-  const refetch = useCallback(() => {
-    setLoading(true);
-    setReloadKey((key) => key + 1);
-  }, []);
+  async function create(payload: PublicationCreateData) {
+    const created = await createPublication(payload);
+    refreshProjectState(queryClient, created.project.id);
+    invalidatePublications();
+    return created;
+  }
 
-  const matches = useCallback(
-    (publication: Publication) =>
-      publicationMatchesFilters(publication, {
-        search,
-        state,
-        project_id: projectId,
-      }),
-    [search, state, projectId],
-  );
+  async function update(
+    publicationId: number,
+    payload: PublicationUpdateData,
+  ) {
+    const updated = await updatePublication(publicationId, payload);
+    refreshProjectState(queryClient, updated.project.id);
+    invalidatePublications();
+    return updated;
+  }
 
-  const create = useCallback(
-    async (payload: PublicationCreateData) => {
-      const created = await createPublication(payload);
-      refreshProjectState(queryClient, created.project.id);
-      setData((current) =>
-        matches(created)
-          ? [created, ...current.filter((item) => item.id !== created.id)]
-          : current,
-      );
-      return created;
-    },
-    [matches, queryClient],
-  );
+  async function apply(publicationId: number) {
+    const updated = await applyToPublication(publicationId);
+    refreshProjectState(queryClient, updated.project.id);
+    invalidatePublications();
+    return updated;
+  }
 
-  const update = useCallback(
-    async (publicationId: number, payload: PublicationUpdateData) => {
-      const updated = await updatePublication(publicationId, payload);
-      refreshProjectState(queryClient, updated.project.id);
-      setData((current) =>
-        current
-          .map((item) => (item.id === updated.id ? updated : item))
-          .filter(matches),
-      );
-      return updated;
-    },
-    [matches, queryClient],
-  );
-
-  const apply = useCallback(
-    async (publicationId: number) => {
-      const updated = await applyToPublication(publicationId);
-      refreshProjectState(queryClient, updated.project.id);
-      setData((current) =>
-        current
-          .map((item) => (item.id === updated.id ? updated : item))
-          .filter(matches),
-      );
-      return updated;
-    },
-    [matches, queryClient],
-  );
-
-  return { data, loading, error, refetch, create, update, apply };
+  return {
+    data: query.data ?? [],
+    loading: query.isLoading,
+    error: query.error ? publicationErrorText(query.error) : "",
+    refetch: query.refetch,
+    create,
+    update,
+    apply,
+  };
 }

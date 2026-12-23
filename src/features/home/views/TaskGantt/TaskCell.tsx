@@ -44,16 +44,16 @@ import AssigneeSelector from "../../shared/ResponsiblePicker/AssigneeSelector";
 
 const styles = {
   editor:
-    "grid gap-2.5 [&_fieldset]:min-w-0 [&_fieldset]:m-0 [&_fieldset]:p-0 [&_fieldset]:[border:0] [&_textarea]:w-full [&_textarea]:p-2 [&_textarea]:border [&_textarea]:border-neutral-200 [&_textarea]:rounded-md [&_textarea]:resize-y",
+    "grid gap-2.5 [&_fieldset]:min-w-0 [&_fieldset]:m-0 [&_fieldset]:p-0 [&_fieldset]:[border:0] [&_textarea]:w-full [&_textarea]:p-2 [&_textarea]:border [&_textarea]:border-neutral-200 [&_textarea]:rounded-lg [&_textarea]:resize-y",
   options:
     "max-h-60 overflow-y-auto [&_h3]:mt-3 [&_h3]:mx-1.5 [&_h3]:mb-[5px] [&_h3]:text-neutral-600 [&_h3]:text-[0.75rem] [&_h3]:",
   option:
-    "flex items-center gap-2 w-full min-h-9 my-0.5 mx-0 py-[7px] px-2 [border:0] rounded-md   text-neutral-700 dark:text-neutral-100 dark:aria-pressed:bg-neutral-800 text-left text-[0.8125rem] cursor-pointer aria-pressed:bg-neutral-100 aria-pressed:[@media(pointer:coarse)]:min-h-11",
+    "flex items-center gap-2 w-full min-h-9 my-0.5 mx-0 py-[7px] px-2 [border:0] rounded-lg   text-neutral-700 dark:text-neutral-100 dark:aria-pressed:bg-neutral-800 text-left text-[0.8125rem] cursor-pointer aria-pressed:bg-neutral-100 aria-pressed:[@media(pointer:coarse)]:min-h-11",
   check: "ml-auto",
   priority:
     "inline-flex min-w-0 max-w-full items-center gap-1.5 text-neutral-700 dark:text-neutral-300",
   editorActions:
-    "flex justify-end gap-2 pt-2.5 border-t border-neutral-200 [&_button]:min-h-[34px] [&_button]:py-1.5 [&_button]:px-3 [&_button]:text-[0.8125rem] [&_button]:rounded-md [&_button]:cursor-pointer [&_button:not(.primary-button)]:  [&_button:not(.primary-button)]:text-neutral-700 dark:[&_button:not(.primary-button)]:text-neutral-200 [&_button:not(.primary-button)]:border [&_button:not(.primary-button)]:border-neutral-200",
+    "flex justify-end gap-2 pt-2.5 border-t border-neutral-200 [&_button]:min-h-[34px] [&_button]:py-1.5 [&_button]:px-3 [&_button]:text-[0.8125rem] [&_button]:rounded-lg [&_button]:cursor-pointer [&_button:not(.primary-button)]:  [&_button:not(.primary-button)]:text-neutral-700 dark:[&_button:not(.primary-button)]:text-neutral-200 [&_button:not(.primary-button)]:border [&_button:not(.primary-button)]:border-neutral-200",
   error:
     "m-0 text-red-700 dark:text-red-400 text-[0.75rem] [overflow-wrap:anywhere]",
 };
@@ -159,7 +159,7 @@ export function StateBadge({
   return (
     <span
       data-state={code}
-      className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-xs  text-neutral-100"
+      className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg px-2 py-1 text-xs  text-neutral-100"
       style={{ backgroundColor: themeColor(tema?.color ?? color) ?? "#737373" }}
     >
       <StateIcon

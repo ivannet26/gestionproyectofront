@@ -97,7 +97,7 @@ export default function TaskNameCell({
               <button
                 ref={trigger}
                 type="button"
-                className="inline-flex size-5 shrink-0 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                className="inline-flex size-5 shrink-0 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
                 onClick={() => setDescriptionOpen((prev) => !prev)}
                 onMouseLeave={closeOnMouseLeave}
               >

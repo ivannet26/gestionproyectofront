@@ -15,16 +15,14 @@ export default function TeamPanel({
   const { team, members, isLoading } = useTeamDetail(teamId);
 
   return (
-    <Panel
-      onClose={onClose}
-    >
+    <Panel onClose={onClose}>
       {!team ? (
         <div className="flex flex-col gap-4 px-5 py-5" aria-busy={isLoading}>
           {isLoading ? (
             <>
               <Skeleton className="h-7 w-[70%]" />
-              <Skeleton className="h-14 w-full rounded-md" />
-              <Skeleton className="h-14 w-full rounded-md" />
+              <Skeleton className="h-14 w-full rounded-lg" />
+              <Skeleton className="h-14 w-full rounded-lg" />
             </>
           ) : (
             <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">
@@ -35,7 +33,7 @@ export default function TeamPanel({
       ) : (
         <div className="flex flex-col gap-5 px-5 py-5">
           <div className="flex items-center gap-3">
-            <Avatar name={team.name} size="lg" className="rounded-md" />
+            <Avatar name={team.name} size="lg" className="rounded-lg" />
             <div className="min-w-0">
               <p className="m-0 truncate text-lg font-medium text-neutral-800 dark:text-neutral-100">
                 {team.name}
@@ -66,8 +64,12 @@ export default function TeamPanel({
               </span>
             </div>
             <div className="grid grid-cols-[120px_1fr] items-center gap-3 py-2.5">
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">Estado</span>
-              <span className={`px-2 text-xs ${team.active ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-500 dark:text-neutral-400"}`}>
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                Estado
+              </span>
+              <span
+                className={`px-2 text-xs ${team.active ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-500 dark:text-neutral-400"}`}
+              >
                 {team.active ? "Activo" : "Inactivo"}
               </span>
             </div>
@@ -91,7 +93,13 @@ export default function TeamPanel({
                     <span className="truncate text-neutral-700 dark:text-neutral-200">
                       {member.worker_name}
                     </span>
-                    <span className={member.left_date ? "text-neutral-500 dark:text-neutral-400" : "text-emerald-600 dark:text-emerald-400"}>
+                    <span
+                      className={
+                        member.left_date
+                          ? "text-neutral-500 dark:text-neutral-400"
+                          : "text-emerald-600 dark:text-emerald-400"
+                      }
+                    >
                       {member.left_date ? "Inactivo" : "Activo"}
                     </span>
                   </div>

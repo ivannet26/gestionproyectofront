@@ -1,6 +1,6 @@
 export interface ApiErrorResponse {
   title: string;
-  message: string;
+  message?: string;
   timestamp: string;
   code: string;
 }

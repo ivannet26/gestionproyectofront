@@ -97,7 +97,7 @@ export default function TaskForm({
           </p>
           <input
             data-initial-focus
-            className="w-full rounded-md border border-neutral-200 bg-transparent px-2 py-1.5 text-lg text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-100"
+            className="w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-lg text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-100"
             required
             maxLength={180}
             value={name}
@@ -111,7 +111,7 @@ export default function TaskForm({
             rows={3}
             maxLength={10000}
             value={description}
-            className="w-full resize-y rounded-md border border-neutral-200 px-2 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-100"
+            className="w-full resize-y rounded-lg border border-neutral-200 px-2 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:text-neutral-100"
             placeholder="Añade una descripción (opcional)…"
             onChange={(event) => setDescription(event.target.value)}
           />

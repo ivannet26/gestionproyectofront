@@ -47,7 +47,7 @@ export default function AssigneeSelector({
         <button
           type="button"
           onClick={() => onChange([])}
-          className={`flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${none ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
+          className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${none ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
         >
           <span className="flex size-5 shrink-0 items-center justify-center text-neutral-400 dark:text-neutral-500">
             <UserIcon className="size-3.5" />
@@ -63,7 +63,7 @@ export default function AssigneeSelector({
               key={person.id}
               type="button"
               onClick={() => toggle(id)}
-              className={`flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${isSelected ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
+              className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${isSelected ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
             >
               <Avatar name={person.name} size="xs" />
               <span className="min-w-0 flex-1 truncate capitalize">

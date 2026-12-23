@@ -49,7 +49,7 @@ function ProjectDateField({
         type="button"
         title={label}
         onClick={() => setOpen(!open)}
-        className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
+        className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
       >
         <CalendarIcon className="size-4 shrink-0 text-neutral-400" />
         <span className="truncate">

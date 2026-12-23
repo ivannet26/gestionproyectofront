@@ -128,7 +128,7 @@ export default function QuickTaskRow({
         </button>
         <button
           type="submit"
-          className="rounded-md bg-neutral-800 px-2.5 py-1 font-medium text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-800 dark:hover:bg-neutral-200"
+          className="rounded-lg bg-neutral-800 px-2.5 py-1 font-medium text-neutral-100 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-800 dark:hover:bg-neutral-200"
         >
           {draft.busy ? "Guardando…" : "Guardar"}
         </button>
@@ -136,7 +136,7 @@ export default function QuickTaskRow({
       {draft.uncertain && onCheckCreation && (
         <button
           type="button"
-          className="rounded-md px-2 py-1 text-xs underline"
+          className="rounded-lg px-2 py-1 text-xs underline"
           onClick={onCheckCreation}
         >
           Consultar tareas antes de otra creación
@@ -145,7 +145,7 @@ export default function QuickTaskRow({
       {draft.uncertain && (
         <button
           type="button"
-          className="rounded-md px-2 py-1 text-xs underline"
+          className="rounded-lg px-2 py-1 text-xs underline"
           onClick={() => onClose(true)}
         >
           Cerrar borrador sin reenviar

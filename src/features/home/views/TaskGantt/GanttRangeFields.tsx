@@ -56,7 +56,7 @@ export default function GanttRangeFields({
                 onFocus={() => setActive(id)}
                 onClick={() => setActive(id)}
                 onChange={(event) => field.change(event.target.value)}
-                className="min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 focus-visible:outline-2 focus-visible:outline-neutral-400 data-[active]:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:scheme-dark dark:focus-visible:outline-neutral-500 dark:data-[active]:border-neutral-500"
+                className="min-w-0 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 focus-visible:outline-2 focus-visible:outline-neutral-400 data-[active]:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:scheme-dark dark:focus-visible:outline-neutral-500 dark:data-[active]:border-neutral-500"
               />
             </label>
           );

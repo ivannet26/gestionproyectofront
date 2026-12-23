@@ -18,7 +18,7 @@ export default function TaskDueDateCell({ view }: { view: TaskFieldView }) {
           type="button"
           title="Fecha límite"
           onClick={() => setOpen(!open)}
-          className="flex h-full w-full items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-neutral-700 hover:border-neutral-300 dark:text-neutral-300 dark:hover:border-neutral-700"
+          className="flex h-full w-full items-center gap-1.5 rounded-lg border border-transparent px-2 text-xs text-neutral-700 hover:border-neutral-300 dark:text-neutral-300 dark:hover:border-neutral-700"
         >
           <CalendarIcon
             className="size-4 shrink-0 text-neutral-400"

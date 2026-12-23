@@ -136,7 +136,7 @@ export default function TaskStatusConfigurationDialog({
                       <button
                         type="button"
                         onClick={() => openAdd(category.value)}
-                        className="inline-flex items-center justify-center rounded-md p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+                        className="inline-flex items-center justify-center rounded-lg p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
                       >
                         <PlusIcon className="size-3.5" />
                       </button>

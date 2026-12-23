@@ -47,7 +47,7 @@ export default function DueDatePopup({
         title={title}
         disabled={!task.permissions.edit}
         onClick={() => setOpen(!open)}
-        className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
+        className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
       >
         <CalendarIcon className="size-4 text-neutral-500 dark:text-neutral-400" />
         {dateValue ? (

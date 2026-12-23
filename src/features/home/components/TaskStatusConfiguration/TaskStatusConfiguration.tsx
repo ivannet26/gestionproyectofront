@@ -1,11 +1,6 @@
-import { lazy, Suspense } from "react";
 import type { ComponentProps } from "react";
-import Modal from "../../../../shared/components/Modal/Modal";
+import ConfigurationDialog from "./TaskStatusConfigurationDialog";
 import Skeleton from "../../../../shared/components/Skeleton/Skeleton";
-
-const ConfigurationDialog = lazy(
-  () => import("./TaskStatusConfigurationDialog"),
-);
 
 export function TaskStatusSkeleton() {
   return (
@@ -30,19 +25,5 @@ export function TaskStatusSkeleton() {
 export default function TaskStatusConfiguration(
   props: ComponentProps<typeof ConfigurationDialog>,
 ) {
-  return (
-    <Suspense
-      fallback={
-        <Modal
-          title="Configurar estados"
-          onClose={props.onClose}
-          statusComposer
-        >
-          <TaskStatusSkeleton />
-        </Modal>
-      }
-    >
-      <ConfigurationDialog {...props} />
-    </Suspense>
-  );
+  return <ConfigurationDialog {...props} />;
 }

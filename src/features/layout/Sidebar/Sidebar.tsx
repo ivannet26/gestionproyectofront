@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import InviteButton from "./InviteButton/InviteButton";
@@ -6,12 +6,9 @@ import SidebarCreateMenu from "./SidebarCreateMenu/SidebarCreateMenu";
 import LogoutIcon from "../../../shared/icons/LogoutIcon";
 import SettingsIcon from "../../../shared/icons/SettingsIcon";
 import type { NavModule } from "../../../routes";
+import SettingsModal from "../../SettingsModal/SettingsModal";
+import ConfirmModal from "../../../shared/components/ConfirmModal/ConfirmModal";
 import gmLogoSmall from "../../../assets/gm-logo-small.png";
-
-const SettingsModal = lazy(() => import("../../SettingsModal/SettingsModal"));
-const ConfirmModal = lazy(
-  () => import("../../../shared/components/ConfirmModal/ConfirmModal"),
-);
 
 interface SidebarProps {
   modules: NavModule[];
@@ -109,9 +106,7 @@ export default function Sidebar({
       </button>
 
       {settingsOpen && (
-        <Suspense fallback={null}>
-          <SettingsModal onClose={() => setSettingsOpen(false)} />
-        </Suspense>
+        <SettingsModal onClose={() => setSettingsOpen(false)} />
       )}
 
       {logoutOpen && (

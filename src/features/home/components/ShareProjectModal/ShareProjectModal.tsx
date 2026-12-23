@@ -130,11 +130,11 @@ export default function ShareProjectModal({
               Compartir con
             </p>
             <div className="space-y-1">
-              <div className="rounded-md">
+              <div className="rounded-lg">
                 <button
                   type="button"
                   onClick={() => setOpenWorkers((value) => !value)}
-                  className="flex w-full items-center justify-between gap-3 rounded-md p-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                  className="flex w-full items-center justify-between gap-3 rounded-lg p-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800"
                 >
                   <span className="flex items-center gap-2">
                     <ChevronIcon
@@ -204,11 +204,11 @@ export default function ShareProjectModal({
                 )}
               </div>
 
-              <div className="rounded-md">
+              <div className="rounded-lg">
                 <button
                   type="button"
                   onClick={() => setOpenTeams((value) => !value)}
-                  className="flex w-full items-center justify-between gap-3 rounded-md p-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                  className="flex w-full items-center justify-between gap-3 rounded-lg p-2 text-sm font-medium text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800"
                 >
                   <span className="flex items-center gap-2">
                     <ChevronIcon

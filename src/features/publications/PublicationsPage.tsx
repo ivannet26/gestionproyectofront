@@ -1,7 +1,7 @@
 import Button from "../../shared/components/Button/Button";
 import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
-import EmptyProjectIcon from "../../shared/icons/states/EmptyProjectIcon";
+import EmptyProjectIcon from "../../shared/icons/illustrations/EmptyProjectIcon";
 import SectionHeader from "../layout/SectionHeader/SectionHeader";
 import PublicationDetail from "./components/PublicationDetail";
 import PublicationForm from "./components/PublicationForm";
@@ -62,18 +62,19 @@ export default function PublicationsPage({
         ) : page.error && page.data.length === 0 ? (
           <EmptyState
             icon={EmptyProjectIcon}
-            message="No se pudieron cargar las publicaciones."
+            title="No se pudieron cargar las publicaciones"
           />
         ) : page.data.length === 0 ? (
           hasFilters ? (
             <EmptyState
               icon={EmptyProjectIcon}
-              message="No se han encontrado resultados que coincidan."
+              title="Sin resultados"
+              description="No se han encontrado resultados que coincidan."
             />
           ) : (
             <EmptyState
               icon={EmptyProjectIcon}
-              message="No hay publicaciones abiertas"
+              title="No hay publicaciones abiertas"
             />
           )
         ) : (

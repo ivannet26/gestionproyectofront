@@ -30,7 +30,7 @@ export default function Table<T>({
   emptyMessage = "No hay registros disponibles.",
 }: TableProps<T>) {
   return (
-    <section className="overflow-hidden rounded-md border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+    <section className="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
       <div className="w-full overflow-x-auto">
         <table
           className="w-full border-collapse text-left text-xs text-neutral-600 dark:text-neutral-400"
@@ -53,46 +53,48 @@ export default function Table<T>({
             </tr>
           </thead>
           <tbody>
-            {isLoading ? (
-              Array.from({ length: skeletonRows }, (_, rowIndex) => (
-                <tr
-                  key={rowIndex}
-                  className="border-b border-neutral-200 dark:border-neutral-800 last:border-b-0"
-                >
-                  {columns.map((col) => (
-                    <td
-                      key={col.key}
-                      className={`px-3 py-2.5 ${col.cellClassName ?? ""}`}
-                    >
-                      <Skeleton
-                        className={col.skeletonWidth !== undefined ? "h-3" : "h-3 w-4/5"}
-                        style={
-                          col.skeletonWidth !== undefined
-                            ? { width: col.skeletonWidth }
-                            : undefined
-                        }
-                      />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            ) : (
-              data.map((item) => (
-                <tr
-                  key={keyExtractor(item)}
-                  className="border-b border-neutral-200 hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-800 last:border-b-0"
-                >
-                  {columns.map((col) => (
-                    <td
-                      key={col.key}
-                      className={`px-3 py-2.5 ${col.cellClassName ?? ""}`}
-                    >
-                      {col.render(item)}
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
+            {isLoading
+              ? Array.from({ length: skeletonRows }, (_, rowIndex) => (
+                  <tr
+                    key={rowIndex}
+                    className="border-b border-neutral-200 dark:border-neutral-800 last:border-b-0"
+                  >
+                    {columns.map((col) => (
+                      <td
+                        key={col.key}
+                        className={`px-3 py-2.5 ${col.cellClassName ?? ""}`}
+                      >
+                        <Skeleton
+                          className={
+                            col.skeletonWidth !== undefined
+                              ? "h-3"
+                              : "h-3 w-4/5"
+                          }
+                          style={
+                            col.skeletonWidth !== undefined
+                              ? { width: col.skeletonWidth }
+                              : undefined
+                          }
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              : data.map((item) => (
+                  <tr
+                    key={keyExtractor(item)}
+                    className="border-b border-neutral-200 hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-800 last:border-b-0"
+                  >
+                    {columns.map((col) => (
+                      <td
+                        key={col.key}
+                        className={`px-3 py-2.5 ${col.cellClassName ?? ""}`}
+                      >
+                        {col.render(item)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
           </tbody>
         </table>
       </div>
