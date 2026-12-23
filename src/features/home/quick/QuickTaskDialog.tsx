@@ -1,3 +1,4 @@
+import TrashIcon from "../../../shared/icons/actions/TrashIcon";
 import StarIcon from "../../../shared/icons/StarIcon";
 import EditIcon from "../../../shared/icons/actions/EditIcon";
 import RelationIcon from "../../../shared/icons/RelationIcon";
@@ -95,6 +96,14 @@ export default function QuickTaskDialog(props: DialogActions) {
             <CalendarIcon className="size-4" />
             Desprogramar
           </button>
+          <button
+            className={item}
+            disabled={!task?.permissions.edit || !task.quick_revision}
+            onClick={() => setMode("archive")}
+          >
+            <TrashIcon className="size-4" />
+            Eliminar
+          </button>
         </fieldset>
       )}
       {mode === "relations" && (
@@ -176,7 +185,7 @@ export default function QuickTaskDialog(props: DialogActions) {
           </div>
         </fieldset>
       )}
-      {["rename", "unschedule"].includes(mode) && task && (
+      {["rename", "unschedule", "archive"].includes(mode) && task && (
         <form
           className="grid gap-2 p-2"
           onSubmit={(e) => {
@@ -196,7 +205,9 @@ export default function QuickTaskDialog(props: DialogActions) {
               onChange={(e) => setName(e.target.value)}
             />
           ) : (
-            <p>{task.name}</p>
+            <p className="break-words">
+              {mode === "archive" ? `¿Eliminar «${task.name}»? Podrás deshacerlo durante 10 segundos.` : task.name}
+            </p>
           )}
           <div className="flex justify-end gap-2">
             <button type="button" disabled={busy} onClick={onClose}>
@@ -206,7 +217,7 @@ export default function QuickTaskDialog(props: DialogActions) {
               className="rounded bg-neutral-700 px-2 py-1 text-neutral-100 disabled:opacity-50"
               disabled={busy || (mode === "rename" && !name.trim())}
             >
-              {mode === "rename" ? "Guardar" : "Desprogramar"}
+              {mode === "rename" ? "Guardar" : mode === "archive" ? "Eliminar" : "Desprogramar"}
             </button>
           </div>
         </form>

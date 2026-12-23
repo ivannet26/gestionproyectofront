@@ -25,7 +25,7 @@ export interface Anchor extends TaskIdentity {
   y: number;
   trigger: HTMLElement;
 }
-type Mode = "menu" | "rename" | "relations" | "picker" | "unschedule";
+type Mode = "menu" | "rename" | "relations" | "picker" | "unschedule" | "archive";
 export interface DialogActions {
   target: Anchor;
   favorite: boolean;
@@ -164,6 +164,7 @@ export function useQuickTaskDialog({
           ? "Esta tarea bloquea…"
           : "Esta tarea está bloqueada por…",
     unschedule: "Desprogramar tarea",
+    archive: "Eliminar tarea",
   }[mode];
   function link(id: number) {
     return execute(() =>
@@ -183,7 +184,7 @@ export function useQuickTaskDialog({
     return execute(async () => {
       if (mode === "rename")
         await updateTaskTitle(target.projectId, target.taskId, name.trim());
-      else if (mode === "unschedule" && task.quick_revision) {
+      else if ((mode === "unschedule" || mode === "archive") && task.quick_revision) {
         const receipt = await taskOperation(
           target,
           mode,

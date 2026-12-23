@@ -10,13 +10,31 @@ import {
   type Favorite,
   type Receipt,
 } from "../../../core/services/quickTaskService";
-import type { Task } from "../../../core/interfaces/task.interface";
+import type { TaskIdentity, Task } from "../../../core/interfaces/task.interface";
 import type { Anchor } from "./useQuickTaskDialog";
 interface Notice extends Receipt {
-  target: Anchor;
+  target: TaskIdentity;
   label: string;
   deadline: number;
 }
+function noticeLabel(action: Receipt["action"]) {
+  return action === "archive" ? "Tarea eliminada" : "Tarea desprogramada";
+}
+
+function restoreNotices(storageKey: string): Notice[] {
+  try {
+    const saved: Notice[] = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+    return saved.filter((n) =>
+      (n.action === "archive" || n.action === "unschedule") &&
+      typeof n.token === "string" && n.token.length > 0 && n.deadline > Date.now() && n.deadline <= Date.now() + 10_000 &&
+      Number.isSafeInteger(n.target.projectId) && Number.isSafeInteger(n.target.taskId) &&
+      /^[a-f0-9-]{36}$/i.test(n.key)
+    ).map((n) => ({ ...n, label: noticeLabel(n.action) }));
+  } catch {
+    return [];
+  }
+}
+
 export function useQuickTasks(userId: number) {
   const { pathname } = useLocation(),
     client = useQueryClient(),
@@ -25,8 +43,17 @@ export function useQuickTasks(userId: number) {
     queryKey: ["favorites", userId],
     queryFn: listFavorites,
   });
+  const storageKey = `gm:undo:${userId}`;
   const [target, setTarget] = useState<Anchor | null>(null),
-    [notices, setNotices] = useState<Notice[]>([]);
+    [notices, setNotices] = useState<Notice[]>(() => restoreNotices(storageKey));
+  useEffect(() => {
+    try {
+      if (notices.length) localStorage.setItem(storageKey, JSON.stringify(notices));
+      else localStorage.removeItem(storageKey);
+    } catch {
+      return;
+    }
+  }, [notices, storageKey]);
   const pending = useRef(new Set<string>());
   useEffect(() => {
     const select = (event: MouseEvent | KeyboardEvent) => {
@@ -133,6 +160,7 @@ export function useQuickTasks(userId: number) {
       "task-activity",
       "task-subtasks",
       "projectCharts",
+      "dashboardStatistics",
       "relation-options",
       "quick-candidates",
     ]);
@@ -159,11 +187,11 @@ export function useQuickTasks(userId: number) {
 
   function offerUndo(receipt: Receipt) {
     if (!target) return;
-    if (receipt.undone || !receipt.remaining_ms) return;
+    if (!receipt.token || receipt.undone || !receipt.remaining_ms) return;
     const notice = {
       ...receipt,
-      target,
-      label: "Tarea desprogramada",
+      target: { projectId: target.projectId, taskId: target.taskId },
+      label: noticeLabel(receipt.action),
       deadline: Date.now() + receipt.remaining_ms,
     };
     setNotices((current) => [
@@ -175,10 +203,10 @@ export function useQuickTasks(userId: number) {
     setNotices((s) => s.filter((n) => n.key !== key));
   }
   async function undo(n: Notice) {
-    if (pending.current.has(n.key)) return;
+    if (!n.token || pending.current.has(n.key)) return;
     pending.current.add(n.key);
     try {
-      await undoTaskOperation(n.target, n.key);
+      await undoTaskOperation(n.target, n.key, n.token);
       dismiss(n.key);
       changed();
     } catch (e) {
