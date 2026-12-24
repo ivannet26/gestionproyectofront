@@ -35,7 +35,7 @@ function ToastItem({
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       onClose(toast.id);
-    }, 1000000);
+    }, 10000);
 
     return () => {
       clearTimeout(timeoutId);

@@ -18,7 +18,7 @@
   h1,
   h2,
   h3 {
-    @apply text-neutral-800 font-medium;
+    @apply text-neutral-800 font-medium dark:text-neutral-100;
   }
 
   select option {

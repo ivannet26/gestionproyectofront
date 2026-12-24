@@ -30,7 +30,7 @@ export default function Sidebar({
   return (
     <aside className="flex w-13 shrink-0 flex-col items-center gap-1.5 py-1.5 max-md:w-full max-md:flex-row max-md:justify-between">
       <Link
-        to={user?.role === "ADMINISTRADOR" ? "/organizacion/cuentas" : "/"}
+        to={"/"}
         className="mb-1 flex shrink-0 items-center justify-center rounded-xl bg-neutral-200 p-1 dark:bg-neutral-800"
       >
         <span className="btn-primary flex size-6.5 items-center justify-center rounded-lg">
@@ -86,9 +86,7 @@ export default function Sidebar({
         <LogoutIcon className="size-4.5 shrink-0" />
       </button>
 
-      {settingsOpen && (
-        <SettingsModal onClose={() => setSettingsOpen(false)} />
-      )}
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
 
       {logoutOpen && (
         <ConfirmModal

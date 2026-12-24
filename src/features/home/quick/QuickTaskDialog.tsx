@@ -68,7 +68,7 @@ export default function QuickTaskDialog(props: DialogActions) {
           )
             onClose();
         }}
-        className="popup shadow-main inset-auto m-0 overflow-auto overscroll-contain backdrop:bg-transparent w-50"
+        className="popup inset-auto m-0 w-50 overflow-auto overscroll-contain backdrop:bg-transparent"
       >
         <div className="flex flex-col gap-1">
           {mode !== "menu" && <h2 className="px-2 py-1.5 text-sm">{title}</h2>}
