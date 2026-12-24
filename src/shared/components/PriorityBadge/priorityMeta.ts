@@ -14,7 +14,7 @@ export const TASK_PRIORITIES: Record<number, PriorityMeta> = {
 const FALLBACK_PRIORITY: PriorityMeta = {
   code: 0,
   label: "Sin prioridad",
-  textClass: "text-neutral-400 dark:text-neutral-500",
+  textClass: "",
 };
 
 export function getPriority(code?: number | null): PriorityMeta {

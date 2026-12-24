@@ -9,7 +9,7 @@
   }
 
   .shadow-main {
-    @apply shadow-xs shadow-neutral-200 dark:shadow-black;
+    @apply shadow-xs shadow-neutral-500 dark:shadow-black;
   }
 
   .badge {

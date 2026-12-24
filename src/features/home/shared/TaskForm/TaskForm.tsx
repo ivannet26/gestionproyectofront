@@ -20,19 +20,27 @@ function TaskOption({
   icon,
   label,
   children,
+  className,
+  style,
 }: {
   icon?: ReactNode;
   label: ReactNode;
   children: ReactNode;
+  className?: string;
+  style?: { backgroundColor?: string; borderColor?: string };
 }) {
   const { open, setOpen, trigger, panel } = usePopup();
   return (
-    <div className="relative">
+    <div className="relative inline-flex shrink-0">
       <button
         ref={trigger}
         type="button"
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 px-2 py-1.5 text-xs text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
+        style={style}
+        className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-1 text-xs leading-4 ${
+          className ??
+          "border-neutral-200 text-neutral-500 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800"
+        }`}
       >
         {icon}
         {label}
@@ -116,7 +124,9 @@ export default function TaskForm({
         </div>
         <input
           data-initial-focus
-          className="w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-lg text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:text-neutral-100 dark:focus:border-neutral-700"
+          className="w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-lg text-neutral-700 
+          placeholder:text-neutral-400 focus:border-neutral-300 focus:outline-none dark:border-neutral-800 dark:text-neutral-100 
+          dark:focus:border-neutral-800"
           required
           maxLength={180}
           value={form.name}
@@ -131,33 +141,52 @@ export default function TaskForm({
           rows={4}
           maxLength={10000}
           value={form.description}
-          className="w-full resize-none rounded-lg border border-neutral-200 px-2 py-2 text-sm text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:text-neutral-100 dark:focus:border-neutral-700"
+          className="w-full resize-none rounded-lg border border-neutral-200 px-2 py-2 text-sm text-neutral-700 placeholder:text-neutral-400 
+          focus:border-neutral-300 focus:outline-none dark:border-neutral-800 dark:text-neutral-100 dark:focus:border-neutral-800"
           placeholder="Añade una descripción (opcional)…"
           onChange={(event) => form.setDescription(event.target.value)}
         />
       </div>
 
       <div className="col-span-2 flex flex-wrap items-center gap-2">
-        {!operation.task && (
-          <TaskOption
-            label={
-              <span>
-                {options.find((option) => option.key === form.stateCode)
-                  ?.name ?? "Seleccionar estado"}
-              </span>
-            }
-          >
-            <StatePopup
-              options={options}
-              selectedKey={form.stateCode}
-              onSelect={(option) => form.setStateCode(option.key)}
-            />
-          </TaskOption>
-        )}
+        {!operation.task &&
+          (() => {
+            const selected = options.find(
+              (option) => option.key === form.stateCode,
+            );
+            return (
+              <TaskOption
+                label={
+                  <span className="uppercase">
+                    {selected?.name ?? "Seleccionar estado"}
+                  </span>
+                }
+                className={
+                  selected?.color
+                    ? "border-transparent text-neutral-50"
+                    : undefined
+                }
+                style={
+                  selected?.color
+                    ? {
+                        backgroundColor: selected.color,
+                        borderColor: selected.color,
+                      }
+                    : undefined
+                }
+              >
+                <StatePopup
+                  options={options}
+                  selectedKey={form.stateCode}
+                  onSelect={(option) => form.setStateCode(option.key)}
+                />
+              </TaskOption>
+            );
+          })()}
 
         {form.canAssign && (
           <TaskOption
-            icon={<UserIcon className="size-4 text-neutral-400" />}
+            icon={<UserIcon className="size-4" />}
             label={
               form.responsible.length
                 ? `${form.responsible.length} responsables`
@@ -173,7 +202,7 @@ export default function TaskForm({
         )}
 
         <TaskOption
-          icon={<CalendarIcon className="size-4 text-neutral-400" />}
+          icon={<CalendarIcon className="size-4" />}
           label={form.dueDate || "Sin fecha de fin"}
         >
           <DatePicker
@@ -204,7 +233,7 @@ export default function TaskForm({
         </TaskOption>
 
         <TaskOption
-          icon={<HashIcon className="size-4 text-neutral-400" />}
+          icon={<HashIcon className="size-4" />}
           label={
             form.labels.length
               ? `${form.labels.length} ${form.labels.length === 1 ? "Etiqueta" : "Etiquetas"}`

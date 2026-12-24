@@ -11,7 +11,7 @@ export default function PriorityBadge({
   const meta = getPriority(priority);
 
   return (
-    <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-xs text-neutral-700 dark:text-neutral-200">
+    <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-xs">
       <FlagIcon className={`size-4 shrink-0 ${meta.textClass}`} fill />
       <span className="truncate">{label ?? meta.label}</span>
     </span>

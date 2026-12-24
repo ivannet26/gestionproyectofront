@@ -40,7 +40,7 @@ export default function DatePicker({
 
   return (
     <div className="popup shadow-main flex w-max min-w-0 overflow-hidden p-0 text-neutral-700 dark:text-neutral-200">
-      <div className="w-54 shrink-0 border-r border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="w-54 shrink-0 border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">
         <p className="border-b border-neutral-200 px-4 py-3 text-sm font-medium text-neutral-800 dark:border-neutral-800 dark:text-neutral-200">
           {title}
         </p>
