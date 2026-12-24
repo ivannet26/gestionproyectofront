@@ -1,4 +1,4 @@
-﻿import type { PublicationSpecialty } from "../../../core/interfaces/publication.interface";
+import type { PublicationSpecialty } from "../../../core/interfaces/publication.interface";
 import Button from "../../../shared/components/Button/Button";
 import Select from "../../../shared/components/Select/Select";
 import PlusIcon from "../../../shared/icons/actions/PlusIcon";

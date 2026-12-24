@@ -1,4 +1,5 @@
 import { httpClient } from "../api/httpClient";
+import { normalizeStateName } from "../../utils/stateName";
 import type {
   ProjectArea,
   ProjectCatalogs,
@@ -105,7 +106,13 @@ export async function configureProjectTaskStates(
 ): Promise<ProjectTaskConfiguration> {
   const { data } = await httpClient.patch<ProjectTaskConfiguration>(
     `projects/${projectId}/task-states/`,
-    payload,
+    {
+      ...payload,
+      states: payload.states.map((state) => ({
+        ...state,
+        name: normalizeStateName(state.name),
+      })),
+    },
   );
   return data;
 }
@@ -125,10 +132,17 @@ export async function saveTaskStatusTemplate(
   templateId?: number,
 ): Promise<TaskStatusTemplate> {
   const url = `projects/${projectId}/state-templates/${templateId === undefined ? "" : `${templateId}/`}`;
+  const body = {
+    ...payload,
+    states: payload.states.map((state) => ({
+      ...state,
+      name: normalizeStateName(state.name),
+    })),
+  };
   const { data } =
     templateId === undefined
-      ? await httpClient.post<TaskStatusTemplate>(url, payload)
-      : await httpClient.put<TaskStatusTemplate>(url, payload);
+      ? await httpClient.post<TaskStatusTemplate>(url, body)
+      : await httpClient.put<TaskStatusTemplate>(url, body);
   return data;
 }
 

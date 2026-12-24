@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
 import EmptyProjectIcon from "../../shared/icons/illustrations/EmptyProjectIcon";
 import TeamsIcon from "../../shared/icons/user/TeamsIcon";
@@ -44,14 +44,13 @@ export default function TeamMembersPanel({
             ({visible.length})
           </span>
         </h2>
-        <div className="relative min-w-48 max-w-sm flex-1">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+        <div className="min-w-48 max-w-sm flex-1">
           <Input
             type="search"
             value={search}
             placeholder="Buscar por nombre"
             onChange={(event) => setSearch(event.target.value)}
-            className="pl-8"
+            icon={SearchIcon}
           />
         </div>
         <Select

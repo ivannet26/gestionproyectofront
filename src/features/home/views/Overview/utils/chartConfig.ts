@@ -141,12 +141,13 @@ function formatDateLabel(dateStr: string): string {
   return `${parseInt(parts[2], 10)} ${MONTHS[mIdx] ?? parts[1]}`;
 }
 
-function getStatusColor(label: string): string {
+function getStatusColor(label: string, colors?: Record<string, string>): string {
   const norm = label.toLowerCase().trim();
+  if (colors?.[norm]) return colors[norm];
   for (const [key, color] of Object.entries(STATUS_COLORS)) {
     if (norm.includes(key)) return color;
   }
-  return "#64748b";
+  return "#A6A6A6";
 }
 
 export function buildTimelineData(
@@ -202,6 +203,7 @@ export function buildTimelineData(
 
 export function buildStatusPieData(
   distribution: ChartData | undefined,
+  colors?: Record<string, string>,
 ): ChartJsData<"pie"> | null {
   if (!distribution) return null;
 
@@ -210,7 +212,7 @@ export function buildStatusPieData(
     datasets: [
       {
         data: distribution.datasets[0]?.data ?? [],
-        backgroundColor: distribution.labels.map(getStatusColor),
+        backgroundColor: distribution.labels.map((label) => getStatusColor(label, colors)),
         borderWidth: 0,
         hoverBorderWidth: 0,
         spacing: 2,

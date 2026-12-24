@@ -35,8 +35,8 @@ export default function MyTasksPage() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <SectionHeader title="Mis tareas" />
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="flex flex-col gap-4 pb-4">
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <div className="flex flex-col gap-4">
           {firstName && (
             <p className="text-lg text-neutral-800 dark:text-neutral-100">
               {greeting()}, {firstName}!

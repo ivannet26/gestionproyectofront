@@ -5,7 +5,7 @@ import type { GanttColumnId } from "./ganttColumns";
 import type { GanttRow } from "./types";
 import { TaskActions } from "./ganttActionsContext";
 import { StateLabel } from "./TaskCell";
-import TaskDateValue from "../../shared/task-fields/TaskDateValue";
+import TaskDateValue from "./task-fields/TaskDateValue";
 import { taskDueGroup } from "../../utils/taskGrouping";
 import { taskAssignees } from "../../utils/taskAssignees";
 import Avatar from "../../../../shared/components/Avatar/Avatar";
@@ -60,7 +60,7 @@ export function taskMetadataCell(
             <span
               tabIndex={0}
               aria-describedby={id}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-neutral-200 px-1 py-0.5 tabular-nums dark:border-neutral-700"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-neutral-200 px-1 py-0.5  dark:border-neutral-700"
             >
               <RelationIcon className="size-4 text-neutral-500 dark:text-neutral-400" />
               <span aria-hidden="true">
@@ -106,7 +106,7 @@ export function taskMetadataCell(
                 <UserIcon className="size-4 text-neutral-400 dark:text-neutral-500" />
               )}
               {people.length > 2 && (
-                <span className="tabular-nums">+{people.length - 2}</span>
+                <span className="">+{people.length - 2}</span>
               )}
             </span>
           )}
@@ -168,7 +168,7 @@ export function taskMetadataCell(
     return (
       <time
         dateTime={value}
-        className={`whitespace-nowrap tabular-nums ${late ? "text-red-700 dark:text-red-400" : ""}`}
+        className={`whitespace-nowrap  ${late ? "text-red-700 dark:text-red-400" : ""}`}
       >
         <TaskDateValue value={value} createdAt={task.created_at} short />
         {late && <span className="sr-only"> · Con atraso</span>}

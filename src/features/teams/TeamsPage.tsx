@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import PlusIcon from "../../shared/icons/actions/PlusIcon";
@@ -50,7 +50,7 @@ export default function TeamsPage({
   };
 
   return (
-    <main className="min-h-full text-neutral-700 dark:text-neutral-100">
+    <main className="flex h-full min-w-0 flex-col overflow-hidden text-neutral-700 dark:text-neutral-100">
       <SectionHeader
         title={isTeams ? "Todos los equipos" : "Todos los trabajadores"}
         action={
@@ -71,32 +71,36 @@ export default function TeamsPage({
       />
 
       {isTeams ? (
-        <TeamsList
-          teams={people.visibleTeams}
-          total={people.teams.length}
-          areas={people.areas}
-          filters={people.teamFilters}
-          isLoading={people.isLoading}
-          onFilters={people.setTeamFilters}
-          actions={{
-            canManage,
-            onAddMember: people.setMemberTeam,
-            onEdit: people.setEditingTeam,
-          }}
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <TeamsList
+            teams={people.visibleTeams}
+            total={people.teams.length}
+            areas={people.areas}
+            filters={people.teamFilters}
+            isLoading={people.isLoading}
+            onFilters={people.setTeamFilters}
+            actions={{
+              canManage,
+              onAddMember: people.setMemberTeam,
+              onEdit: people.setEditingTeam,
+            }}
+          />
+        </div>
       ) : (
-        <WorkersList
-          workers={people.visibleWorkers}
-          total={people.workers.length}
-          areas={people.areas}
-          filters={people.workerFilters}
-          isLoading={people.isLoading}
-          onFilters={people.setWorkerFilters}
-          actions={{
-            canManage,
-            onEdit: people.setEditingWorker,
-          }}
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <WorkersList
+            workers={people.visibleWorkers}
+            total={people.workers.length}
+            areas={people.areas}
+            filters={people.workerFilters}
+            isLoading={people.isLoading}
+            onFilters={people.setWorkerFilters}
+            actions={{
+              canManage,
+              onEdit: people.setEditingWorker,
+            }}
+          />
+        </div>
       )}
 
       {people.editingWorker != null && (

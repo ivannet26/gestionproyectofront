@@ -1,7 +1,7 @@
 import Skeleton from "../../../../../shared/components/Skeleton/Skeleton";
 
 const CARDS = [0, 1, 2, 3];
-const TABLE_ROWS = [0, 1, 2];
+const TABLE_ROWS = [0, 1, 2, 3, 4];
 
 export default function OverviewSkeleton() {
   return (
@@ -10,7 +10,7 @@ export default function OverviewSkeleton() {
         {CARDS.map((card) => (
           <div
             key={card}
-            className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
+            className="rounded-xl bg-white p-4 dark:bg-neutral-900"
           >
             <Skeleton className="h-3 w-[45%]" />
             <div className="my-3">
@@ -22,25 +22,26 @@ export default function OverviewSkeleton() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 lg:col-span-8">
+        <div className="rounded-xl bg-white p-4 dark:bg-neutral-900 lg:col-span-8">
           <Skeleton className="h-3.5 w-35" />
-          <div className="mt-3">
+          <div className="mt-4">
             <Skeleton className="h-64 w-full rounded-lg" />
           </div>
         </div>
-        <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 lg:col-span-4">
+
+        <div className="rounded-xl bg-white p-4 dark:bg-neutral-900 lg:col-span-4">
           <Skeleton className="h-3.5 w-35" />
-          <div className="mt-3">
+          <div className="mt-4">
             <Skeleton className="h-64 w-full rounded-lg" />
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="rounded-xl bg-white p-4 dark:bg-neutral-900">
         <Skeleton className="h-3.5 w-40" />
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="mt-4 flex flex-col gap-3">
           {TABLE_ROWS.map((row) => (
-            <Skeleton key={row} className="h-8 w-full" />
+            <Skeleton key={row} className="h-6 w-full" />
           ))}
         </div>
       </div>

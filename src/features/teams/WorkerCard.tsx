@@ -1,4 +1,4 @@
-﻿import EditIcon from "../../shared/icons/actions/EditIcon";
+import EditIcon from "../../shared/icons/actions/EditIcon";
 import EyeIcon from "../../shared/icons/actions/EyeIcon";
 import AtIcon from "../../shared/icons/AtIcon";
 import HashIcon from "../../shared/icons/HashIcon";

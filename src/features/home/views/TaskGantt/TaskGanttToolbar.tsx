@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import type { useTaskGantt } from "./useTaskGantt";
 import TaskSearch from "../../components/filters/TaskSearchFilter";
-import TaskProperty from "../../shared/task-fields/TaskProperty";
+import TaskProperty from "./task-fields/TaskProperty";
 import TaskGanttPeriod from "./TaskGanttPeriod";
 import { GanttIconButton, ganttControl } from "./GanttControl";
 
@@ -134,9 +134,7 @@ export default function TaskGanttToolbar({
                   <path d="M3 5h18l-7 8v6l-4 2v-8Z" />
                 </svg>
               </span>
-              {active > 0 && (
-                <span className="text-xs tabular-nums">{active}</span>
-              )}
+              {active > 0 && <span className="text-xs ">{active}</span>}
             </>
           }
         >

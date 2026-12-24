@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import CheckIcon from "../../../../shared/icons/states/CheckIcon";
+import Select from "../../../../shared/components/Select/Select";
 import StackIcon from "../../../../shared/icons/StackIcon";
+import { usePopup } from "../../shared/task-popups/usePopup";
 import type { TaskGroupingMode, TaskGroupingPreferences } from "../../types";
 
 const options: { value: TaskGroupingMode; label: string }[] = [
@@ -18,70 +18,63 @@ export default function TaskGroupingFilter({
   preferences: TaskGroupingPreferences;
   onChange: (next: TaskGroupingPreferences) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const container = useRef<HTMLDivElement>(null);
+  const { open, setOpen, trigger, panel } = usePopup();
   const selected =
     options.find((option) => option.value === preferences.mode) ?? options[0];
 
-  useEffect(() => {
-    if (!open) return;
-    function handle(event: MouseEvent) {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", handle);
-    return () => document.removeEventListener("mousedown", handle);
-  }, [open]);
-
   return (
-    <div ref={container} className="relative">
+    <div>
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200
-        bg-indigo-50 px-2.5 py-1 text-xs text-indigo-600 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-(--accent-btn)/35 
+        bg-(--accent-btn)/20 px-2 py-1 text-xs font-medium text-(--accent-btn) hover:bg-(--accent-btn)/30"
       >
         <StackIcon className="size-4" />
         <span>{selected.label}</span>
       </button>
       {open && (
-        <div className="popup absolute left-0 top-full z-20 mt-1 w-52 p-1.5">
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => {
-                onChange({ ...preferences, mode: option.value });
-                setOpen(false);
-              }}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-left text-xs text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
-            >
-              <span>{option.label}</span>
-              {option.value === preferences.mode && (
-                <CheckIcon className="size-3.5 text-indigo-700 dark:text-indigo-300" />
-              )}
-            </button>
-          ))}
-
-          <div className="my-1 h-px bg-neutral-200 dark:bg-neutral-800" />
-
-          {(["asc", "desc"] as const).map((order) => (
-            <button
-              key={order}
-              type="button"
-              onClick={() =>
+        <div
+          ref={panel}
+          className="popup shadow-main fixed z-50 flex flex-row w-fit gap-2 p-4"
+        >
+          <label className="flex flex-col gap-1 text-xs text-neutral-400 dark:text-neutral-500">
+            <span className="ml-1">Agrupar por</span>
+            <Select
+              className="w-44!"
+              value={preferences.mode}
+              size={"base"}
+              onChange={(e) =>
                 onChange({
                   ...preferences,
-                  order,
+                  mode: e.target.value as TaskGroupingMode,
                 })
               }
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-left text-xs text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
-              <span>{order === "asc" ? "Ascendente" : "Descendente"}</span>
-              {order === preferences.order && (
-                <CheckIcon className="size-3.5 text-indigo-700 dark:text-indigo-300" />
-              )}
-            </button>
-          ))}
+              {options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-neutral-400 dark:text-neutral-500">
+            <span className="ml-1">Orden</span>
+            <Select
+              value={preferences.order}
+              size={"base"}
+              onChange={(e) =>
+                onChange({
+                  ...preferences,
+                  order: e.target.value as TaskGroupingPreferences["order"],
+                })
+              }
+            >
+              <option value="asc">Ascendente</option>
+              <option value="desc">Descendente</option>
+            </Select>
+          </label>
         </div>
       )}
     </div>

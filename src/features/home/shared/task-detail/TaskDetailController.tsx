@@ -3,17 +3,19 @@ import type { Task, TaskDialogController, TaskIdentity } from "../../types";
 import TaskDetailModal from "./TaskDetailModal";
 import { useTaskDetail } from "./useTaskDetail";
 
+type TaskDetailControllerProps = {
+  controller: Pick<TaskDialogController, "project" | "catalogs" | "close">;
+  taskId: number;
+  gantt?: boolean;
+  onUpdated?: (task: Task) => void;
+};
+
 export default function TaskDetailController({
   controller,
   taskId,
   onUpdated,
   gantt = false,
-}: {
-  controller: TaskDialogController;
-  taskId: number;
-  gantt?: boolean;
-  onUpdated: (task: Task) => void;
-}) {
+}: TaskDetailControllerProps) {
   const [target, setTarget] = useState<TaskIdentity>({
     projectId: controller.project.id,
     taskId,

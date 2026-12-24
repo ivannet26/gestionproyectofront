@@ -154,6 +154,10 @@ async function load(file, dependencies = {}) {
         /^(\.\.\/)+task-status\/TaskStatusConfiguration\/TaskStatusConfiguration$/,
         "../TaskStatusConfiguration/TaskStatusConfiguration",
       )
+      .replace(
+        /^(\.\.\/)+components\/TaskStatusConfiguration\/TaskStatusConfiguration$/,
+        "../TaskStatusConfiguration/TaskStatusConfiguration",
+      )
       .replace(/^(\.\.\/|\.\/)LabelList$/, "../LabelList/LabelList")
       .replace(/^(\.\.\/|\.\/)ProjectForm$/, "../ProjectForm/ProjectForm");
     const values = lookup[name] || lookup[normalizedName];
@@ -695,6 +699,12 @@ test("task detail exposes state and dependency controls according to each permis
   const { default: State } = await load("StatePopup.tsx", {
     "../../utils/themePresentation": { themeColor: String },
     "../../../../shared/icons/icon-catalog": { getIcon: () => Empty },
+    "../../../../shared/components/TaskStateBadge/TaskStateBadge": {
+      default: Empty,
+    },
+    "../../../../utils/stateName": {
+      normalizeStateName: (value) => (value ?? "").trim().toLocaleUpperCase("es"),
+    },
     "./usePopup": { usePopup: () => ({ open: true, setOpen() {} }) },
   });
   const h = hooks();
@@ -704,6 +714,7 @@ test("task detail exposes state and dependency controls according to each permis
     "../task-fields/DependencyTypeSelect": { default: Empty },
     "../task-fields/TaskProperty": { default: "property" },
     "../../../../shared/icons/RelationIcon": { default: Empty },
+    "../../../../shared/components/TaskStateBadge/TaskStateBadge": { default: Empty },
     "../TaskCell": { StateLabel: Empty },
     "../../hooks/useTaskRelations": { useRelationMutation: () => ({}), useRelationPicker() {} },
   });

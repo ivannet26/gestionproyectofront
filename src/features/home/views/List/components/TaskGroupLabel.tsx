@@ -1,18 +1,17 @@
-import { createElement } from "react";
-import { getIcon } from "../../../../../shared/icons/icon-catalog";
+import TaskStateBadge from "../../../../../shared/components/TaskStateBadge/TaskStateBadge";
 import UserIcon from "../../../../../shared/icons/user/UserIcon";
 
-import type {
-  ProjectTaskState,
-  TaskGroupingMode,
-  TaskListGroup,
-} from "../../../types";
+import type { TaskGroupingMode, TaskListGroup } from "../../../types";
 import PriorityBadge from "../../../../../shared/components/PriorityBadge/PriorityBadge";
 
 interface TaskGroupLabelProps {
   group: TaskListGroup;
   mode: TaskGroupingMode;
-  state?: ProjectTaskState;
+  state?: {
+    nombre: string;
+    icono?: string | null;
+    color?: string | null;
+  };
 }
 
 export default function TaskGroupLabel({
@@ -22,13 +21,11 @@ export default function TaskGroupLabel({
 }: TaskGroupLabelProps) {
   if (group.stateCode) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-neutral-100">
-        {createElement(getIcon(state?.tema?.icono), {
-          className: "size-3.5",
-          fill: true,
-        })}
-        <span className="truncate">{group.name}</span>
-      </span>
+      <TaskStateBadge
+        name={state?.nombre ?? group.name}
+        icon={state?.icono}
+        color={state?.color ?? group.stateColor}
+      />
     );
   }
 

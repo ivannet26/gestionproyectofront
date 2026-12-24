@@ -3,7 +3,7 @@ import type { PublicationCreateData } from "../../../../core/interfaces/publicat
 import Input from "../../../../shared/components/Input/Input";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import SearchIcon from "../../../../shared/icons/actions/SearchIcon";
-import TaskForm from "../../../home/shared/task-form/TaskForm";
+import TaskForm from "../../../home/shared/TaskForm/TaskForm";
 import AreaProjectsModals from "../../../organization/AreaProjects/AreaProjectsModals";
 import PublicationForm from "../../../publications/components/PublicationForm";
 import TeamForm from "../../../organization/teams/TeamForm/TeamForm";
@@ -20,8 +20,8 @@ export default function SidebarCreateMenu({
     close,
     search,
     setSearch,
-    triggerRef,
-    menuRef,
+    trigger,
+    panel,
     items,
     modal,
     closeModal,
@@ -40,7 +40,7 @@ export default function SidebarCreateMenu({
   return (
     <>
       <button
-        ref={triggerRef}
+        ref={trigger}
         type="button"
         onClick={toggle}
         className="rounded-full bg-neutral-200 p-1 text-neutral-800 hover:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
@@ -50,18 +50,15 @@ export default function SidebarCreateMenu({
 
       {open &&
         createPortal(
-          <div ref={menuRef} className="popup fixed w-72">
-            <div className="relative mb-2">
-              <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-                <SearchIcon className="size-3.5 text-neutral-400 dark:text-neutral-500" />
-              </div>
+          <div ref={panel} className="popup shadow-main fixed w-60">
+            <div className="mb-2">
               <Input
                 autoFocus
-                inputSize="sm"
+                size="sm"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Buscar acción..."
-                className="w-full pl-8 text-xs"
+                icon={SearchIcon}
               />
             </div>
 
@@ -87,8 +84,7 @@ export default function SidebarCreateMenu({
                         close();
                         onSelect();
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm text-neutral-700 hover:bg-neutral-100 
-                    disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm text-neutral-700 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800"
                     >
                       <Icon
                         className="size-4 shrink-0 text-neutral-500 dark:text-neutral-400"

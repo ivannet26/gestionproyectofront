@@ -58,6 +58,7 @@ export type Tema = {
 };
 
 export interface ProjectTaskState {
+  id?: number;
   code: string;
   name: string;
   category?: StateCategory;

@@ -1,7 +1,7 @@
-﻿import type { useTaskGantt } from "./useTaskGantt";
+import type { useTaskGantt } from "./useTaskGantt";
 import type { GanttScale } from "./ganttViewport";
 import { normalizeGanttScale } from "./ganttViewport";
-import TaskProperty from "../../shared/task-fields/TaskProperty";
+import TaskProperty from "./task-fields/TaskProperty";
 import { ganttControl } from "./GanttControl";
 import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
 

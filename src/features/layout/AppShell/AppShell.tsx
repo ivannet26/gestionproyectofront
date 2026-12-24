@@ -1,9 +1,8 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { matchPath, useLocation } from "react-router";
-import { appModules, dashboardPath } from "../../../routes";
+import { appModules } from "../../../routes";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import Sidebar from "../Sidebar/Sidebar";
-import AppHeader from "../AppHeader/AppHeader";
 import QuickTasks from "../../home/quick/QuickTasks";
 import SectionNav from "../Sidebar/SectionNav/SectionNav";
 import { useProjectsByArea } from "../Sidebar/ProjectsByArea/useProjectsByArea";
@@ -19,15 +18,21 @@ interface AppShellProps {
 
 export default function AppShell({ user, onLogout }: AppShellProps) {
   const { pathname } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(
-    () =>
-      pathname !== dashboardPath ||
-      window.matchMedia("(min-width: 48rem)").matches,
+  const [showNav, setShowNav] = useState(
+    () => window.matchMedia("(min-width: 1100px)").matches,
   );
   const canViewAdmin = user?.permissions.manage_accounts ?? false;
   const { isLoading: projectsLoading } = useProjectsByArea();
   const { isLoading: teamsLoading } = useMyTeams();
   const isMenuLoading = !user || projectsLoading || teamsLoading;
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1100px)");
+    const sync = () => setShowNav(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
 
   const activeModule = useMemo(() => {
     const matched = appModules.filter((module) =>
@@ -42,27 +47,23 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
     return matched.find((m) => m.path !== "/") || matched[0];
   }, [pathname]);
 
-  const isNavOpen = menuOpen && activeModule.subRoutes.length > 0;
+  const isNavOpen = showNav && activeModule.subRoutes.length > 0;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 max-md:flex-col pr-1 pb-1 ">
+    <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 max-md:flex-col pt-1">
       <Sidebar
         modules={appModules}
         activePath={activeModule.path}
         user={user}
-        onSectionSelect={(fromLogo) =>
-          setMenuOpen(
-            !fromLogo || window.matchMedia("(min-width: 48rem)").matches,
-          )
-        }
         onLogout={onLogout}
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <AppHeader onToggleNav={() => setMenuOpen((prev) => !prev)} />
-
         <div className="flex min-h-0 min-w-0 flex-1 max-md:pl-2">
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+          <div
+            className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-tl-2xl border border-neutral-200 
+          bg-white dark:border-neutral-800 dark:bg-neutral-950 mt-1.5"
+          >
             {isMenuLoading ? (
               <GlobalLoading show />
             ) : (
@@ -73,14 +74,10 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
                     <SectionNav
                       activeModule={activeModule}
                       pathname={pathname}
-                      onNavigate={() => {
-                        if (!window.matchMedia("(min-width: 48rem)").matches)
-                          setMenuOpen(false);
-                      }}
                     />
                   )}
 
-                  <main className="min-h-0 min-w-0 flex-1 overflow-hidden p-3 pb-1">
+                  <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
                     <AppRoutes canManage={canViewAdmin} />
                   </main>
                 </div>

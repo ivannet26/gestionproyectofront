@@ -18,7 +18,7 @@ export default function RecoveryPage() {
           <Input
             type="email"
             autoComplete="email"
-            inputSize="base"
+            size="base"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}

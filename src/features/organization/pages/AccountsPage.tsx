@@ -228,7 +228,7 @@ export default function AccountsPage() {
 
   return (
     <main
-      className="h-full min-w-0 overflow-y-auto text-neutral-700 dark:text-neutral-100"
+      className="flex h-full min-w-0 flex-col overflow-hidden text-neutral-700 dark:text-neutral-100"
       id="main-content"
     >
       <SectionHeader
@@ -240,61 +240,62 @@ export default function AccountsPage() {
         }
       />
 
-      <form
-        onSubmit={applyFilters}
-        className="flex flex-wrap items-center gap-2 mb-6"
-      >
-        <h2 className="m-0 mr-auto text-sm text-neutral-700 dark:text-neutral-100">
-          Cuentas{" "}
-          <span className="text-neutral-600 dark:text-neutral-400">
-            ({accounts.length})
-          </span>
-        </h2>
-        <div className="relative flex-1 min-w-48 max-w-sm">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-neutral-600 dark:text-neutral-400" />
-          <Input
-            type="search"
-            value={searchInput}
-            maxLength={100}
-            placeholder="Buscar por nombre o correo"
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="!pl-8"
-          />
-        </div>
-        <Select
-          value={statusInput}
-          onChange={(e) => setStatusInput(e.target.value)}
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <form
+          onSubmit={applyFilters}
+          className="flex flex-wrap items-center gap-2 mb-4"
         >
-          <option value="">Todas</option>
-          <option value="active">Activos</option>
-          <option value="pending_activation">Pendientes</option>
-          <option value="inactive">Desactivadas</option>
-        </Select>
-        <Button type="submit">Buscar cuenta</Button>
-        {hasFilters && (
-          <Button
-            variant="secondary"
-            type="button"
-            onClick={clearFilters}
-            className="px-2 py-1.5"
+          <h2 className="m-0 mr-auto text-sm text-neutral-700 dark:text-neutral-100">
+            Cuentas{" "}
+            <span className="text-neutral-600 dark:text-neutral-400">
+              ({accounts.length})
+            </span>
+          </h2>
+          <div className="flex-1 min-w-48 max-w-sm">
+            <Input
+              type="search"
+              value={searchInput}
+              maxLength={100}
+              placeholder="Buscar por nombre o correo"
+              onChange={(e) => setSearchInput(e.target.value)}
+              icon={SearchIcon}
+            />
+          </div>
+          <Select
+            value={statusInput}
+            onChange={(e) => setStatusInput(e.target.value)}
           >
-            Limpiar
-          </Button>
-        )}
-      </form>
+            <option value="">Todas</option>
+            <option value="active">Activos</option>
+            <option value="pending_activation">Pendientes</option>
+            <option value="inactive">Desactivadas</option>
+          </Select>
+          <Button type="submit">Buscar cuenta</Button>
+          {hasFilters && (
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={clearFilters}
+              className="px-2 py-1.5"
+            >
+              Limpiar
+            </Button>
+          )}
+        </form>
 
-      <Table
-        columns={columns}
-        data={accounts}
-        keyExtractor={(account) => account.id}
-        isLoading={isLoading}
-        skeletonRows={8}
-        emptyMessage={
-          hasFilters
-            ? "Sin cuentas para los filtros aplicados."
-            : "No hay cuentas registradas."
-        }
-      />
+        <Table
+          columns={columns}
+          data={accounts}
+          keyExtractor={(account) => account.id}
+          isLoading={isLoading}
+          skeletonRows={8}
+          emptyMessage={
+            hasFilters
+              ? "Sin cuentas para los filtros aplicados."
+              : "No hay cuentas registradas."
+          }
+        />
+      </div>
 
       {inviting && (
         <InvitationModal

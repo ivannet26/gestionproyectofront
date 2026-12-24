@@ -1,8 +1,8 @@
-import { Link } from "react-router";
+import { useState } from "react";
 import type { DashboardStatistics } from "../../../../../core/interfaces/dashboard.interface";
-import { projectPath } from "../../../../../routes";
 import { dateLabel, count } from "../utils/format";
 import Panel from "./Panel";
+import TaskQuickDetail from "../../../shared/task-detail/TaskQuickDetail";
 
 const queues = [
   ["upcoming", "Vencen en 7 días"],
@@ -11,9 +11,13 @@ const queues = [
   ["unscheduled", "Sin programación"],
 ] as const;
 
+type SelectedTask = { projectId: number; taskId: number };
+
 export default function Attention({
   attention,
 }: Pick<DashboardStatistics, "attention">) {
+  const [selected, setSelected] = useState<SelectedTask | null>(null);
+
   return (
     <Panel
       title="Atención operativa"
@@ -29,7 +33,7 @@ export default function Attention({
             >
               <summary className="cursor-pointer px-3 py-2 text-sm hover:underline">
                 {label}
-                <span className="ml-2 rounded bg-white px-1.5 text-xs font-semibold tabular-nums dark:bg-neutral-700">
+                <span className="ml-2 rounded bg-white px-1.5 text-xs font-semibold  dark:bg-neutral-700">
                   {count.format(queue.total)}
                 </span>
               </summary>
@@ -37,9 +41,15 @@ export default function Attention({
                 <ul className="space-y-1 px-3 pb-3">
                   {queue.items.map((task) => (
                     <li key={task.id}>
-                      <Link
-                        to={projectPath(task.project_id) + "?tarea=" + task.id}
-                        className="block break-words py-1 text-sm hover:underline"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelected({
+                            projectId: task.project_id,
+                            taskId: task.id,
+                          })
+                        }
+                        className="block w-full break-words py-1 text-left text-sm hover:underline"
                       >
                         {task.name}
                         {task.due_date && (
@@ -47,7 +57,7 @@ export default function Attention({
                             {dateLabel(task.due_date)}
                           </span>
                         )}
-                      </Link>
+                      </button>
                     </li>
                   ))}
                   {queue.total > queue.items.length && (
@@ -64,6 +74,13 @@ export default function Attention({
           );
         })}
       </div>
+      {selected && (
+        <TaskQuickDetail
+          projectId={selected.projectId}
+          taskId={selected.taskId}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </Panel>
   );
 }

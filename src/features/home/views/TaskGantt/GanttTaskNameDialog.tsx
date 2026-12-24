@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import Modal from "../../../../shared/components/Modal/Modal";
-import { useQuickTask } from "../List/hooks/useQuickTask";
+import { useQuickTaskRow } from "../../shared/QuickTaskRow/useQuickTaskRow";
 import { useTaskSync } from "../../utils/useTaskSync";
 import { calendarProblem } from "../../utils/useTaskCalendarEdit";
 import { errorText } from "../../../../core/api/httpClient";
 import type { Task, Project } from "../../types";
 import { ganttControl } from "./GanttControl";
 import { getTasks } from "../../services";
+import { useToast } from "../../../../hooks/useToast";
 
 export default function GanttTaskNameDialog({
   project,
@@ -26,13 +27,13 @@ export default function GanttTaskNameDialog({
   onConsult?: (tasks: Task[]) => void;
 }) {
   const sync = useTaskSync();
-  const quick = useQuickTask(
+  const { addToast } = useToast();
+  const quick = useQuickTaskRow(
     project,
     undefined,
     onSaved,
     onSaved,
     parent,
-    // initialStart,
   );
   const [name, setName] = useState(task?.name ?? "");
   const [busy, setBusy] = useState(false),
@@ -62,8 +63,14 @@ export default function GanttTaskNameDialog({
       } else if (await quick.save()) onClose();
     } catch (failure) {
       if (alive.current && sync.isCurrent()) {
-        setError(errorText(failure));
+        const message = errorText(failure);
+        setError(message);
         setUncertain(calendarProblem(failure) === "ambiguous");
+        addToast({
+          icon: calendarProblem(failure) === "ambiguous" ? "alert" : "error",
+          title: calendarProblem(failure) === "ambiguous" ? "Cambio sin confirmar" : "No se pudo guardar",
+          message,
+        });
       }
     } finally {
       pending.current = false;
@@ -142,11 +149,7 @@ export default function GanttTaskNameDialog({
             className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-700 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-200"
           />
         </label>
-        {(error || quick.error || quick.errors["task-name"]) && (
-          <p role="alert" className="m-0 text-red-700 dark:text-red-300">
-            {error || quick.error || quick.errors["task-name"]}
-          </p>
-        )}
+
         {(uncertain || quick.uncertain) && (
           <button
             type="button"

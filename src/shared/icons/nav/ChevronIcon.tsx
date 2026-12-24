@@ -1,4 +1,4 @@
-﻿import type { IconProps } from "../types";
+import type { IconProps } from "../types";
 
 export function ChevronIcon({ className, fill }: IconProps) {
   if (fill) {

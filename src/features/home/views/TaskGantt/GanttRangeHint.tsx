@@ -17,7 +17,7 @@ export default function GanttRangeHint({
   return (
     <span
       role="tooltip"
-      className="pointer-events-none absolute z-30 w-max max-w-full -translate-y-full truncate rounded-lg bg-neutral-800 px-2 py-1 text-xs leading-4 tabular-nums text-white dark:bg-neutral-200 dark:text-neutral-900"
+      className="pointer-events-none absolute z-30 w-max max-w-full -translate-y-full truncate rounded-lg bg-neutral-800 px-2 py-1 text-xs leading-4  text-white dark:bg-neutral-200 dark:text-neutral-900"
       style={{
         left: fromRight ? undefined : anchor,
         right: fromRight ? width - anchor : undefined,

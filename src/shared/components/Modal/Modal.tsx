@@ -1,4 +1,4 @@
-﻿import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import XIcon from "../../icons/actions/XIcon";
 
@@ -56,7 +56,7 @@ export default function Modal({
     <div className="bg-modal">
       <dialog
         ref={dialog}
-        className={`m-auto max-h-dvh w-11/12 overflow-y-auto overscroll-contain rounded-xl bg-white p-0 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 ${sizeClasses}`}
+        className={`m-auto max-h-dvh w-11/12 overflow-y-auto overscroll-contain rounded-xl bg-white p-0 text-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 ${sizeClasses}`}
         aria-labelledby={titleId}
         onKeyDown={(event) => {
           if (

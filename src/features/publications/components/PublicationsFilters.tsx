@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   PublicationFilters,
   PublicationProject,
   PublicationStateCode,
@@ -25,13 +25,12 @@ export default function PublicationsFilters({
 }: PublicationsFiltersProps) {
   return (
     <header className="flex flex-wrap items-center gap-2 pb-4">
-      <div className="relative min-w-52 max-w-xs flex-1">
-        <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-neutral-500 dark:text-neutral-400" />
+      <div className="min-w-52 max-w-xs flex-1">
         <Input
           type="search"
           value={filters.search ?? ""}
           placeholder="Buscar publicaciones"
-          className="pl-8"
+          icon={SearchIcon}
           onChange={(event) => onSearch(event.target.value)}
         />
       </div>

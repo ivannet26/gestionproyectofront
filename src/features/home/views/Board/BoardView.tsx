@@ -3,20 +3,21 @@ import type { Dispatch, SetStateAction } from "react";
 import Button from "../../../../shared/components/Button/Button";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
-import TaskDialog from "../../shared/task-form/TaskDialog";
-import TaskStatusConfiguration from "../../components/TaskStatusConfiguration/TaskStatusConfiguration";
+import TaskForm from "../../shared/TaskForm/TaskForm";
+import StatusConfigModal from "../../components/StatusConfigModal/StatusConfigModal";
 import { getProject } from "../../../../core/services/projectService";
 import type {
   Project,
   TaskActionKind,
   TaskDialogController,
 } from "../../types";
-import TaskGroupExpansionFilter from "../../components/filters/TaskGroupExpansionFilter";
+import TaskExpansionFilter from "../../components/filters/TaskExpansionFilter";
 import TaskGroupingFilter from "../../components/filters/TaskGroupingFilter";
 import TaskSearchFilter from "../../components/filters/TaskSearchFilter";
 import MyTasksToggle from "../../components/filters/MyTasksToggle";
 import { useMyTasksFilter } from "../../hooks/useMyTasksFilter";
 import { useTaskGrouping } from "../../hooks/useTaskGrouping";
+import TaskDetailController from "../../shared/task-detail/TaskDetailController";
 import TaskBoard from "./components/TaskBoard";
 import { useBoard } from "./hooks/useBoard";
 import DotsIcon from "../../../../shared/icons/actions/DotsIcon";
@@ -72,10 +73,15 @@ export default function BoardView({
   const [expandedParents, setExpandedParents] = useState<Set<number>>(
     new Set(),
   );
-  const parentIds = useMemo(
-    () => new Set(hierarchy.children.keys()),
-    [hierarchy.children],
-  );
+  const parentIds = useMemo(() => {
+    const ids = new Set<number>();
+    for (const [parentId, children] of hierarchy.children) {
+      if (children.some((child) => hierarchy.visible.has(child.id))) {
+        ids.add(parentId);
+      }
+    }
+    return ids;
+  }, [hierarchy]);
   const allExpanded =
     parentIds.size > 0 && [...parentIds].every((id) => expandedParents.has(id));
 
@@ -123,6 +129,13 @@ export default function BoardView({
     });
   }
 
+  const childTaskId =
+    dialog.action?.kind === "child" ? dialog.action.taskId : undefined;
+  const childParent =
+    childTaskId === undefined
+      ? undefined
+      : dialog.tasks.find((task) => task.id === childTaskId);
+
   return (
     <section className="flex min-h-0 flex-1 flex-col">
       <ProjectToolbar
@@ -164,7 +177,7 @@ export default function BoardView({
           preferences={preferences}
           onChange={setPreferences}
         />
-        <TaskGroupExpansionFilter
+        <TaskExpansionFilter
           expanded={allExpanded}
           disabled={parentIds.size === 0}
           onToggle={() =>
@@ -188,9 +201,35 @@ export default function BoardView({
         onPatch={patchTask}
       />
 
-      <TaskDialog controller={dialog} onUpdated={acceptTask} />
+      {dialog.action && dialog.action.kind === "create" && (
+        <TaskForm
+          project={dialog.project}
+          catalogs={dialog.catalogs}
+          initialState={dialog.action.stateCode}
+          onSubmit={dialog.saveTask}
+          onConfigured={dialog.configuredStates}
+          onClose={dialog.close}
+        />
+      )}
+      {dialog.action && dialog.action.kind === "child" && (
+        <TaskForm
+          project={dialog.project}
+          catalogs={dialog.catalogs}
+          parent={childParent}
+          onSubmit={dialog.saveTask}
+          onConfigured={dialog.configuredStates}
+          onClose={dialog.close}
+        />
+      )}
+      {dialog.action?.kind === "detail" && (
+        <TaskDetailController
+          controller={dialog}
+          taskId={dialog.action.taskId}
+          onUpdated={acceptTask}
+        />
+      )}
       {configuringStates && (
-        <TaskStatusConfiguration
+        <StatusConfigModal
           project={project}
           onConfigured={() => {
             void refreshProject();

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { DependencyType, TaskRelation } from "../../types";
-import DependencyTypeSelect from "../task-fields/DependencyTypeSelect";
 
 export default function DependencyConversion({
   relation,
@@ -14,7 +13,18 @@ export default function DependencyConversion({
   const [type, setType] = useState<DependencyType | "">("");
   return (
     <div className="flex min-w-0 flex-wrap items-end gap-2">
-      <DependencyTypeSelect value={type} onChange={setType} disabled={busy} />
+      <select
+        value={type}
+        disabled={busy}
+        onChange={(event) => setType(event.target.value as DependencyType | "")}
+        className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-600"
+      >
+        <option value="">Selecciona un tipo</option>
+        <option value="FS">Fin a inicio</option>
+        <option value="SS">Inicio a inicio</option>
+        <option value="FF">Fin a fin</option>
+        <option value="SF">Inicio a fin</option>
+      </select>
       <button
         type="button"
         className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs disabled:opacity-50 dark:border-neutral-600"

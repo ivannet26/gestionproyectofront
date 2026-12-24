@@ -19,7 +19,7 @@ export default function LoginPage() {
             type="email"
             autoComplete="username"
             required
-            inputSize="base"
+            size="base"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
@@ -31,7 +31,7 @@ export default function LoginPage() {
             autoComplete="current-password"
             required
             value={password}
-            inputSize="base"
+            size="base"
             onChange={(event) => setPassword(event.target.value)}
           />
         </label>

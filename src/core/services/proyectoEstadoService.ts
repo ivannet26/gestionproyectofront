@@ -3,6 +3,7 @@ import type {
   ProyectoEstado,
 } from "../interfaces/project.interface";
 import { httpClient } from "../api/httpClient";
+import { normalizeStateName } from "../../utils/stateName";
 
 export interface ProyectoEstadoInput {
   id?: number;
@@ -34,7 +35,7 @@ export async function createProyectoEstado(
 ): Promise<ProyectoEstado> {
   const { data } = await httpClient.post<ProyectoEstado>(
     `projects/${projectId}/estados/`,
-    payload,
+    { ...payload, nombre: normalizeStateName(payload.nombre) },
   );
   return data;
 }
@@ -43,9 +44,13 @@ export async function updateProyectoEstado(
   estadoId: number,
   payload: Partial<Omit<ProyectoEstadoInput, "id" | "client_key">>,
 ): Promise<ProyectoEstado> {
+  const body =
+    payload.nombre === undefined
+      ? payload
+      : { ...payload, nombre: normalizeStateName(payload.nombre) };
   const { data } = await httpClient.patch<ProyectoEstado>(
     `estados/${estadoId}/`,
-    payload,
+    body,
   );
   return data;
 }
@@ -67,7 +72,13 @@ export async function replaceProyectoEstados(
 ): Promise<ProyectoEstado[]> {
   const { data } = await httpClient.put<ProyectoEstado[]>(
     `projects/${projectId}/estados/`,
-    payload,
+    {
+      ...payload,
+      states: payload.states.map((state) => ({
+        ...state,
+        nombre: normalizeStateName(state.nombre),
+      })),
+    },
   );
   return data;
 }

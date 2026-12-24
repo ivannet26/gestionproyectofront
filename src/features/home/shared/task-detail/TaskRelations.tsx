@@ -1,4 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
+import { usePopup } from "../task-popups/usePopup";
+import Input from "../../../../shared/components/Input/Input";
 import TaskStateBadge from "../../../../shared/components/TaskStateBadge/TaskStateBadge";
 import RelationIcon from "../../../../shared/icons/RelationIcon";
 import {
@@ -13,8 +15,6 @@ import type {
   TaskPage,
   TaskRelation,
 } from "../../types";
-import DependencyTypeSelect from "../task-fields/DependencyTypeSelect";
-import TaskProperty from "../task-fields/TaskProperty";
 import DependencyConversion from "./DependencyConversion";
 
 const labels: Record<RelationKind, string> = {
@@ -46,27 +46,30 @@ function RelationPicker({
   close: () => void;
 }) {
   const picker = useRelationPicker(target, kind);
-  const search = useRef<HTMLInputElement>(null);
   const id = useId();
-  useEffect(() => {
-    search.current?.focus();
-  }, []);
   return (
     <div className="grid gap-2" aria-busy={busy}>
       <p className="m-0 text-xs font-medium text-neutral-700 dark:text-neutral-100">
         {labels[kind]}
       </p>
       {kind !== "custom" && (
-        <DependencyTypeSelect
+        <select
           value={picker.dependencyType}
-          onChange={picker.setDependencyType}
           disabled={busy}
-        />
+          onChange={(event) => picker.setDependencyType(event.target.value as DependencyType | "")}
+          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-600"
+        >
+          <option value="">Selecciona un tipo</option>
+          <option value="FS">Fin a inicio</option>
+          <option value="SS">Inicio a inicio</option>
+          <option value="FF">Fin a fin</option>
+          <option value="SF">Inicio a fin</option>
+        </select>
       )}
       {kind === "custom" && (
         <>
-          <label htmlFor={`${id}-name`}>Nombre de relación</label>
-          <input
+          <label htmlFor={`${id}-name`} className="text-xs text-neutral-600 dark:text-neutral-300">Nombre de relación</label>
+          <Input
             id={`${id}-name`}
             name="relation_name"
             autoComplete="off"
@@ -78,8 +81,8 @@ function RelationPicker({
           />
         </>
       )}
-      <input
-        ref={search}
+      <Input
+        autoFocus
         id={`${id}-search`}
         name="related_search"
         type="search"
@@ -93,7 +96,7 @@ function RelationPicker({
           if (event.key === "ArrowDown") {
             event.preventDefault();
             event.currentTarget
-              .closest("[popover]")
+              .closest(".popup")
               ?.querySelector<HTMLButtonElement>(
                 "[data-candidate]:not(:disabled)",
               )
@@ -294,35 +297,39 @@ export default function TaskRelations({
 }) {
   const [removing, setRemoving] = useState<string | null>(null);
   const mutation = useRelationMutation(target, onChanged);
-  const id = useId();
+  const {
+    open: popupOpen,
+    setOpen: setPopupOpen,
+    trigger,
+    panel,
+  } = usePopup();
   return (
     <section className="mt-6 min-w-0">
-      <TaskProperty
-        appearance="detail"
-        id={id}
-        cell
-        icon={RelationIcon}
-        label="Relacionar elementos o añadir dependencias"
-        value=""
-        disabled={!task.permissions.relations && !task.permissions.dependencies}
-        content={
-          <span className="flex min-w-0 max-w-full! items-center gap-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-100">
-            <RelationIcon className="size-4" />
-            <span className="truncate">
-              Relacionar elementos o añadir dependencias
-            </span>
-          </span>
-        }
-      >
-        {(close) => (
-          <RelationChooser
-            target={target}
-            task={task}
-            mutation={mutation}
-            close={close}
-          />
+      <div>
+        <button
+          ref={trigger}
+          type="button"
+          onClick={() => setPopupOpen((open) => !open)}
+          disabled={!task.permissions.relations && !task.permissions.dependencies}
+          className="inline-flex min-w-0 items-center gap-2 rounded-md border border-neutral-200 px-3 py-2 text-sm text-neutral-700 dark:border-neutral-800 dark:text-neutral-100"
+        >
+          <RelationIcon className="size-4" />
+          <span className="truncate">Relacionar elementos o añadir dependencias</span>
+        </button>
+        {popupOpen && (
+          <div
+            ref={panel}
+            className="popup shadow-main fixed z-50 max-h-[calc(100dvh-16px)] w-80 max-w-[calc(100vw-16px)] overflow-y-auto"
+          >
+            <RelationChooser
+              target={target}
+              task={task}
+              mutation={mutation}
+              close={() => setPopupOpen(false)}
+            />
+          </div>
         )}
-      </TaskProperty>
+      </div>
       {loading && (
         <p className="text-xs text-neutral-600 dark:text-neutral-300">
           Cargando relaciones…

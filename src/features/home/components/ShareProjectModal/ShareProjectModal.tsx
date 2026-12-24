@@ -91,7 +91,7 @@ export default function ShareProjectModal({
             >
               <div className="min-w-0 flex-1">
                 <Input
-                  inputSize="sm"
+                  size="sm"
                   placeholder="Buscar colaboradores o equipos..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -110,7 +110,7 @@ export default function ShareProjectModal({
                 </span>
                 <div className="w-25 shrink-0">
                   <Select
-                    inputSize="xs"
+                    size="xs"
                     value={canEdit ? "edit" : "readonly"}
                     disabled={contribution.isPending}
                     onChange={(e) =>

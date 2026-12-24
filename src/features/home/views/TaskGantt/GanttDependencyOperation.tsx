@@ -6,7 +6,7 @@ import { ganttControl } from "./GanttControl";
 import Modal from "../../../../shared/components/Modal/Modal";
 import { useTaskSync } from "../../utils/useTaskSync";
 import { useEffect, useRef, useState } from "react";
-import DependencyTypeSelect from "../../shared/task-fields/DependencyTypeSelect";
+import DependencyTypeSelect from "./task-fields/DependencyTypeSelect";
 export default function GanttDependencyOperation({
   props,
   sourceId,

@@ -5,7 +5,7 @@ import { monthLabel, shortDateLabel, weekdayLabels } from "./datePicker.utils";
 import { useDatePicker } from "./useDatePicker";
 
 export type DatePickerProps = {
-  title: string;
+  title?: string;
   value: string;
   onChange: (value: string) => void;
   minDate?: string;
@@ -17,7 +17,7 @@ export type DatePickerProps = {
 };
 
 export default function DatePicker({
-  title,
+  title = "Fecha",
   value,
   onChange,
   minDate,
@@ -39,7 +39,7 @@ export default function DatePicker({
   });
 
   return (
-    <div className="flex w-full min-w-0 overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200">
+    <div className="popup shadow-main flex w-max min-w-0 overflow-hidden p-0 text-neutral-700 dark:text-neutral-200">
       <div className="w-54 shrink-0 border-r border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900">
         <p className="border-b border-neutral-200 px-4 py-3 text-sm font-medium text-neutral-800 dark:border-neutral-800 dark:text-neutral-200">
           {title}

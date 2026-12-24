@@ -43,7 +43,7 @@ export default function Workload({
             <li key={r.id}>
               <div className="mb-1 flex justify-between gap-2 text-sm">
                 <span className="min-w-0 break-words">{r.name}</span>
-                <span className="tabular-nums">{count.format(r.count)}</span>
+                <span className="">{count.format(r.count)}</span>
               </div>
               <div className="h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800">
                 <div

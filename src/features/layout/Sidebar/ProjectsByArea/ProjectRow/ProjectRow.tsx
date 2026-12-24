@@ -94,6 +94,7 @@ export default function ProjectRow({
     close,
     deleting,
     remove,
+    requestDelete,
     saveName,
     copyLink,
     moveToArea,
@@ -165,7 +166,7 @@ export default function ProjectRow({
             createPortal(
               <div
                 ref={menuRef}
-                className="popup fixed flex w-60 max-h-96 flex-col gap-1 overflow-y-auto"
+                className="shadow-main fixed flex max-h-96 flex-col gap-1 overflow-y-auto"
               >
                 {state.canRename && (
                   <button
@@ -219,15 +220,7 @@ export default function ProjectRow({
                   <ChevronIcon className="size-4 shrink-0 -rotate-90 text-neutral-400 dark:text-neutral-500" />
                 </button>
 
-                <button
-                  type="button"
-                  disabled={!project.permissions.manage}
-                  onClick={() => {
-                    close();
-                    setConfirmingDelete(true);
-                  }}
-                  className="badge w-full disabled:opacity-50"
-                >
+                <button type="button" onClick={requestDelete} className="badge w-full">
                   <TrashIcon className="size-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
                   Eliminar
                 </button>
@@ -256,7 +249,7 @@ export default function ProjectRow({
                 ref={subMenuRef}
                 onMouseEnter={openMoveMenu}
                 onMouseLeave={scheduleCloseMoveMenu}
-                className="popup fixed flex w-56 max-h-64 flex-col gap-1 overflow-y-auto"
+                className="shadow-main fixed flex w-56 max-h-64 flex-col gap-1 overflow-y-auto"
               >
                 {state.areas.length === 0 ? (
                   <span className="px-2 py-1.5 text-xs text-neutral-400 dark:text-neutral-500">

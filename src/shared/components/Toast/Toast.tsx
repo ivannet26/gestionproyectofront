@@ -1,4 +1,4 @@
-﻿import { createPortal } from "react-dom";
+import { createPortal } from "react-dom";
 import type {
   Toast as ToastData,
   ToastIcon,
@@ -35,7 +35,7 @@ function ToastItem({
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       onClose(toast.id);
-    }, 10000);
+    }, 1000000);
 
     return () => {
       clearTimeout(timeoutId);
@@ -45,7 +45,7 @@ function ToastItem({
   return (
     <div
       role="status"
-      className="bg-white border border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800 shadow-md rounded-xl p-3"
+      className="pointer-events-auto border border-neutral-200 bg-white p-3 shadow-main dark:border-neutral-800 dark:bg-neutral-900 rounded-xl"
     >
       <div className="flex items-center gap-2">
         <Icon className={`size-4 ${color}`} fill={true} />
@@ -55,7 +55,7 @@ function ToastItem({
         <button
           type="button"
           onClick={() => onClose(toast.id)}
-          className="text-neutral-500 dark:text-neutral-400 cursor-pointer"
+          className="cursor-pointer text-neutral-500 dark:text-neutral-400"
         >
           <XIcon className="size-4" />
         </button>
@@ -88,7 +88,7 @@ export function Toast() {
     <div
       ref={ref}
       popover="manual"
-      className="fixed inset-auto bottom-6 right-6 m-0 flex w-80 flex-col gap-2 border-0 bg-transparent p-0"
+      className="pointer-events-none overflow-visible fixed inset-auto bottom-6 right-6 m-0 flex w-80 flex-col gap-2 border-0 bg-transparent p-0"
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onClose={removeToast} />

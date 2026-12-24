@@ -15,7 +15,7 @@ function CircleDashedIcon({ className }: IconProps) {
       className={className}
     >
       <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <circle cx="12" cy="12" r="9.5" strokeDasharray="3.6 4.25" />
+      <circle cx="12" cy="12" r="9" strokeDasharray="3.6 4.25" />
     </svg>
   );
 }

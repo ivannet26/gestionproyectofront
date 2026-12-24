@@ -9,6 +9,7 @@ import type { ApiErrorResponse } from "../interfaces/api.interface";
 declare module "axios" {
   export interface AxiosRequestConfig {
     gmPublic?: boolean;
+    gmSkipCsrf?: boolean;
     gmEpoch?: number;
     gmRetried?: boolean;
     gmAccess?: string | null;
@@ -262,7 +263,7 @@ export const httpClient = axios.create({
 
 httpClient.interceptors.request.use(async (config) => {
   if (config.gmPublic) {
-    if (!isRead(config.method)) {
+    if (!isRead(config.method) && !config.gmSkipCsrf) {
       if (!csrfCookie()) await prepareCsrf();
       config.headers.set("X-CSRFToken", csrfCookie());
     }

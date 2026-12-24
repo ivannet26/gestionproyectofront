@@ -1,4 +1,4 @@
-﻿import Input from "../../../shared/components/Input/Input";
+import Input from "../../../shared/components/Input/Input";
 import Button from "../../../shared/components/Button/Button";
 import PlusIcon from "../../../shared/icons/actions/PlusIcon";
 import RecentTaskRow from "./RecentTaskRow";

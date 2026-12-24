@@ -12,21 +12,38 @@ export default function TaskStateBadge({
   name,
   icon,
   color,
+  variant = "default",
 }: {
   name: string;
   icon?: string | null;
   color?: string | null;
+  variant?: "default" | "transparent";
 }) {
+  const resolvedColor = resolveColor(color);
+  const isTransparent = variant === "transparent";
+
   return (
     <span
-      style={{ backgroundColor: resolveColor(color) }}
-      className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-neutral-100"
+      style={
+        isTransparent
+          ? { color: resolvedColor }
+          : { backgroundColor: resolvedColor }
+      }
+      className={`inline-flex min-w-0 max-w-full items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium ${
+        isTransparent ? "bg-transparent" : "text-neutral-100"
+      }`}
     >
       {createElement(getIcon(icon), {
         className: "size-3.5 shrink-0",
         fill: true,
       })}
-      <span className="truncate uppercase">{name}</span>
+      <span
+        className={`truncate uppercase ${
+          isTransparent ? "text-neutral-700 dark:text-neutral-200" : ""
+        }`}
+      >
+        {name}
+      </span>
     </span>
   );
 }

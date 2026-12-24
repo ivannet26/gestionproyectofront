@@ -1,5 +1,6 @@
 import type { AxiosRequestConfig } from "axios";
 import { httpClient } from "../../core/api/httpClient";
+import { normalizeStateName } from "../../utils/stateName";
 
 import type {
   TaskIdentity,
@@ -146,7 +147,13 @@ export function configureProjectTaskStates(
 ): Promise<ProjectTaskConfiguration> {
   return projectRequest(`${projectId}/task-states/`, {
     method: "PATCH",
-    data: payload,
+    data: {
+      ...payload,
+      states: payload.states.map((state) => ({
+        ...state,
+        name: normalizeStateName(state.name),
+      })),
+    },
   });
 }
 
@@ -167,7 +174,13 @@ export function saveTaskStatusTemplate(
     }`,
     {
       method: templateId === undefined ? "POST" : "PUT",
-      data: payload,
+      data: {
+        ...payload,
+        states: payload.states.map((state) => ({
+          ...state,
+          name: normalizeStateName(state.name),
+        })),
+      },
     },
   );
 }

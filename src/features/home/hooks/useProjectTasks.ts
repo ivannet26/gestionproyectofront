@@ -13,7 +13,7 @@ export function useProjectTasks(projectId: number) {
 
   const {
     data: tasks = [],
-    isFetching,
+    isLoading,
     error,
   } = useQuery(
     projectTaskQuery(projectId, queryClient, (error) => {
@@ -57,7 +57,7 @@ export function useProjectTasks(projectId: number) {
 
   return {
     tasks,
-    loading: isFetching,
+    loading: isLoading,
     error: error ? errorText(error) : "",
     setTasks,
     refetch,

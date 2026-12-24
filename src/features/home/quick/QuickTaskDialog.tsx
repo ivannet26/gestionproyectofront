@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import StarIcon from "../../../shared/icons/StarIcon";
 import EditIcon from "../../../shared/icons/actions/EditIcon";
 import RelationIcon from "../../../shared/icons/RelationIcon";
@@ -6,10 +7,13 @@ import TrashIcon from "../../../shared/icons/actions/TrashIcon";
 import ConfirmModal from "../../../shared/components/ConfirmModal/ConfirmModal";
 import Button from "../../../shared/components/Button/Button";
 import Input from "../../../shared/components/Input/Input";
+import { useToast } from "../../../hooks/useToast";
 import { useQuickTaskDialog, type DialogActions } from "./useQuickTaskDialog";
 
 export default function QuickTaskDialog(props: DialogActions) {
   const { favorite, onClose } = props;
+  const { addToast } = useToast();
+  const last = useRef("");
   const {
     panel,
     title,
@@ -38,6 +42,12 @@ export default function QuickTaskDialog(props: DialogActions) {
     message,
   } = useQuickTaskDialog(props);
 
+  useEffect(() => {
+    if (!message || message === last.current) return;
+    last.current = message;
+    addToast({ icon: "error", title: "No se pudo completar la acción", message });
+  }, [message, addToast]);
+
   return (
     <>
       <dialog
@@ -58,7 +68,7 @@ export default function QuickTaskDialog(props: DialogActions) {
           )
             onClose();
         }}
-        className="popup inset-auto m-0 w-60 overflow-auto overscroll-contain backdrop:bg-transparent"
+        className="popup shadow-main inset-auto m-0 overflow-auto overscroll-contain backdrop:bg-transparent w-50"
       >
         <div className="flex flex-col gap-1">
           {mode !== "menu" && <h2 className="px-2 py-1.5 text-sm">{title}</h2>}
@@ -239,14 +249,7 @@ export default function QuickTaskDialog(props: DialogActions) {
             </form>
           )}
 
-          {message && (
-            <p
-              role="alert"
-              className="px-2 py-1.5 text-red-700 dark:text-red-300"
-            >
-              {message}
-            </p>
-          )}
+
         </div>
       </dialog>
 

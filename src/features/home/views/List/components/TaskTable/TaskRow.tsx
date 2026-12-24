@@ -33,7 +33,15 @@ export default function TaskRow({
     <tr
       data-task-id={task.id}
       tabIndex={0}
-      className="group h-9 border-b border-neutral-200 dark:border-neutral-800 cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-900"
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("button, a, input, select, textarea")
+        )
+          return;
+        actions.onOpen();
+      }}
+      className="group h-9 border-b border-neutral-200 dark:border-neutral-800 cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-900"
     >
       <TaskNameCell
         row={row}

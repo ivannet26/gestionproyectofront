@@ -78,44 +78,45 @@ export default function RecoveryRequestsPage() {
 
   return (
     <main
-      className="h-full min-w-0 overflow-y-auto text-neutral-700 dark:text-neutral-100"
+      className="flex h-full min-w-0 flex-col overflow-hidden text-neutral-700 dark:text-neutral-100"
       id="main-content"
     >
       <SectionHeader title="Recuperaciones" />
 
-      <div className="flex flex-wrap items-center gap-2 mb-6">
-        <h2 className="m-0 mr-auto text-sm text-neutral-700 dark:text-neutral-100">
-          Solicitudes{" "}
-          <span className="text-neutral-600 dark:text-neutral-400">
-            ({requests.length})
-          </span>
-        </h2>
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <h2 className="m-0 mr-auto text-sm text-neutral-700 dark:text-neutral-100">
+            Solicitudes{" "}
+            <span className="text-neutral-600 dark:text-neutral-400">
+              ({requests.length})
+            </span>
+          </h2>
 
-        <div className="relative flex-1 min-w-48 max-w-sm">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-neutral-600 dark:text-neutral-400" />
-          <Input
-            type="search"
-            value={searchInput}
-            maxLength={100}
-            placeholder="Buscar por nombre o correo"
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-8!"
-          />
+          <div className="flex-1 min-w-48 max-w-sm">
+            <Input
+              type="search"
+              value={searchInput}
+              maxLength={100}
+              placeholder="Buscar por nombre o correo"
+              onChange={(e) => setSearchInput(e.target.value)}
+              icon={SearchIcon}
+            />
+          </div>
         </div>
-      </div>
 
-      <Table
-        columns={columns}
-        data={requests}
-        keyExtractor={(entry) => entry.id}
-        isLoading={isLoading}
-        skeletonRows={6}
-        emptyMessage={
-          hasFilters
-            ? "Sin solicitudes para los filtros aplicados."
-            : "No hay solicitudes de recuperación."
-        }
-      />
+        <Table
+          columns={columns}
+          data={requests}
+          keyExtractor={(entry) => entry.id}
+          isLoading={isLoading}
+          skeletonRows={6}
+          emptyMessage={
+            hasFilters
+              ? "Sin solicitudes para los filtros aplicados."
+              : "No hay solicitudes de recuperación."
+          }
+        />
+      </div>
     </main>
   );
 }

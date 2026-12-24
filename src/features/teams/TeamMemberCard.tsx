@@ -1,4 +1,4 @@
-﻿import ClockIcon from "../../shared/icons/ClockIcon";
+import ClockIcon from "../../shared/icons/ClockIcon";
 import TrashIcon from "../../shared/icons/actions/TrashIcon";
 import { avatarFor } from "../../shared/components/Avatar/avatarUtils";
 import { initialColor } from "../../utils/initialColor";

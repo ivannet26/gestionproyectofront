@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router";
+import { Link } from "react-router";
 import ChevronDownIcon from "../../shared/icons/nav/ChevronIcon";
 import EditIcon from "../../shared/icons/actions/EditIcon";
 import EyeIcon from "../../shared/icons/actions/EyeIcon";

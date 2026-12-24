@@ -47,6 +47,12 @@ export function useProjectRow(
   const [moving, setMoving] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const canDelete =
+    project.sidebar_assigned &&
+    (project.permissions.manage ||
+      project.worker_edit ||
+      project.worker_create ||
+      project.worker_state);
 
   const { setMenuId, rename } = state;
   const clearMoveTimer = useCallback(() => {
@@ -93,8 +99,29 @@ export function useProjectRow(
     return () => document.removeEventListener("mousedown", handleMouseDown);
   }, [open, close]);
 
+  function requestDelete() {
+    close();
+    if (!canDelete) {
+      addToast({
+        icon: "alert",
+        title: "No puedes eliminar este proyecto",
+        message: "Solo puedes eliminar proyectos a los que perteneces y con permiso de edición.",
+      });
+      return;
+    }
+    setConfirmingDelete(true);
+  }
+
   async function remove() {
     if (deleting) return;
+    if (!canDelete) {
+      addToast({
+        icon: "alert",
+        title: "No puedes eliminar este proyecto",
+        message: "Solo puedes eliminar proyectos a los que perteneces y con permiso de edición.",
+      });
+      return;
+    }
     setDeleting(true);
     try {
       await deleteProject(project.id);
@@ -103,6 +130,7 @@ export function useProjectRow(
       void queryClient.invalidateQueries({ queryKey: ["projects"] });
       void queryClient.invalidateQueries({ queryKey: ["project-areas"] });
       if (location.pathname.startsWith(path)) void navigate("/");
+      addToast({ icon: "success", title: "Proyecto eliminado" });
     } catch (error) {
       addToast({
         icon: "error",
@@ -188,6 +216,7 @@ export function useProjectRow(
     close,
     deleting,
     remove,
+    requestDelete,
     saveName,
     copyLink,
     moveToArea,

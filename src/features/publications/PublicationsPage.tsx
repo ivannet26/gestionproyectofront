@@ -29,7 +29,7 @@ export default function PublicationsPage({
   return (
     <main
       id="main-content"
-      className="min-h-full text-neutral-700 dark:text-neutral-100"
+      className="flex h-full min-w-0 flex-col overflow-hidden text-neutral-700 dark:text-neutral-100"
     >
       <SectionHeader
         title="Publicaciones"
@@ -49,42 +49,44 @@ export default function PublicationsPage({
           </Button>
         }
       />
-      <PublicationsFilters
-        filters={{ ...page.filters, search: page.search }}
-        projects={page.options?.projects ?? []}
-        count={page.data.length}
-        onSearch={page.setSearch}
-        onChange={page.setFilters}
-      />
-      <section aria-label="Publicaciones" aria-busy={page.loading}>
-        {page.loading ? (
-          <PublicationSkeleton />
-        ) : page.error && page.data.length === 0 ? (
-          <EmptyState
-            icon={EmptyProjectIcon}
-            title="No se pudieron cargar las publicaciones"
-          />
-        ) : page.data.length === 0 ? (
-          hasFilters ? (
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <PublicationsFilters
+          filters={{ ...page.filters, search: page.search }}
+          projects={page.options?.projects ?? []}
+          count={page.data.length}
+          onSearch={page.setSearch}
+          onChange={page.setFilters}
+        />
+        <section aria-label="Publicaciones" aria-busy={page.loading}>
+          {page.loading ? (
+            <PublicationSkeleton />
+          ) : page.error && page.data.length === 0 ? (
             <EmptyState
               icon={EmptyProjectIcon}
-              title="Sin resultados"
-              description="No se han encontrado resultados que coincidan."
+              title="No se pudieron cargar las publicaciones"
             />
+          ) : page.data.length === 0 ? (
+            hasFilters ? (
+              <EmptyState
+                icon={EmptyProjectIcon}
+                title="Sin resultados"
+                description="No se han encontrado resultados que coincidan."
+              />
+            ) : (
+              <EmptyState
+                icon={EmptyProjectIcon}
+                title="No hay publicaciones abiertas"
+              />
+            )
           ) : (
-            <EmptyState
-              icon={EmptyProjectIcon}
-              title="No hay publicaciones abiertas"
+            <PublicationList
+              publications={page.data}
+              onOpen={(item) => page.setDetailId(item.id)}
+              onApply={(item) => void page.applyTo(item.id)}
             />
-          )
-        ) : (
-          <PublicationList
-            publications={page.data}
-            onOpen={(item) => page.setDetailId(item.id)}
-            onApply={(item) => void page.applyTo(item.id)}
-          />
-        )}
-      </section>
+          )}
+        </section>
+      </div>
       {selected && (
         <PublicationDetail
           key={selected.id}

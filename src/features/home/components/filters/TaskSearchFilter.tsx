@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SearchIcon from "../../../../shared/icons/actions/SearchIcon";
 import Input from "../../../../shared/components/Input/Input";
 
@@ -25,14 +25,14 @@ export default function TaskSearchFilter({
 
   if (mode === "input") {
     return (
-      <div className="relative flex min-w-0 items-center">
-        <SearchIcon className="pointer-events-none absolute left-2.5 size-4 text-neutral-400" />
+      <div className="min-w-0">
         <Input
           type="search"
           placeholder="Buscar tareas…"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="w-48 pl-8"
+          icon={SearchIcon}
+          className="w-48"
         />
       </div>
     );
@@ -41,22 +41,23 @@ export default function TaskSearchFilter({
   return (
     <div ref={container} className="relative">
       {open ? (
-        <div className="relative flex w-64 items-center">
-          <SearchIcon className="pointer-events-none absolute left-2.5 size-4 text-neutral-400" />
+        <div className="relative w-64">
           <Input
             autoFocus
             type="search"
+            size="xs"
             placeholder="Buscar tareas…"
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            className="pl-8 pr-7"
+            icon={SearchIcon}
+            className={value ? "pr-7" : ""}
           />
           {value && (
             <button
               type="button"
               onClick={() => onChange("")}
               aria-label="Limpiar búsqueda"
-              className="absolute right-1.5 cursor-pointer rounded p-0.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
               <span className="text-xs leading-none">×</span>
             </button>

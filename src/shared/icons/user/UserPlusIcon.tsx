@@ -1,4 +1,4 @@
-﻿import type { IconProps } from "../types";
+import type { IconProps } from "../types";
 function UserPlusIcon({ className }: IconProps) {
   return (
     <svg

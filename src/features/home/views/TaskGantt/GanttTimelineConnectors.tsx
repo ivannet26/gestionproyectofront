@@ -17,7 +17,8 @@ export default function GanttTimelineConnectors({
     const y = side === "start" ? bar.startConnectorY : bar.endConnectorY;
     const source = draft?.source === task.id && draft.side === side;
     const endpoint = draft?.target === task.id && draft.targetSide === side;
-    const invalid = draft?.targets && !draft.targets.has(task.id) && draft.source !== task.id;
+    const invalid =
+      draft?.targets && !draft.targets.has(task.id) && draft.source !== task.id;
     return (
       <button
         key={side}
@@ -37,7 +38,7 @@ export default function GanttTimelineConnectors({
         <span
           aria-hidden="true"
           data-selected={source || endpoint || undefined}
-          className="size-2.5 rounded-full border-2 border-white bg-neutral-500 ring-1 ring-neutral-400/65 group-disabled/port:opacity-45 group-hover/port:bg-sky-700 data-[selected]:bg-sky-700 dark:border-neutral-900 dark:bg-neutral-300 dark:ring-neutral-500 dark:group-hover/port:bg-sky-300 dark:data-[selected]:bg-sky-300"
+          className="size-2.5 rounded-full border border-white bg-neutral-500 ring-1 ring-neutral-400/65 group-disabled/port:opacity-45 group-hover/port:bg-sky-700 data-[selected]:bg-sky-700 dark:border-neutral-900 dark:bg-neutral-300 dark:ring-neutral-500 dark:group-hover/port:bg-sky-300 dark:data-[selected]:bg-sky-300"
         />
       </button>
     );

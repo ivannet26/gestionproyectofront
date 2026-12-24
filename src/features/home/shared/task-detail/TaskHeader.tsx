@@ -1,7 +1,9 @@
+import Avatar from "../../../../shared/components/Avatar/Avatar";
 import BuildingIcon from "../../../../shared/icons/BuildingIcon";
 import FolderIcon from "../../../../shared/icons/FolderIcon";
 import XIcon from "../../../../shared/icons/actions/XIcon";
 import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
+import SlashIcon from "../../../../shared/icons/nav/SlashIcon";
 
 interface TaskHeaderProps {
   areaName?: string;
@@ -20,14 +22,18 @@ export default function TaskHeader({
 }: TaskHeaderProps) {
   return (
     <header className="flex h-11 w-full shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800">
-      <div className="flex min-w-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+      <div className="flex min-w-0 items-center gap-1 text-sm text-neutral-500 dark:text-neutral-400">
         {areaName && (
           <>
-            <span className="flex items-center gap-1">
-              <BuildingIcon className="size-4 shrink-0" />
+            <span className="flex items-center gap-1.5">
+              <Avatar
+                name={areaName.slice(0, 1)}
+                size="xxs"
+                className="rounded-sm"
+              />
               <span className="truncate">{areaName}</span>
             </span>
-            <ChevronIcon className="size-4 shrink-0 -rotate-90 text-neutral-400" />
+            <SlashIcon className="size-4 shrink-0 text-neutral-200 dark:text-neutral-600" />
           </>
         )}
         <span className="flex min-w-0 items-center gap-1">

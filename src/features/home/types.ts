@@ -61,13 +61,6 @@ export type {
   RelationKind,
 } from "../../core/interfaces/task.interface";
 
-export interface TaskGroupControls {
-  expanded: boolean;
-  disabled: boolean;
-  controls: string;
-  toggle: () => void;
-}
-
 export interface TaskDialogController {
   project: Project;
   tasks: Task[];

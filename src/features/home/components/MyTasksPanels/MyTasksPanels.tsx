@@ -1,10 +1,10 @@
-import type { MouseEvent, ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import Skeleton from "../../../../shared/components/Skeleton/Skeleton";
 import PriorityBadge from "../../../../shared/components/PriorityBadge/PriorityBadge";
 import TaskStateBadge from "../../../../shared/components/TaskStateBadge/TaskStateBadge";
-import { projectPath } from "../../../../routes";
 import { getIcon } from "../../../../shared/icons/icon-catalog";
+import TaskQuickDetail from "../../shared/task-detail/TaskQuickDetail";
 import { useMyTasksPanels, type MyTaskRow } from "../../hooks/useMyTasksPanels";
 
 const dateFormat = new Intl.DateTimeFormat("es-PE", {
@@ -30,7 +30,8 @@ function Panel({
   const navigate = useNavigate();
 
   function handleClick(event: MouseEvent<HTMLElement>) {
-    if ((event.target as HTMLElement).closest("a")) return;
+    const target = event.target as HTMLElement;
+    if (target.closest("a, button")) return;
     navigate(to);
   }
 
@@ -68,6 +69,7 @@ function TaskList({
   loading,
   date,
   showPriority = false,
+  onOpen,
 }: {
   title: string;
   to: string;
@@ -75,6 +77,7 @@ function TaskList({
   loading: boolean;
   date: "dueDate" | "updatedAt";
   showPriority?: boolean;
+  onOpen: (task: MyTaskRow) => void;
 }) {
   return (
     <Panel title={title} to={to} loading={loading}>
@@ -96,9 +99,10 @@ function TaskList({
             const Icon = getIcon(task.icon);
             return (
               <li key={task.id}>
-                <Link
-                  to={`${projectPath(task.projectId)}?tarea=${task.id}`}
-                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
+                <button
+                  type="button"
+                  onClick={() => onOpen(task)}
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
                 >
                   {showPriority ? (
                     <span className="shrink-0">
@@ -116,10 +120,10 @@ function TaskList({
                   <span className="max-w-32 min-w-0 shrink-0 truncate text-xs text-neutral-500 dark:text-neutral-400">
                     {task.project}
                   </span>
-                  <span className="ml-auto shrink-0 text-xs tabular-nums text-neutral-400 dark:text-neutral-500">
+                  <span className="ml-auto shrink-0 text-xs  text-neutral-400 dark:text-neutral-500">
                     {formatDate(task[date])}
                   </span>
-                </Link>
+                </button>
               </li>
             );
           })}
@@ -134,11 +138,13 @@ function TaskTable({
   to,
   tasks,
   loading,
+  onOpen,
 }: {
   title: string;
   to: string;
   tasks: MyTaskRow[];
   loading: boolean;
+  onOpen: (task: MyTaskRow) => void;
 }) {
   return (
     <Panel title={title} to={to} loading={loading}>
@@ -181,12 +187,13 @@ function TaskTable({
                   className="hover:bg-neutral-50 dark:hover:bg-neutral-800/40"
                 >
                   <td className="px-3 py-2">
-                    <Link
-                      to={`${projectPath(task.projectId)}?tarea=${task.id}`}
-                      className="block min-w-0 truncate text-neutral-700 dark:text-neutral-200"
+                    <button
+                      type="button"
+                      onClick={() => onOpen(task)}
+                      className="block min-w-0 truncate text-left text-neutral-700 dark:text-neutral-200"
                     >
                       {task.name}
-                    </Link>
+                    </button>
                   </td>
                   <td className="truncate px-3 py-2 text-neutral-500 dark:text-neutral-400">
                     {task.project}
@@ -199,7 +206,7 @@ function TaskTable({
                     />
                   </td>
                   <td
-                    className={`whitespace-nowrap px-3 py-2 tabular-nums ${
+                    className={`whitespace-nowrap px-3 py-2  ${
                       task.overdue
                         ? "text-red-600 dark:text-red-400"
                         : "text-neutral-400 dark:text-neutral-500"
@@ -217,8 +224,13 @@ function TaskTable({
   );
 }
 
+type SelectedTask = { projectId: number; taskId: number };
+
 export default function MyTasksPanels() {
   const { priorities, assigned, recent, todayOverdue } = useMyTasksPanels();
+  const [selected, setSelected] = useState<SelectedTask | null>(null);
+  const onOpen = (task: MyTaskRow) =>
+    setSelected({ projectId: task.projectId, taskId: task.id });
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -229,12 +241,14 @@ export default function MyTasksPanels() {
         loading={priorities.loading}
         date="dueDate"
         showPriority
+        onOpen={onOpen}
       />
       <TaskTable
-        title="Asignados para mí"
+        title="Asignados para m?"
         to="/mis-tareas/asignados-para-mi"
         tasks={assigned.tasks}
         loading={assigned.loading}
+        onOpen={onOpen}
       />
       <TaskList
         title="Recientes"
@@ -242,13 +256,22 @@ export default function MyTasksPanels() {
         tasks={recent.tasks}
         loading={recent.loading}
         date="updatedAt"
+        onOpen={onOpen}
       />
       <TaskTable
         title="Hoy con retraso"
         to="/mis-tareas/hoy-con-retraso"
         tasks={todayOverdue.tasks}
         loading={todayOverdue.loading}
+        onOpen={onOpen}
       />
+      {selected && (
+        <TaskQuickDetail
+          projectId={selected.projectId}
+          taskId={selected.taskId}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }

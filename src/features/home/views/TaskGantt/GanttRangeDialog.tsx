@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Button from "../../../../shared/components/Button/Button";
-import { useTaskProperty } from "../../shared/task-fields/useTaskProperty";
+import { useTaskProperty } from "./task-fields/useTaskProperty";
 
 import { useTaskCalendarEdit } from "../../utils/useTaskCalendarEdit";
 import { useTaskSync } from "../../utils/useTaskSync";
@@ -9,10 +9,10 @@ import { apiFieldErrors } from "../../utils/formErrors";
 import type { FieldErrors } from "../../utils/formErrors";
 import type { GanttDateAnchor, TaskGanttProps } from "./types";
 import type { Task } from "../../types";
-import { taskCreationDay } from "../../shared/task-fields/taskDates";
+import { taskCreationDay } from "./task-fields/taskDates";
 import { ganttControl } from "./GanttControl";
 import GanttRangeFields from "./GanttRangeFields";
-import CalendarEditFeedback from "../../shared/CalendarEditFeedback";
+import CalendarEditFeedback from "./CalendarEditFeedback";
 
 export default function GanttRangeDialog({
   task,
@@ -25,12 +25,18 @@ export default function GanttRangeDialog({
   props: TaskGanttProps;
   onClose: () => void;
 }) {
-  const [start, setStart] = useState(
-      task.start_date ?? "",
-    ),
+  const [start, setStart] = useState(task.start_date ?? ""),
     [end, setEnd] = useState(task.due_date ?? "");
-  const [field, setField] = useState<GanttDateAnchor["field"] | null>(anchor.field);
-  const { panel, trigger: triggerRef, panelId, setOpen, close } = useTaskProperty("gantt-range", false, "side-when-clipped");
+  const [field, setField] = useState<GanttDateAnchor["field"] | null>(
+    anchor.field,
+  );
+  const {
+    panel,
+    trigger: triggerRef,
+    panelId,
+    setOpen,
+    close,
+  } = useTaskProperty("gantt-range", false, "side-when-clipped");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [errors, setErrors] = useState<FieldErrors>({});
@@ -62,8 +68,12 @@ export default function GanttRangeDialog({
   }, [anchor, panel, triggerRef]);
   useEffect(() => {
     function outside(event: PointerEvent) {
-      if (!pending.current && event.target instanceof Node &&
-          !panel.current?.contains(event.target) && !anchor.node.contains(event.target))
+      if (
+        !pending.current &&
+        event.target instanceof Node &&
+        !panel.current?.contains(event.target) &&
+        !anchor.node.contains(event.target)
+      )
         onClose();
     }
     document.addEventListener("pointerdown", outside, true);
@@ -76,14 +86,18 @@ export default function GanttRangeDialog({
     requestAnimationFrame(() => {
       if (anchor.node.isConnected || document.activeElement !== document.body)
         return;
-      const bar = board?.querySelector<HTMLElement>(`[data-gantt-calendar-task="${task.id}"]`);
+      const bar = board?.querySelector<HTMLElement>(
+        `[data-gantt-calendar-task="${task.id}"]`,
+      );
       bar?.focus({ preventScroll: true });
     });
   }
   function finishPicking(active: GanttDateAnchor["field"]) {
     const next = active === "start" ? "[name=due_date]" : "[type=submit]";
     if (active === "end") setField(null);
-    panel.current?.querySelector<HTMLElement>(next)?.focus({ preventScroll: true });
+    panel.current
+      ?.querySelector<HTMLElement>(next)
+      ?.focus({ preventScroll: true });
   }
   async function save() {
     if (pending.current || editor.blocked) return;
@@ -146,10 +160,20 @@ export default function GanttRangeDialog({
         }}
       >
         <header className="grid shrink-0 gap-1 px-4 pt-3 pb-2">
-          <h2 id={panelId + "-title"} className="m-0 text-sm font-medium text-neutral-900 dark:text-neutral-100">Definir fechas</h2>
-          <p className="m-0 truncate text-neutral-600 dark:text-neutral-400">{task.name}</p>
+          <h2
+            id={panelId + "-title"}
+            className="m-0 text-sm font-medium text-neutral-900 dark:text-neutral-100"
+          >
+            Definir fechas
+          </h2>
+          <p className="m-0 truncate text-neutral-600 dark:text-neutral-400">
+            {task.name}
+          </p>
         </header>
-        <div data-popover-scroll-area className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-4 pb-2">
+        <div
+          data-popover-scroll-area
+          className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-4 pb-2"
+        >
           <GanttRangeFields
             active={field}
             setActive={setField}
@@ -157,8 +181,22 @@ export default function GanttRangeDialog({
             warningBefore={taskCreationDay(task.created_at)}
             busy={busy}
             fields={{
-              start: { label: "Fecha de inicio", name: "start_date", value: start, min: minimum, max: end || maximum, change: setStart },
-              end: { label: "Fecha límite", name: "due_date", value: end, min: start || minimum, max: maximum, change: setEnd },
+              start: {
+                label: "Fecha de inicio",
+                name: "start_date",
+                value: start,
+                min: minimum,
+                max: end || maximum,
+                change: setStart,
+              },
+              end: {
+                label: "Fecha límite",
+                name: "due_date",
+                value: end,
+                min: start || minimum,
+                max: maximum,
+                change: setEnd,
+              },
             }}
           />
           {(error || errors.start || errors.end) && (
@@ -181,7 +219,11 @@ export default function GanttRangeDialog({
           >
             Cancelar
           </button>
-          <Button type="submit" className="py-1!" disabled={busy || editor.blocked}>
+          <Button
+            type="submit"
+            className="py-1!"
+            disabled={busy || editor.blocked}
+          >
             {busy ? "Guardando…" : "Guardar"}
           </Button>
         </div>

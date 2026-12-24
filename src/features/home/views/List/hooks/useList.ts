@@ -1,11 +1,7 @@
 import { useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { useTaskView } from "../../../hooks/useTaskView";
-import type {
-  Project,
-  TaskGroupControls,
-  TaskGroupingPreferences,
-} from "../../../types";
+import type { Project, TaskGroupingPreferences } from "../../../types";
 import { defaultTaskGroupingPreferences } from "../../../utils/taskGrouping";
 
 export function useList(
@@ -18,9 +14,6 @@ export function useList(
   const [search, setSearch] = useState("");
   const [preferences, setPreferences] = useState<TaskGroupingPreferences>(
     defaultTaskGroupingPreferences,
-  );
-  const [groupControls, setGroupControls] = useState<TaskGroupControls | null>(
-    null,
   );
   const taskView = useTaskView(
     project,
@@ -36,7 +29,5 @@ export function useList(
     setSearch,
     preferences,
     setPreferences,
-    groupControls,
-    setGroupControls,
   };
 }

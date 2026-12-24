@@ -6,20 +6,23 @@ import EmptyProjectIcon from "../../../../shared/icons/illustrations/EmptyProjec
 import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
-import TaskDialog from "../../shared/task-form/TaskDialog";
-import TaskStatusConfiguration from "../../components/TaskStatusConfiguration/TaskStatusConfiguration";
+import TaskForm from "../../shared/TaskForm/TaskForm";
+import TaskDetailController from "../../shared/task-detail/TaskDetailController";
+import StatusConfigModal from "../../components/StatusConfigModal/StatusConfigModal";
 import type {
   Project,
+  ProyectoEstado,
+  ProjectTaskState,
   Task,
   TaskActionKind,
   TaskDialogController,
   TaskListGroup,
 } from "../../types";
-import TaskGroupExpansionFilter from "../../components/filters/TaskGroupExpansionFilter";
+import TaskExpansionFilter from "../../components/filters/TaskExpansionFilter";
 import TaskGroupingFilter from "../../components/filters/TaskGroupingFilter";
 import TaskSearchFilter from "../../components/filters/TaskSearchFilter";
 import MyTasksToggle from "../../components/filters/MyTasksToggle";
-import QuickTaskRow from "../../shared/QuickTaskRow";
+import QuickTaskRow from "../../shared/QuickTaskRow/QuickTaskRow";
 import TaskGroupLabel from "./components/TaskGroupLabel";
 import TaskTableSkeleton from "./components/TaskTableSkeleton";
 import TaskRow from "./components/TaskTable/TaskRow";
@@ -32,6 +35,46 @@ import { useMyTasksFilter } from "../../hooks/useMyTasksFilter";
 import { useTaskGrouping } from "../../hooks/useTaskGrouping";
 import CirclePlusIcon from "../../../../shared/icons/CirclePlusIcon";
 import DotsIcon from "../../../../shared/icons/actions/DotsIcon";
+import { normalizeStateName } from "../../../../utils/stateName";
+
+interface TaskGroupBadgeState {
+  nombre: string;
+  icono?: string | null;
+  color?: string | null;
+}
+
+function groupBadgeState(
+  group: TaskListGroup,
+  projectEstados: ProyectoEstado[],
+  legacyStates?: ProjectTaskState[],
+): TaskGroupBadgeState | undefined {
+  if (!group.stateCode) return undefined;
+  const code = group.stateCode;
+  const modern = projectEstados.find(
+    (state) =>
+      String(state.id) === code ||
+      normalizeStateName(state.nombre) === normalizeStateName(code),
+  );
+  if (modern) {
+    return {
+      nombre: modern.nombre,
+      icono: modern.icono,
+      color: modern.color,
+    };
+  }
+  const legacy = (legacyStates ?? []).find(
+    (state) =>
+      state.code === code ||
+      normalizeStateName(state.name) === normalizeStateName(code),
+  );
+  return legacy
+    ? {
+        nombre: legacy.name,
+        icono: legacy.tema?.icono,
+        color: legacy.tema?.color ?? legacy.color,
+      }
+    : undefined;
+}
 
 interface ListViewProps {
   project: Project;
@@ -54,7 +97,6 @@ export default function ListView({
     catalogs,
     search,
     preferences,
-    setGroupControls,
     setAction,
     acceptTask,
     patchTask,
@@ -69,7 +111,6 @@ export default function ListView({
     refetch,
     setSearch,
     setPreferences,
-    groupControls,
   } = useList(
     project,
     onProjectChange,
@@ -124,6 +165,26 @@ export default function ListView({
     () => groups.filter((group) => group.members.size > 0),
     [groups],
   );
+  const parentKeys = useMemo(() => {
+    const ids = new Set<number>();
+    const contexts = new Set<string>();
+    for (const group of visibleGroups) {
+      for (const id of group.visible) {
+        const children = (hierarchy.children.get(id) ?? []).filter((child) =>
+          group.visible.has(child.id),
+        );
+        if (children.length === 0) continue;
+        if (group.members.has(id)) ids.add(id);
+        else contexts.add(`${group.key}:${id}`);
+      }
+    }
+    return { ids, contexts };
+  }, [visibleGroups, hierarchy]);
+  const hasParents = parentKeys.ids.size > 0 || parentKeys.contexts.size > 0;
+  const allExpanded =
+    hasParents &&
+    [...parentKeys.ids].every((id) => expanded.has(id)) &&
+    [...parentKeys.contexts].every((key) => !collapsedContext.has(key));
 
   const changes: TaskChanges = { onPatch: patchTask, onState: changeState };
   const canConfigure =
@@ -142,37 +203,6 @@ export default function ListView({
     changeDependency,
     configuredStates,
   };
-
-  const groupsRef = useRef(visibleGroups);
-  useEffect(() => {
-    groupsRef.current = visibleGroups;
-  });
-  const groupKeys = visibleGroups.map((group) => group.key).join("|");
-
-  useEffect(() => {
-    const currentGroups = groupsRef.current;
-    setGroupControls({
-      expanded:
-        currentGroups.length > 0 &&
-        currentGroups.every((group) => !collapsed.has(group.key)),
-      disabled: currentGroups.length === 0,
-      controls: currentGroups
-        .map((_, index) => `${listId}-group-${index}`)
-        .join(" "),
-      toggle: () =>
-        setCollapsed((current) => {
-          const next = new Set(current);
-          const close = currentGroups.every((group) => !current.has(group.key));
-          for (const group of currentGroups) {
-            if (close) next.add(group.key);
-            else next.delete(group.key);
-          }
-          return next;
-        }),
-    });
-  }, [groupKeys, collapsed, listId, setGroupControls]);
-
-  useEffect(() => () => setGroupControls(null), [setGroupControls]);
 
   const canCreateIn = (code: string) =>
     project.permissions.create_tasks &&
@@ -222,6 +252,25 @@ export default function ListView({
         return result;
       });
     }
+  }
+
+  function toggleAllTasks() {
+    setExpanded((current) => {
+      const next = new Set(current);
+      for (const id of parentKeys.ids) {
+        if (allExpanded) next.delete(id);
+        else next.add(id);
+      }
+      return next;
+    });
+    setCollapsedContext((current) => {
+      const next = new Set(current);
+      for (const key of parentKeys.contexts) {
+        if (allExpanded) next.add(key);
+        else next.delete(key);
+      }
+      return next;
+    });
   }
 
   function rows(
@@ -274,6 +323,13 @@ export default function ListView({
       });
   }
 
+  const childTaskId =
+    dialog.action?.kind === "child" ? dialog.action.taskId : undefined;
+  const childParent =
+    childTaskId === undefined
+      ? undefined
+      : dialog.tasks.find((task) => task.id === childTaskId);
+
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
       <ProjectToolbar
@@ -315,10 +371,10 @@ export default function ListView({
           preferences={preferences}
           onChange={setPreferences}
         />
-        <TaskGroupExpansionFilter
-          expanded={groupControls?.expanded ?? false}
-          disabled={groupControls?.disabled ?? true}
-          onToggle={() => groupControls?.toggle()}
+        <TaskExpansionFilter
+          expanded={allExpanded}
+          disabled={!hasParents}
+          onToggle={toggleAllTasks}
         />
       </ProjectToolbar>
 
@@ -361,9 +417,7 @@ export default function ListView({
           visibleGroups.map((group, index) => {
             const open = !collapsed.has(group.key);
             const groupId = `${listId}-group-${index}`;
-            const groupState = group.stateCode
-              ? (states ?? []).find((s) => s.code === group.stateCode)
-              : undefined;
+            const groupState = groupBadgeState(group, projectEstados, states);
             const canCreateGroup = group.stateCode
               ? canCreateIn(group.stateCode)
               : project.permissions.create_tasks;
@@ -392,25 +446,11 @@ export default function ListView({
                       fill
                     />
 
-                    {group.stateCode ? (
-                      <span
-                        style={{
-                          backgroundColor:
-                            groupState?.tema?.color ??
-                            group.stateColor ??
-                            "#525252",
-                        }}
-                        className="inline-flex items-center rounded-lg px-1.5 py-1 uppercase text-xs text-neutral-100"
-                      >
-                        <TaskGroupLabel
-                          group={group}
-                          mode={preferences.mode}
-                          state={groupState}
-                        />
-                      </span>
-                    ) : (
-                      <TaskGroupLabel group={group} mode={preferences.mode} />
-                    )}
+                    <TaskGroupLabel
+                      group={group}
+                      mode={preferences.mode}
+                      state={groupState}
+                    />
 
                     <span className="text-xs text-neutral-600 dark:text-neutral-400 ml-2">
                       {group.members.size}
@@ -424,32 +464,34 @@ export default function ListView({
                   </TaskTable>
 
                   {canCreateGroup && draftGroup === group.key ? (
-                    <QuickTaskRow
-                      key={`${project.id}:${group.key}`}
-                      project={project}
-                      catalogs={catalogs}
-                      groupCode={group.stateCode}
-                      onCreated={acceptTask}
-                      savingRef={pendingQuickTask}
-                      onClose={(returnFocus = true) => {
-                        setDraftGroup(null);
-                        if (returnFocus) {
-                          requestAnimationFrame(() =>
-                            document
-                              .getElementById(
-                                `${listId}-${encodeURIComponent(group.key)}-create`,
-                              )
-                              ?.focus({ preventScroll: true }),
-                          );
-                        }
-                      }}
-                      onDetachedCreated={(task) => {
-                        if (listActive.current) {
+                    <div className="-ml-0.5 max-w-200">
+                      <QuickTaskRow
+                        key={`${project.id}:${group.key}`}
+                        project={project}
+                        catalogs={catalogs}
+                        groupCode={group.stateCode}
+                        onCreated={acceptTask}
+                        savingRef={pendingQuickTask}
+                        onClose={(returnFocus = true) => {
                           setDraftGroup(null);
-                          acceptTask(task);
-                        }
-                      }}
-                    />
+                          if (returnFocus) {
+                            requestAnimationFrame(() =>
+                              document
+                                .getElementById(
+                                  `${listId}-${encodeURIComponent(group.key)}-create`,
+                                )
+                                ?.focus({ preventScroll: true }),
+                            );
+                          }
+                        }}
+                        onDetachedCreated={(task) => {
+                          if (listActive.current) {
+                            setDraftGroup(null);
+                            acceptTask(task);
+                          }
+                        }}
+                      />
+                    </div>
                   ) : (
                     canCreateGroup && (
                       <button
@@ -474,10 +516,36 @@ export default function ListView({
           })}
       </div>
 
-      <TaskDialog controller={dialog} onUpdated={acceptTask} />
+      {dialog.action && dialog.action.kind === "create" && (
+        <TaskForm
+          project={dialog.project}
+          catalogs={dialog.catalogs}
+          initialState={dialog.action.stateCode}
+          onSubmit={dialog.saveTask}
+          onConfigured={dialog.configuredStates}
+          onClose={dialog.close}
+        />
+      )}
+      {dialog.action && dialog.action.kind === "child" && (
+        <TaskForm
+          project={dialog.project}
+          catalogs={dialog.catalogs}
+          parent={childParent}
+          onSubmit={dialog.saveTask}
+          onConfigured={dialog.configuredStates}
+          onClose={dialog.close}
+        />
+      )}
+      {dialog.action?.kind === "detail" && (
+        <TaskDetailController
+          controller={dialog}
+          taskId={dialog.action.taskId}
+          onUpdated={acceptTask}
+        />
+      )}
 
       {configuringStates && (
-        <TaskStatusConfiguration
+        <StatusConfigModal
           project={project}
           onConfigured={() => {
             void refreshAfterStatusChange();

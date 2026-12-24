@@ -8,7 +8,7 @@ import SuccessIcon from "../../../../shared/icons/feedback/SuccessIcon";
 import UserIcon from "../../../../shared/icons/user/UserIcon";
 import { useTaskCalendarEdit } from "../../utils/useTaskCalendarEdit";
 import { errorText } from "../../../../core/api/httpClient";
-import LabelEditor from "../../shared/task-fields/LabelEditor";
+import TagPopup from "../../shared/task-popups/TagPopup/TagPopup";
 import { labelSelection } from "../../utils/labelSelection";
 import {
   categoryValue,
@@ -17,16 +17,13 @@ import {
 } from "../../utils/stateGroups";
 import { taskAssignees } from "../../utils/taskAssignees";
 import { tagColor } from "../../../../utils/tagColor";
-import PriorityOptions from "../../shared/task-fields/PriorityOptions";
+import PriorityOptions from "./task-fields/PriorityOptions";
 import { getPriority } from "../../../../shared/components/PriorityBadge/priorityMeta";
-import {
-  isBeforeTaskCreation,
-  taskCreationDay,
-} from "../../shared/task-fields/taskDates";
+import { isBeforeTaskCreation, taskCreationDay } from "./task-fields/taskDates";
 import HashIcon from "../../../../shared/icons/HashIcon";
-import TaskDateValue from "../../shared/task-fields/TaskDateValue";
+import TaskDateValue from "./task-fields/TaskDateValue";
 import StatusIcon from "../../../../shared/icons/StatusIcon";
-import TaskProperty from "../../shared/task-fields/TaskProperty";
+import TaskProperty from "./task-fields/TaskProperty";
 import type {
   TaskPatchPayload,
   Label,
@@ -38,9 +35,9 @@ import type {
 } from "../../types";
 import { formatTaskDate } from "../../utils/taskHierarchy";
 import { themeColor } from "../../utils/themePresentation";
-import CalendarEditFeedback from "../../shared/CalendarEditFeedback";
+import CalendarEditFeedback from "./CalendarEditFeedback";
 import DatePicker from "../../shared/DatePicker";
-import AssigneeSelector from "../../shared/ResponsiblePicker/AssigneeSelector";
+import AssigneeSelector from "../../shared/task-popups/AssigneePopup/AssigneeSelector";
 
 const styles = {
   editor:
@@ -322,9 +319,7 @@ function Editor({
           className={field === "responsible_id" ? undefined : styles.options}
         >
           {field === "labels" && (
-            <LabelEditor
-              title="Etiquetas de la tarea"
-              compact
+            <TagPopup
               labels={taskLabels}
               onChange={setTaskLabels}
               specialties={catalogs.specialties}

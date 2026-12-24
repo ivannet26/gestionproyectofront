@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 function NotAvailable() {
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 text-center text-neutral-900 dark:text-neutral-100">
+    <main className="flex h-full w-full flex-col items-center justify-center p-3 text-center text-neutral-900 dark:text-neutral-100">
       <div className="flex flex-col items-center max-w-sm">
         <p className="text-6xl sm:text-7xl   text-neutral-900 dark:text-neutral-100 leading-none select-none">
           404

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type WheelEvent } from "react";
+import { useMemo, useRef, useState, type WheelEvent } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -6,12 +6,13 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
-  type DragStartEvent,
 } from "@dnd-kit/core";
 
 import type {
   Project,
   ProjectCatalogs,
+  ProjectTaskState,
+  ProyectoEstado,
   Task,
   TaskActionKind,
   TaskGroupingPreferences,
@@ -20,7 +21,42 @@ import type {
   TaskStatePayload,
 } from "../../../types";
 import TaskBoardCard, { type TaskCardView } from "./TaskBoardCard";
-import TaskBoardColumn from "./TaskBoardColumn";
+import TaskBoardColumn, { type TaskBoardColumnState } from "./TaskBoardColumn";
+import { normalizeStateName } from "../../../../../utils/stateName";
+
+function resolveColumnState(
+  group: TaskListGroup,
+  projectStates: ProyectoEstado[],
+  legacyStates: ProjectTaskState[],
+): TaskBoardColumnState | undefined {
+  if (!group.stateCode) return undefined;
+  const code = group.stateCode;
+  const modern = projectStates.find(
+    (state) =>
+      String(state.id) === code ||
+      normalizeStateName(state.nombre) === normalizeStateName(code),
+  );
+  if (modern) {
+    return {
+      nombre: modern.nombre,
+      icono: modern.icono,
+      color: modern.color,
+    };
+  }
+  const legacy = legacyStates.find(
+    (state) =>
+      state.code === code ||
+      normalizeStateName(state.name) === normalizeStateName(code),
+  );
+  if (legacy) {
+    return {
+      nombre: legacy.name,
+      icono: legacy.tema?.icono,
+      color: legacy.tema?.color ?? legacy.color,
+    };
+  }
+  return { nombre: group.name, color: group.stateColor };
+}
 
 interface TaskBoardProps {
   project: Project;
@@ -57,14 +93,21 @@ export default function TaskBoard({
 }: TaskBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
-  const [overId, setOverId] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
-  const projectStates = useMemo(() => [...(project.estados ?? [])].sort((a, b) => a.orden - b.orden || a.id - b.id), [project.estados]);
-  const stateGrouping = preferences.mode === "state" && projectStates.length > 0;
+  const projectStates = useMemo(
+    () =>
+      [...(project.estados ?? [])].sort(
+        (a, b) => a.orden - b.orden || a.id - b.id,
+      ),
+    [project.estados],
+  );
+  const legacyStates = project.task_states?.states ?? [];
+  const stateGrouping =
+    preferences.mode === "state" && projectStates.length > 0;
 
   const taskById = useMemo(
     () => new Map(tasks.map((task) => [task.id, task])),
@@ -99,32 +142,35 @@ export default function TaskBoard({
     childrenMap,
     expandedParents,
     searching,
-    onAction: (...args) => onAction(...args),
+    onAction,
     onPatch,
     onToggleChildren: onToggleParent,
   };
 
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveId(Number(event.active.id));
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveId(null);
+    if (!stateGrouping || !over) return;
+
+    const overKey = String(over.id);
+    if (!overKey.startsWith("estado:")) return;
+
+    const task = taskById.get(Number(active.id));
+    const targetId = Number(overKey.slice(7));
+    if (
+      !task ||
+      !Number.isFinite(targetId) ||
+      task.estado_id === targetId ||
+      !task.permissions.state
+    ) {
+      return;
+    }
+
+    void onState(task, { estado_id: targetId }).catch(() => undefined);
   };
 
-  const handleDragEnd = useCallback(
-    async (event: DragEndEvent) => {
-      const { active, over } = event;
-      setActiveId(null);
-      setOverId(null);
-      if (!stateGrouping || !over) return;
-      const task = taskById.get(Number(active.id));
-      const targetId = Number(String(over.id).replace("estado:", ""));
-      if (!task || !Number.isFinite(targetId) || task.estado_id === targetId) return;
-      if (!task.permissions.state) return;
-      await onState(task, { estado_id: targetId }).catch(() => undefined);
-    },
-    [stateGrouping, taskById, onState],
-  );
-
   const handleBoardWheel = (event: WheelEvent<HTMLDivElement>) => {
-    if (event.shiftKey || !boardRef.current) return;
+    if (event.shiftKey || event.deltaX !== 0 || !boardRef.current) return;
     const column = (event.target as HTMLElement).closest?.(
       ".board-column-scroll",
     );
@@ -140,55 +186,74 @@ export default function TaskBoard({
     }
   };
 
+  const orderedStates =
+    preferences.order === "desc" ? [...projectStates].reverse() : projectStates;
+
+  const columns = stateGrouping
+    ? orderedStates.map((estado) => {
+        const items = tasks.filter(
+          (task) =>
+            task.estado_id === estado.id &&
+            task.parent_id === null &&
+            visibleIds.has(task.id),
+        );
+        return {
+          key: `estado:${estado.id}`,
+          estado,
+          state: {
+            nombre: estado.nombre,
+            icono: estado.icono,
+            color: estado.color,
+          },
+          group: {
+            key: `estado:${estado.id}`,
+            name: estado.nombre,
+            tokens: [],
+            rank: 0,
+            members: new Set<number>(),
+            visible: new Set<number>(),
+            roots: items,
+          },
+          tasks: items,
+        };
+      })
+    : groups.map((group) => ({
+        key: group.key,
+        estado: undefined,
+        state: resolveColumnState(group, projectStates, legacyStates),
+        group,
+        tasks: group.roots,
+      }));
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <DndContext
         sensors={sensors}
-        onDragStart={handleDragStart}
-        onDragEnd={(event) => void handleDragEnd(event)}
-        onDragCancel={() => {
-          setActiveId(null);
-          setOverId(null);
-        }}
-        onDragOver={(event) =>
-          setOverId(event.over ? String(event.over.id) : null)
-        }
+        onDragStart={(event) => setActiveId(Number(event.active.id))}
+        onDragEnd={handleDragEnd}
+        onDragCancel={() => setActiveId(null)}
       >
         <div
           ref={boardRef}
           onWheel={handleBoardWheel}
-          className="flex min-h-0 flex-1 items-start gap-4 overflow-x-scroll"
+          className="flex min-h-0 flex-1 items-start gap-2 overflow-x-auto"
         >
-          {(stateGrouping
-            ? projectStates.map((estado) => ({
-                key: `estado:${estado.id}`,
-                name: estado.nombre,
-                estado,
-                items: tasks.filter((task) => task.estado_id === estado.id && task.parent_id === null && visibleIds.has(task.id)),
-              }))
-            : groups.map((group) => ({
-                key: group.key,
-                name: group.name,
-                group,
-                items: group.roots,
-              }))).map((column) => {
-            const estado = "estado" in column ? column.estado : undefined;
-            const group = "group" in column ? column.group : undefined;
-            return (
-              <TaskBoardColumn
-                key={column.key}
-                group={group ?? { key: column.key, name: column.name, tokens: [], rank: 0, members: new Set(), visible: new Set(), roots: column.items }}
-                estado={estado}
-                mode={preferences.mode}
-                tasks={column.items}
-                taskById={taskById}
-                view={view}
-                isOver={Boolean(stateGrouping && estado && overId === `estado:${estado.id}`)}
-                droppable={stateGrouping && Boolean(estado)}
-                canCreate={stateGrouping && Boolean(estado) && project.permissions.create_tasks}
-              />
-            );
-          })}
+          {columns.map((column) => (
+            <TaskBoardColumn
+              key={column.key}
+              group={column.group}
+              estado={column.estado}
+              state={column.state}
+              mode={preferences.mode}
+              tasks={column.tasks}
+              taskById={taskById}
+              view={view}
+              droppable={Boolean(column.estado)}
+              canCreate={
+                Boolean(column.estado) && project.permissions.create_tasks
+              }
+            />
+          ))}
         </div>
 
         <DragOverlay>

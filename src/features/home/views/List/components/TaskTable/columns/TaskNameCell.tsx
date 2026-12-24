@@ -1,6 +1,7 @@
-import { createElement, useLayoutEffect, useRef, useState } from "react";
+import { createElement } from "react";
 import type { MouseEvent } from "react";
 import { createPortal } from "react-dom";
+import { usePopup } from "../../../../../shared/task-popups/usePopup";
 import type { TaskRowModel } from "../types";
 import { getIcon } from "../../../../../../../shared/icons/icon-catalog";
 import { themeColor } from "../../../../../utils/themePresentation";
@@ -20,9 +21,12 @@ export default function TaskNameCell({
   onToggle: () => void;
   onOpen: () => void;
 }) {
-  const [isDescriptionOpen, setDescriptionOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const {
+    open: isDescriptionOpen,
+    setOpen: setDescriptionOpen,
+    trigger,
+    panel,
+  } = usePopup();
   const {
     task,
     depth,
@@ -32,14 +36,6 @@ export default function TaskNameCell({
     descendantCount,
   } = row;
   const taskDescription = task.description?.trim() ?? "";
-
-  useLayoutEffect(() => {
-    if (!isDescriptionOpen || !trigger.current || !panel.current) return;
-    const rect = trigger.current.getBoundingClientRect();
-    const popup = panel.current;
-    popup.style.left = `${Math.min(rect.right + 8, window.innerWidth - popup.offsetWidth - 8)}px`;
-    popup.style.top = `${Math.max(8, Math.min(rect.top - 120, window.innerHeight - popup.offsetHeight - 8))}px`;
-  }, [isDescriptionOpen]);
 
   function closeOnMouseLeave(event: MouseEvent) {
     const nextTarget = event.relatedTarget as Node | null;
@@ -61,7 +57,8 @@ export default function TaskNameCell({
         {childCount > 0 ? (
           <button
             type="button"
-            className="inline-flex size-5 shrink-0 items-center justify-center text-neutral-500 hover:text-neutral-700 dark:text-neutral-500 dark:hover:text-neutral-300"
+            className="inline-flex size-5 shrink-0 rounded-md items-center p-1 bg-transparent hover:bg-neutral-100 justify-center 
+            text-neutral-400 dark:text-neutral-500 dark:hover:bg-neutral-800"
             disabled={isSearching}
             onClick={onToggle}
           >
@@ -87,7 +84,7 @@ export default function TaskNameCell({
         <div className="flex min-w-0 items-center gap-1">
           <button
             type="button"
-            className="min-w-0 truncate text-left font-medium text-sm text-neutral-700 dark:text-neutral-100 group-hover:text-(--accent-btn)"
+            className="min-w-0 truncate text-left font-medium text-sm text-neutral-700 dark:text-neutral-100 group-hover:text-(--accent-btn) dark:group-hover:brightness-120"
             onClick={onOpen}
           >
             {task.name}
@@ -108,7 +105,7 @@ export default function TaskNameCell({
                   <div
                     ref={panel}
                     onMouseLeave={closeOnMouseLeave}
-                    className="fixed z-50 h-80 max-h-96 w-120 overflow-y-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-neutral-200 bg-white p-4 text-sm text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"
+                    className="popup shadow-main fixed z-50 h-80 max-h-96 w-120 overflow-y-auto whitespace-pre-wrap wrap-break-word p-4 text-sm"
                   >
                     {taskDescription}
                   </div>,

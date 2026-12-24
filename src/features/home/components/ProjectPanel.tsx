@@ -13,8 +13,8 @@ import ConfirmModal from "../../../shared/components/ConfirmModal/ConfirmModal";
 import { projectStateLabel, projectStates } from "../utils/projectState";
 import { formatTaskDate } from "../utils/taskHierarchy";
 import { useProjectPanel } from "../hooks/useProjectPanel";
-import DatePicker from "../shared/DatePicker";
 import { usePopup } from "../shared/task-popups/usePopup";
+import DatePicker from "../shared/DatePicker";
 import ShareProjectModal from "./ShareProjectModal/ShareProjectModal";
 
 const ROW = "flex items-center gap-3";
@@ -36,7 +36,8 @@ function ProjectDateField({
   maxDate?: string;
   onChange: (value: string) => void;
 }) {
-  const { panel, trigger, open, setOpen } = usePopup();
+  const { open, setOpen, trigger, panel } = usePopup();
+  const close = () => setOpen(false);
 
   return (
     <div className={ROW}>
@@ -44,33 +45,28 @@ function ProjectDateField({
         <Icon className="size-4 shrink-0" />
         {label}
       </span>
-      <button
-        ref={trigger}
-        type="button"
-        title={label}
-        onClick={() => setOpen(!open)}
-        className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-neutral-200 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-800"
-      >
-        <CalendarIcon className="size-4 shrink-0 text-neutral-400" />
-        <span className="truncate">
-          {value ? formatTaskDate(value) : "Sin fecha"}
-        </span>
-      </button>
-      {open && (
-        <div
-          ref={panel}
-          className="fixed z-50 w-max max-w-full overflow-y-auto"
+      <div className="min-w-0 flex-1">
+        <button
+          ref={trigger}
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 px-2 py-1.5 text-xs text-neutral-700 dark:border-neutral-800 dark:text-neutral-200"
         >
-          <DatePicker
-            title={label}
-            value={value}
-            minDate={minDate}
-            maxDate={maxDate}
-            onChange={onChange}
-            onClose={() => setOpen(false)}
-          />
-        </div>
-      )}
+          <CalendarIcon className="size-4 text-neutral-400" />
+          <span>{value ? formatTaskDate(value) : "Sin fecha"}</span>
+        </button>
+        {open && (
+          <div ref={panel} className="fixed z-50">
+            <DatePicker
+              value={value}
+              minDate={minDate}
+              maxDate={maxDate}
+              onChange={onChange}
+              onClose={close}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

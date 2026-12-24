@@ -61,14 +61,14 @@ export function useMyTasksPanels() {
     queryKey: ["my-tasks", "assigned", user?.id],
     enabled: user !== null,
     staleTime: 1000 * 60 * 5,
-    queryFn: () => getMyTasksPage(),
+    queryFn: () => getMyTasksPage({ page_size: 5 }),
   });
 
   const todayOverdue = useQuery({
     queryKey: ["my-tasks", "today-overdue", user?.id],
     enabled: user !== null,
     staleTime: 1000 * 60 * 5,
-    queryFn: () => getMyTasksPage({ due: "today_overdue" }),
+    queryFn: () => getMyTasksPage({ due: "today_overdue", page_size: 5 }),
   });
 
   const hasError =

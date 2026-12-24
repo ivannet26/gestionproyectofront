@@ -98,7 +98,7 @@ export default function HomePage() {
             pending
           />
         )}
-        <div className="min-h-0 flex-1 overflow-hidden">
+        <div className="min-h-0 flex-1 overflow-hidden p-3">
           {viewKey === "overview" ? (
             <OverviewSkeleton />
           ) : (
@@ -121,24 +121,26 @@ export default function HomePage() {
           pending={favoritePending}
         />
 
-        {viewKey === "tablero" && (
-          <BoardView project={project} onProjectChange={setProject} />
-        )}
-        {viewKey === "overview" && <OverviewView project={project} />}
-        {viewKey === "gantt" && (
-          <GanttView project={project} onProjectChange={setProject} />
-        )}
-        {viewKey !== "tablero" &&
-          viewKey !== "overview" &&
-          viewKey !== "gantt" && (
-            <ListView
-              project={project}
-              onProjectChange={setProject}
-              initialTaskId={initialTaskId}
-              initialCreate={initialCreate}
-              onCreateHandled={handleCreate}
-            />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col py-2 px-3">
+          {viewKey === "tablero" && (
+            <BoardView project={project} onProjectChange={setProject} />
           )}
+          {viewKey === "overview" && <OverviewView project={project} />}
+          {viewKey === "gantt" && (
+            <GanttView project={project} onProjectChange={setProject} />
+          )}
+          {viewKey !== "tablero" &&
+            viewKey !== "overview" &&
+            viewKey !== "gantt" && (
+              <ListView
+                project={project}
+                onProjectChange={setProject}
+                initialTaskId={initialTaskId}
+                initialCreate={initialCreate}
+                onCreateHandled={handleCreate}
+              />
+            )}
+        </div>
 
         {sharing && (
           <ShareProjectModal

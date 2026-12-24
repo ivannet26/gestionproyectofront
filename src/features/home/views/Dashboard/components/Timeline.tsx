@@ -1,12 +1,30 @@
 import { useState } from "react";
-import { CategoryScale, Chart, Filler, LinearScale, LineElement, PointElement, Tooltip } from "chart.js";
+import {
+  CategoryScale,
+  Chart,
+  Filler,
+  LinearScale,
+  LineElement,
+  PointElement,
+  Tooltip,
+} from "chart.js";
 import { Line } from "react-chartjs-2";
 import type { DashboardStatistics } from "../../../../../core/interfaces/dashboard.interface";
-import { buildLineOptions, useChartTheme } from "../../Overview/utils/chartConfig";
+import {
+  buildLineOptions,
+  useChartTheme,
+} from "../../Overview/utils/chartConfig";
 import { count, dateLabel, percent } from "../utils/format";
 import Panel from "./Panel";
 
-Chart.register(CategoryScale, LinearScale, LineElement, PointElement, Filler, Tooltip);
+Chart.register(
+  CategoryScale,
+  LinearScale,
+  LineElement,
+  PointElement,
+  Filler,
+  Tooltip,
+);
 
 function DailyFigures({ timeline }: Pick<DashboardStatistics, "timeline">) {
   const [open, setOpen] = useState(false);
@@ -15,10 +33,12 @@ function DailyFigures({ timeline }: Pick<DashboardStatistics, "timeline">) {
       onToggle={(event) => setOpen(event.currentTarget.open)}
       className="mt-1 text-xs text-neutral-600 dark:text-neutral-400"
     >
-      <summary className="w-fit cursor-pointer hover:underline">Ver cifras por día</summary>
+      <summary className="w-fit cursor-pointer hover:underline">
+        Ver cifras por día
+      </summary>
       {open && (
         <div className="mt-2 max-h-48 overflow-auto">
-          <table className="w-full text-right tabular-nums">
+          <table className="w-full text-right ">
             <thead>
               <tr>
                 <th className="text-left">Fecha</th>
@@ -42,11 +62,15 @@ function DailyFigures({ timeline }: Pick<DashboardStatistics, "timeline">) {
   );
 }
 
-function DeadlineSummary({ deadlines }: Pick<DashboardStatistics, "deadlines">) {
+function DeadlineSummary({
+  deadlines,
+}: Pick<DashboardStatistics, "deadlines">) {
   const omissions = deadlines.without_deadline + deadlines.uncertain_precision;
   return (
     <div className="mt-3 border-t border-neutral-200 pt-3 text-xs dark:border-neutral-800">
-      <span className="font-medium">Cumplimiento de plazos · {percent(deadlines.percent)}</span>
+      <span className="font-medium">
+        Cumplimiento de plazos · {percent(deadlines.percent)}
+      </span>
       <p className="text-neutral-600 dark:text-neutral-400">
         {deadlines.assessed
           ? `${deadlines.on_time} de ${deadlines.assessed} cierres evaluados a tiempo.`
@@ -101,10 +125,13 @@ export default function Timeline({
           <span key={s.label} className="flex items-center gap-1.5">
             <span
               className="w-4 border-t-2"
-              style={{ borderColor: s.borderColor, borderStyle: s.borderDash ? "dashed" : "solid" }}
+              style={{
+                borderColor: s.borderColor,
+                borderStyle: s.borderDash ? "dashed" : "solid",
+              }}
             />
             {s.label}{" "}
-            <strong className="font-semibold tabular-nums">
+            <strong className="font-semibold ">
               {count.format(s.data.reduce((a, b) => a + b, 0))}
             </strong>
           </span>
@@ -118,9 +145,17 @@ export default function Timeline({
               role="img"
               data={{
                 labels: timeline.map((d) => dateLabel(d.date)),
-                datasets: series.map((s) => ({ ...s, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4 })),
+                datasets: series.map((s) => ({
+                  ...s,
+                  borderWidth: 2,
+                  pointRadius: 0,
+                  pointHoverRadius: 4,
+                })),
               }}
-              options={{ ...buildLineOptions(theme.isDark, 7), animation: false }}
+              options={{
+                ...buildLineOptions(theme.isDark, 7),
+                animation: false,
+              }}
             />
           </div>
           <DailyFigures timeline={timeline} />

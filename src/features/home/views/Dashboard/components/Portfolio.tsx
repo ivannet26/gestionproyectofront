@@ -7,12 +7,17 @@ import Panel from "./Panel";
 const tones: Record<string, string> = {
   EN_CURSO: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
   COMPLETADO: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
-  INCONCLUSO: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-  PENDIENTE: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  INCONCLUSO:
+    "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  PENDIENTE:
+    "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
 };
-const neutral = "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+const neutral =
+  "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
 
-export default function Portfolio({ projects }: Pick<DashboardStatistics, "projects">) {
+export default function Portfolio({
+  projects,
+}: Pick<DashboardStatistics, "projects">) {
   return (
     <Panel
       title="Seguimiento de proyectos"
@@ -37,11 +42,15 @@ export default function Portfolio({ projects }: Pick<DashboardStatistics, "proje
               {projects.map((p) => (
                 <tr key={p.id}>
                   <td className="break-words py-2 pr-3">
-                    <Link to={projectPath(p.id) + "?vista=overview"} className="font-medium hover:underline">
+                    <Link
+                      to={projectPath(p.id) + "?vista=overview"}
+                      className="font-medium hover:underline"
+                    >
                       {p.name}
                     </Link>
                     <span className="block text-xs text-neutral-600 dark:text-neutral-400">
-                      {count.format(p.task_count)} {p.task_count === 1 ? "tarea" : "tareas"}
+                      {count.format(p.task_count)}{" "}
+                      {p.task_count === 1 ? "tarea" : "tareas"}
                     </span>
                   </td>
                   <td>
@@ -51,7 +60,7 @@ export default function Portfolio({ projects }: Pick<DashboardStatistics, "proje
                       {stateNames[p.state_code] ?? p.state_code}
                     </span>
                   </td>
-                  <td className="text-right text-xs tabular-nums">
+                  <td className="text-right text-xs ">
                     {percent(p.progress_percent)}
                     {p.progress_percent !== null && (
                       <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
@@ -68,7 +77,9 @@ export default function Portfolio({ projects }: Pick<DashboardStatistics, "proje
           </table>
         </div>
       ) : (
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">Sin proyectos para estos filtros.</p>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          Sin proyectos para estos filtros.
+        </p>
       )}
     </Panel>
   );

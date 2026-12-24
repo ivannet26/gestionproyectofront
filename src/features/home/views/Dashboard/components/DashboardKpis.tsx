@@ -2,7 +2,11 @@ import type { DashboardStatistics } from "../../../../../core/interfaces/dashboa
 import { getIcon } from "../../../../../shared/icons/icon-catalog";
 import { count, percent } from "../utils/format";
 
-export default function DashboardKpis({ kpis }: { kpis: DashboardStatistics["kpis"] }) {
+export default function DashboardKpis({
+  kpis,
+}: {
+  kpis: DashboardStatistics["kpis"];
+}) {
   const items = [
     {
       label: "Proyectos activos",
@@ -55,8 +59,12 @@ export default function DashboardKpis({ kpis }: { kpis: DashboardStatistics["kpi
               </span>
               {label}
             </dt>
-            <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums @3xl:text-3xl">{value}</dd>
-            <dd className="text-xs text-neutral-600 dark:text-neutral-400">{detail}</dd>
+            <dd className="mt-1 text-2xl font-semibold tracking-tight  @3xl:text-3xl">
+              {value}
+            </dd>
+            <dd className="text-xs text-neutral-600 dark:text-neutral-400">
+              {detail}
+            </dd>
           </div>
         );
       })}

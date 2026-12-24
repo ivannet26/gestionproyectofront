@@ -1,4 +1,4 @@
-import TaskForm from "../../../../home/shared/task-form/TaskForm";
+import TaskForm from "../../../../home/shared/TaskForm/TaskForm";
 import NavLinks from "../NavLinks/NavLinks";
 import NavGroup from "../NavGroup/NavGroup";
 import ProjectsByArea from "../../ProjectsByArea/ProjectsByArea";

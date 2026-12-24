@@ -1,6 +1,6 @@
 import type { Project } from "../../types";
 import type { useTaskView } from "../../hooks/useTaskView";
-import TaskDialog from "../../shared/task-form/TaskDialog";
+import TaskForm from "../../shared/TaskForm/TaskForm";
 export default function GanttTaskDialog({
   project,
   view,
@@ -8,11 +8,33 @@ export default function GanttTaskDialog({
   project: Project;
   view: ReturnType<typeof useTaskView>;
 }) {
-  return (
-    <TaskDialog
-      gantt
-      controller={{ project, ...view, close: () => view.setAction(null) }}
-      onUpdated={view.acceptTask}
-    />
-  );
+  if (view.action?.kind === "create") {
+    return (
+      <TaskForm
+        project={project}
+        catalogs={view.catalogs}
+        initialState={view.action.stateCode}
+        onSubmit={view.saveTask}
+        onConfigured={view.configuredStates}
+        onClose={() => view.setAction(null)}
+      />
+    );
+  }
+
+  if (view.action?.kind === "child") {
+    const childTaskId = view.action.taskId;
+    const parent = view.tasks.find((item) => item.id === childTaskId);
+    return (
+      <TaskForm
+        project={project}
+        catalogs={view.catalogs}
+        parent={parent}
+        onSubmit={view.saveTask}
+        onConfigured={view.configuredStates}
+        onClose={() => view.setAction(null)}
+      />
+    );
+  }
+
+  return null;
 }

@@ -1,4 +1,4 @@
-﻿import type { IconProps } from "../types";
+import type { IconProps } from "../types";
 function ErrorIcon({ className, fill }: IconProps) {
   if (fill) {
     return (

@@ -10,14 +10,14 @@ export default function SectionHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="-mx-3 -mt-3 mb-2 border-b border-neutral-200 dark:border-neutral-800">
-      <div className="flex min-h-12 min-w-0 items-center justify-between gap-4 py-2 pl-4 pr-2.5">
+    <header className="border-b border-neutral-200 dark:border-neutral-800 pl-4 pr-2.5">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-4 py-2 h-12">
         <div className="min-w-0 text-sm font-medium text-neutral-700 dark:text-neutral-100">
           {title}
         </div>
         {action}
       </div>
-      {children && <div className="flex gap-2 px-4">{children}</div>}
+      {children && <div className="flex gap-2">{children}</div>}
     </header>
   );
 }

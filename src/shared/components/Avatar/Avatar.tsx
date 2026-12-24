@@ -3,12 +3,12 @@ import { avatarFor } from "./avatarUtils";
 import { initialColor } from "../../../utils/initialColor";
 
 const avatarSizes = {
-  xxs: "size-4 text-[8px]",
-  xs: "size-5 text-[9px]",
-  sm: "size-6 text-xs",
-  md: "size-7 text-xs",
-  lg: "size-8 text-sm",
-  xl: "size-9 text-base",
+  xxs: "size-4",
+  xs: "size-5",
+  sm: "size-6",
+  md: "size-7",
+  lg: "size-8",
+  xl: "size-9",
 } as const;
 
 type AvatarSize = keyof typeof avatarSizes;
@@ -24,12 +24,10 @@ export default function Avatar({
   className = "",
   ...props
 }: AvatarProps) {
-  const initials = avatarFor(name);
-
   return (
     <span
       {...props}
-      className={`inline-flex shrink-0 items-center justify-center align-middle rounded-full font-semibold select-none text-neutral-100 ${initialColor(
+      className={`inline-flex shrink-0 items-center justify-center align-middle rounded-full font-semibold uppercase select-none text-neutral-100 ${initialColor(
         name,
       )} ${avatarSizes[size]} ${className}`}
     >
@@ -41,10 +39,9 @@ export default function Avatar({
           dominantBaseline="alphabetic"
           dy="0.35em"
           fill="currentColor"
-          className="uppercase font-semibold"
           style={{ fontSize: "48px" }}
         >
-          {initials}
+          {avatarFor(name)}
         </text>
       </svg>
     </span>

@@ -107,7 +107,10 @@ export interface DependencyLink {
 
 export interface Task {
   quick_revision?: string;
-  schedule?: TaskSchedule | (Omit<TaskSchedule, "precision"> & { precision: null }) | null;
+  schedule?:
+    | TaskSchedule
+    | (Omit<TaskSchedule, "precision"> & { precision: null })
+    | null;
   dependency_links?: DependencyLink[];
   updated_at?: string;
   move_revision?: string;
@@ -235,7 +238,11 @@ export interface TaskAssignee {
 }
 
 export type TaskGroupingMode =
-  "state" | "assignees" | "priority" | "labels" | "due_date";
+  | "state"
+  | "assignees"
+  | "priority"
+  | "labels"
+  | "due_date";
 
 export type TaskGroupOrder = "asc" | "desc";
 
@@ -289,8 +296,7 @@ export type TaskMovePayload = TaskStatePayload & {
   expected_revision: string;
 } & ({ mode: "hierarchy"; parent_id: number | null } | { mode?: "board" });
 
-export type TaskActionKind =
-  "state" | "child" | "dependencies" | "detail";
+export type TaskActionKind = "state" | "child" | "dependencies" | "detail";
 
 export type TaskAction =
   | { kind: "create"; stateCode?: string }

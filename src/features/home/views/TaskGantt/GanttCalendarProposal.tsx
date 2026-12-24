@@ -1,4 +1,4 @@
-import CalendarEditFeedback from "../../shared/CalendarEditFeedback";
+import CalendarEditFeedback from "./CalendarEditFeedback";
 import { scheduleLabel } from "../../utils/taskSchedule";
 import { formatTaskDate } from "../../utils/taskHierarchy";
 import type { useGanttCalendar } from "./useGanttCalendar";

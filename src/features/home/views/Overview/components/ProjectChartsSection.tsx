@@ -38,17 +38,22 @@ interface Props {
     status_distribution: ChartData;
   };
   totalTasks: number;
+  statusColors: Record<string, string>;
 }
 
-export default function ProjectChartsSection({ charts, totalTasks }: Props) {
+export default function ProjectChartsSection({
+  charts,
+  totalTasks,
+  statusColors,
+}: Props) {
   const theme = useChartTheme();
   const timelineData = useMemo(
     () => buildTimelineData(charts.timeline, theme),
     [charts.timeline, theme],
   );
   const statusPieData = useMemo(
-    () => buildStatusPieData(charts.status_distribution),
-    [charts.status_distribution],
+    () => buildStatusPieData(charts.status_distribution, statusColors),
+    [charts.status_distribution, statusColors],
   );
   const lineOptions = useMemo(
     () => buildLineOptions(theme.isDark),
@@ -91,7 +96,7 @@ export default function ProjectChartsSection({ charts, totalTasks }: Props) {
               <InfoIcon className="size-4" />
             </span>
           </div>
-          <span className="text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+          <span className="text-xs  text-neutral-500 dark:text-neutral-400">
             {totalTasks}
           </span>
         </div>

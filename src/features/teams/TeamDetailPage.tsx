@@ -1,6 +1,7 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import NotAvailable from "../layout/NotAvailable/NotAvailable";
+import SectionHeader from "../layout/SectionHeader/SectionHeader";
 import Button from "../../shared/components/Button/Button";
 import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import BuildingIcon from "../../shared/icons/BuildingIcon";
@@ -33,10 +34,10 @@ export default function TeamDetailPage({
   return (
     <main
       id="main-content"
-      className="min-h-full text-neutral-700 dark:text-neutral-100"
+      className="flex h-full min-w-0 flex-col overflow-hidden text-neutral-700 dark:text-neutral-100"
     >
-      <header className="-mx-4 -mt-4 mb-3 border-b border-neutral-200 dark:border-neutral-800">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
+      <SectionHeader
+        title={
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
               to="/equipos"
@@ -49,7 +50,7 @@ export default function TeamDetailPage({
             <Avatar name={team.name} size="lg" className="rounded-lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="m-0 truncate text-sm  text-neutral-700 dark:text-neutral-100">
+                <h1 className="m-0 truncate text-sm text-neutral-700 dark:text-neutral-100">
                   {team.name}
                 </h1>
                 <span
@@ -77,6 +78,8 @@ export default function TeamDetailPage({
               </p>
             </div>
           </div>
+        }
+        action={
           <span
             title={canManage ? undefined : "Solo administradores"}
             className="inline-flex"
@@ -90,15 +93,17 @@ export default function TeamDetailPage({
               Añadir integrante
             </Button>
           </span>
-        </div>
-      </header>
-
-      <TeamMembersPanel
-        members={members}
-        canManage={canManage}
-        busy={removing}
-        onRemove={(memberId) => void removeMember(memberId)}
+        }
       />
+
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <TeamMembersPanel
+          members={members}
+          canManage={canManage}
+          busy={removing}
+          onRemove={(memberId) => void removeMember(memberId)}
+        />
+      </div>
 
       {adding && (
         <TeamMembersModal

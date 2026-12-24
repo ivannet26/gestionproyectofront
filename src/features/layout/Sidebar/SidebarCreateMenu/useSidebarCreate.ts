@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useLocation } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +21,7 @@ import { useHomeNav } from "../SectionNav/HomeNav/useHomeNav";
 import { useProject } from "../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../home/hooks/useProjectCatalogs";
 import { usePublicationOptions } from "../../../publications/hooks/usePublicationOptions";
+import { usePopup } from "../../../home/shared/task-popups/usePopup";
 import BuildingIcon from "../../../../shared/icons/BuildingIcon";
 import FileIcon from "../../../../shared/icons/FileIcon";
 import FolderIcon from "../../../../shared/icons/FolderIcon";
@@ -49,11 +50,9 @@ type CreateItem = {
 };
 
 export function useSidebarCreate(canManage: boolean) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, trigger, panel } = usePopup("right");
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState<CreateModalKind>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const { addToast } = useToast();
@@ -131,24 +130,8 @@ export function useSidebarCreate(canManage: boolean) {
     },
   });
 
-  useLayoutEffect(() => {
-    if (!open || !triggerRef.current || !menuRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const menu = menuRef.current;
-    menu.style.left = `${Math.min(rect.right + 8, window.innerWidth - menu.offsetWidth - 8)}px`;
-    menu.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - menu.offsetHeight - 8))}px`;
-  }, [open, search]);
-
   useEffect(() => {
-    if (!open) return;
-    function handleMouseDown(event: MouseEvent) {
-      const target = event.target as Node;
-      if (!menuRef.current?.contains(target) && !triggerRef.current?.contains(target)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleMouseDown);
-    return () => document.removeEventListener("mousedown", handleMouseDown);
+    if (!open) setSearch("");
   }, [open]);
 
   const query = search.trim().toLocaleLowerCase("es");
@@ -243,8 +226,8 @@ export function useSidebarCreate(canManage: boolean) {
     close: () => setOpen(false),
     search,
     setSearch,
-    triggerRef,
-    menuRef,
+    trigger,
+    panel,
     items,
     modal,
     closeModal: () => setModal(null),

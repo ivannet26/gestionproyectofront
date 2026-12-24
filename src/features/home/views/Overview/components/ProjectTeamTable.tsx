@@ -66,13 +66,13 @@ export default function ProjectTeamTable({ people }: Props) {
                         </span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-center tabular-nums text-neutral-600 dark:text-neutral-300">
+                    <td className="px-3 py-2 text-center  text-neutral-600 dark:text-neutral-300">
                       {person.total}
                     </td>
-                    <td className="px-3 py-2 text-center tabular-nums text-neutral-600 dark:text-neutral-300">
+                    <td className="px-3 py-2 text-center  text-neutral-600 dark:text-neutral-300">
                       {person.completed}
                     </td>
-                    <td className="px-3 py-2 text-center tabular-nums text-neutral-500 dark:text-neutral-400">
+                    <td className="px-3 py-2 text-center  text-neutral-500 dark:text-neutral-400">
                       {person.pending}
                     </td>
                     <td className="px-3 py-2 text-center">
@@ -83,7 +83,7 @@ export default function ProjectTeamTable({ people }: Props) {
                             style={{ width: `${rate}%` }}
                           />
                         </div>
-                        <span className="w-10 text-left tabular-nums text-neutral-500 dark:text-neutral-400">
+                        <span className="w-10 text-left  text-neutral-500 dark:text-neutral-400">
                           {person.completed}/{person.total}
                         </span>
                       </div>

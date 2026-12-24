@@ -80,7 +80,7 @@ export default function TaskDetailModal({ model }: { model: TaskDetailModel }) {
           event.preventDefault();
           onClose();
         }}
-        className="m-auto flex h-[760px] max-h-[calc(100dvh-2rem)] w-[1280px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white p-0 text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"
+        className="m-auto flex h-180 max-h-[calc(100dvh-2rem)] w-6xl max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white p-0 text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
       >
         <TaskHeader
           areaName={project.areas?.[0]?.name}
@@ -97,7 +97,7 @@ export default function TaskDetailModal({ model }: { model: TaskDetailModel }) {
           <div className="flex min-h-0 flex-1 divide-x divide-neutral-200 overflow-hidden dark:divide-neutral-800 max-md:flex-col max-md:divide-x-0 max-md:divide-y">
             <div
               key={target.taskId}
-              className="flex-3 min-w-0 space-y-4 overflow-y-auto p-6"
+              className="flex-3 min-w-0 space-y-4 overflow-y-auto px-8 py-6"
             >
               <TaskTitle
                 task={task}
@@ -115,15 +115,15 @@ export default function TaskDetailModal({ model }: { model: TaskDetailModel }) {
               />
 
               <textarea
-                rows={3}
+                rows={4}
                 readOnly={!task.permissions.edit || model.busy}
                 value={description}
                 onChange={(e) =>
                   setDraft({ id: task.id, value: e.target.value })
                 }
                 onBlur={handleDescriptionBlur}
-                placeholder="Añadir una descripción…"
-                className="w-full resize-none rounded-lg border border-neutral-200 bg-transparent p-2.5 text-xs text-neutral-800 placeholder-neutral-400 outline-none focus:border-neutral-400 dark:border-neutral-800 dark:text-neutral-200 dark:placeholder-neutral-500"
+                placeholder="Añade una descripción (opcional)…"
+                className="w-full resize-none rounded-lg border border-neutral-200 bg-transparent px-2 py-2 text-sm text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:text-neutral-100 dark:focus:border-neutral-700"
               />
 
               <TaskSubtasksList

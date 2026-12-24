@@ -75,7 +75,14 @@ export function groupTasks(
   );
   type Descriptor = Pick<
     TaskListGroup,
-    "key" | "name" | "rank" | "tokens" | "stateCode" | "priority"
+    | "key"
+    | "name"
+    | "rank"
+    | "tokens"
+    | "stateCode"
+    | "stateCategory"
+    | "stateColor"
+    | "priority"
   >;
 
   if (preferences.mode === "state") {
@@ -130,17 +137,21 @@ export function groupTasks(
   function descriptors(task: Task): Descriptor[] {
     switch (preferences.mode) {
       case "state": {
+        const legacy = task.state_code
+          ? stateByCode.get(task.state_code)
+          : undefined;
         const key =
-          task.estado_id != null && stateByCode.has(String(task.estado_id))
-            ? String(task.estado_id)
-            : task.state_code;
-        const state = stateByCode.get(key);
+          task.estado_id != null ? String(task.estado_id) : task.state_code;
+        const color =
+          task.estado?.color ?? legacy?.tema?.color ?? legacy?.color;
         return [
           {
             key,
-            name: state?.name ?? task.estado?.nombre ?? task.state_name,
-            rank: state?.rank ?? states.length,
+            name: task.estado?.nombre ?? legacy?.name ?? task.state_name,
+            rank: task.estado?.orden ?? legacy?.rank ?? states.length,
             stateCode: key,
+            stateCategory: task.estado?.categoria ?? legacy?.category,
+            stateColor: color ? themeColor(color) : undefined,
             tokens: [],
           },
         ];

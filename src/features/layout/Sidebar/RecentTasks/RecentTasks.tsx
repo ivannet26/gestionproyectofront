@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { useState } from "react";
 import { useProjectTasks } from "../../../home/hooks/useProjectTasks";
 import RecentTasksSkeleton from "./RecentTasksSkeleton";
 import { getIcon } from "../../../../shared/icons/icon-catalog";
@@ -6,7 +6,7 @@ import {
   categoryValue,
   stateCategories,
 } from "../../../home/utils/stateGroups";
-import { projectPath } from "../../../../routes";
+import TaskQuickDetail from "../../../home/shared/task-detail/TaskQuickDetail";
 
 interface RecentTasksProps {
   projectId: number;
@@ -14,6 +14,7 @@ interface RecentTasksProps {
 
 export default function RecentTasks({ projectId }: RecentTasksProps) {
   const { tasks, loading } = useProjectTasks(projectId);
+  const [taskId, setTaskId] = useState<number | null>(null);
   const recentTasks = tasks.slice(0, 6);
 
   if (loading) return <RecentTasksSkeleton />;
@@ -27,41 +28,51 @@ export default function RecentTasks({ projectId }: RecentTasksProps) {
   }
 
   return (
-    <ul className="m-0 flex list-none flex-col gap-1 p-0">
-      {recentTasks.map((task) => {
-        const Icon = getIcon(task.state_tema?.icono);
-        const tone =
-          task.state_tema?.color ??
-          task.state_color ??
-          (task.state_code === "CANCELADA" || task.state_name === "CANCELADA"
-            ? "#a42a28"
-            : stateCategories.find(
-                (item) =>
-                  item.value ===
-                  categoryValue({
-                    code: task.state_code,
-                    category: task.state_category,
-                  }),
-              )?.color);
+    <>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {recentTasks.map((task) => {
+          const Icon = getIcon(task.state_tema?.icono);
+          const tone =
+            task.state_tema?.color ??
+            task.state_color ??
+            (task.state_code === "CANCELADA" || task.state_name === "CANCELADA"
+              ? "#a42a28"
+              : stateCategories.find(
+                  (item) =>
+                    item.value ===
+                    categoryValue({
+                      code: task.state_code,
+                      category: task.state_category,
+                    }),
+                )?.color);
 
-        return (
-          <li data-task-id={task.id} data-project-id={projectId} key={task.id}>
-            <Link
-              to={`${projectPath(projectId)}?tarea=${task.id}`}
-              title={task.name}
-              className="badge"
-            >
-              <span
-                className="inline-flex shrink-0"
-                style={tone ? { color: tone } : undefined}
+          return (
+            <li data-task-id={task.id} data-project-id={projectId} key={task.id}>
+              <button
+                type="button"
+                title={task.name}
+                className="badge w-full text-left"
+                onClick={() => setTaskId(task.id)}
               >
-                <Icon className="size-4" fill />
-              </span>
-              <span className="min-w-0 flex-1 truncate">{task.name}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                <span
+                  className="inline-flex shrink-0"
+                  style={tone ? { color: tone } : undefined}
+                >
+                  <Icon className="size-4" fill />
+                </span>
+                <span className="min-w-0 flex-1 truncate">{task.name}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {taskId !== null && (
+        <TaskQuickDetail
+          projectId={projectId}
+          taskId={taskId}
+          onClose={() => setTaskId(null)}
+        />
+      )}
+    </>
   );
 }

@@ -62,7 +62,7 @@ export async function login(
   const { data } = await httpClient.post<AuthSessionPayload>(
     "auth/login/",
     { email, password },
-    { gmPublic: true },
+    { gmPublic: true, gmSkipCsrf: true },
   );
   return startSession(data.access ?? null, data.user);
 }

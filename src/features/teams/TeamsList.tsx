@@ -1,4 +1,4 @@
-﻿import EmptyState from "../../shared/states/EmptyState/EmptyState";
+import EmptyState from "../../shared/states/EmptyState/EmptyState";
 import EmptyProjectIcon from "../../shared/icons/illustrations/EmptyProjectIcon";
 import TeamsIcon from "../../shared/icons/user/TeamsIcon";
 import SkeletonCards from "../../shared/states/SkeletonCards/SkeletonCards";
@@ -37,13 +37,12 @@ export default function TeamsList({
   return (
     <section>
       <header className="flex flex-wrap items-center gap-2 pb-4">
-        <div className="relative min-w-52 max-w-xs flex-1">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+        <div className="min-w-52 max-w-xs flex-1">
           <Input
             type="search"
             value={filters.search}
             placeholder="Buscar equipos"
-            className="pl-8"
+            icon={SearchIcon}
             onChange={(e) => onFilters({ ...filters, search: e.target.value })}
           />
         </div>
