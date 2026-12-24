@@ -256,7 +256,7 @@ export default function QuickTaskDialog(props: DialogActions) {
       {confirmingDelete && task && (
         <ConfirmModal
           title="Eliminar tarea"
-          message={`Se eliminará "${task.name}" y sus subtareas. Esta acción no se puede deshacer.`}
+          message={`Se eliminará "${task.name}" y sus subtareas, incluidas sus relaciones y dependencias. Podrás deshacerlo durante 10 segundos.`}
           confirmLabel="Eliminar"
           busy={busy}
           onClose={() => setConfirmingDelete(false)}

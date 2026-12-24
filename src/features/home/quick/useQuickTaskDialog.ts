@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-query";
 import { errorText, sessionVersion } from "../../../core/api/httpClient";
 import {
-  deleteTask,
   getTaskDetail,
   updateTaskTitle,
   searchRelatedTasks,
@@ -228,9 +227,15 @@ export function useQuickTaskDialog({
     });
   }
   async function deleteCurrentTask() {
-    const deleted = await execute(() =>
-      deleteTask(target.projectId, target.taskId),
-    );
+    const deleted = await execute(async () => {
+      const revision = task?.quick_revision ?? (await client.fetchQuery({
+        queryKey: detailKey,
+        queryFn: () => getTaskDetail(target),
+        staleTime: 0,
+      })).task.quick_revision;
+      if (!revision) throw new Error("Vuelve a abrir la tarea antes de eliminarla.");
+      onUndo(await taskOperation(target, "archive", revision, key));
+    });
     if (!deleted) setConfirmingDelete(false);
   }
   return {

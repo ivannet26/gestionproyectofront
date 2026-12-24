@@ -8,7 +8,9 @@ export interface Favorite {
   name: string;
 }
 export interface Receipt {
+  action: "unschedule" | "archive";
   key: string;
+  token: string | null;
   expires: string;
   undone: boolean;
   remaining_ms: number;
@@ -31,7 +33,7 @@ export async function relationOptions(task: TaskIdentity) {
 }
 export async function taskOperation(
   task: TaskIdentity,
-  action: "unschedule",
+  action: Receipt["action"],
   revision: string,
   key: string,
 ) {
@@ -43,6 +45,6 @@ export async function taskOperation(
     })
   ).data;
 }
-export async function undoTaskOperation(task: TaskIdentity, key: string) {
-  await httpClient.post<void>(base(task) + `operations/${key}/undo/`);
+export async function undoTaskOperation(task: TaskIdentity, key: string, token: string) {
+  await httpClient.post<void>(base(task) + `operations/${key}/undo/`, { token });
 }
