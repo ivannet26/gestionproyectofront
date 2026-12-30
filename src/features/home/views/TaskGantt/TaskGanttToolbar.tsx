@@ -36,11 +36,11 @@ export default function TaskGanttToolbar({
     Number(Boolean(filters.due));
   return (
     <div
-      className="gm-gantt-controls flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-200 py-px dark:border-neutral-700"
+      className="gm-gantt-controls flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-200 py-[calc(0.25rem+1px)] dark:border-neutral-700"
       role="group"
       aria-label="Consulta de Gantt"
     >
-      <div className="gm-gantt-toolbar-time flex shrink-0 items-center gap-1">
+      <div className="gm-gantt-toolbar-time flex shrink-0 items-center gap-1 [&>div]:flex">
         <TaskGanttPeriod controls={controls} />
         <button
           type="button"
@@ -104,7 +104,7 @@ export default function TaskGanttToolbar({
             <path d="M20 7v5h-5M4 17v-5h5M19 12a7 7 0 0 0-12-5L4 10m1 2a7 7 0 0 0 12 5l3-3" />
           </svg>
         </GanttIconButton>
-        <div className="gm-gantt-search min-w-0">
+        <div className="gm-gantt-search min-w-0 [&>div]:flex">
           <TaskSearch
             mode="button"
             value={filters.search}
