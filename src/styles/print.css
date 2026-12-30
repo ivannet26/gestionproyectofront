@@ -1,0 +1,86 @@
+.manual-print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body,
+  html.dark {
+    background: #ffffff !important;
+    color: #1f2937 !important;
+    color-scheme: light !important;
+    height: auto !important;
+    overflow: visible !important;
+    font-size: 11pt;
+  }
+
+  aside,
+  .manual-no-print,
+  [popover] {
+    display: none !important;
+  }
+
+  .manual-print-only {
+    display: block !important;
+  }
+
+  .h-screen,
+  .w-screen,
+  .overflow-hidden,
+  .overflow-y-auto,
+  .manual-page,
+  .manual-layout,
+  .manual-scroll {
+    height: auto !important;
+    max-height: none !important;
+    width: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    border: 0 !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  article {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .manual-chapter {
+    page-break-inside: auto;
+    border-color: #d4d4d8 !important;
+    padding-bottom: 16pt !important;
+    margin-bottom: 16pt !important;
+  }
+
+  .manual-avoid-break,
+  h2,
+  h3,
+  table,
+  figure {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+    color: #171717 !important;
+  }
+
+  p,
+  li,
+  td,
+  dt,
+  dd,
+  figcaption {
+    color: #262626 !important;
+  }
+}

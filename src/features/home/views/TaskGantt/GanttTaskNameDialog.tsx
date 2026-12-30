@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import Modal from "../../../../shared/components/Modal/Modal";
 import { useQuickTaskRow } from "../../shared/QuickTaskRow/useQuickTaskRow";
 import { useTaskSync } from "../../utils/useTaskSync";
@@ -36,9 +36,8 @@ export default function GanttTaskNameDialog({
     parent,
   );
   const [name, setName] = useState(task?.name ?? "");
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [uncertain, setUncertain] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [uncertain, setUncertain] = useState(false);
   const pending = useRef(false),
     alive = useRef(true);
   useEffect(() => {
@@ -52,7 +51,6 @@ export default function GanttTaskNameDialog({
     if (pending.current || uncertain || !name.trim()) return;
     pending.current = true;
     setBusy(true);
-    setError("");
     try {
       if (task) {
         const saved = await sync.patch(task.id, { name: name.trim() });
@@ -64,7 +62,6 @@ export default function GanttTaskNameDialog({
     } catch (failure) {
       if (alive.current && sync.isCurrent()) {
         const message = errorText(failure);
-        setError(message);
         setUncertain(calendarProblem(failure) === "ambiguous");
         addToast({
           icon: calendarProblem(failure) === "ambiguous" ? "alert" : "error",
@@ -90,13 +87,10 @@ export default function GanttTaskNameDialog({
           tasks.find((item) => item.id === task.id)?.name === name.trim()
         )
           onClose();
-        else
-          setError(
-            "Consulta el resultado en las tareas antes de iniciar otra operación. El envío no se repetirá.",
-          );
+        else addToast({ icon: "alert", title: "Consulta las tareas", message: "Consulta el resultado en las tareas antes de iniciar otra operación." });
       }
     } catch (failure) {
-      if (alive.current) setError(errorText(failure));
+      if (alive.current) addToast({ icon: "error", title: "No se pudo consultar", message: errorText(failure) });
     } finally {
       pending.current = false;
       if (alive.current) setBusy(false);
@@ -174,10 +168,12 @@ export default function GanttTaskNameDialog({
             className={ganttControl + " bg-neutral-800! text-neutral-100!"}
             disabled={working || uncertain || quick.uncertain}
           >
-            {working ? "Guardando…" : task ? "Guardar" : "Crear"}
+            {working ? "Guardandoâ€¦" : task ? "Guardar" : "Crear"}
           </button>
         </div>
       </form>
     </Modal>
   );
 }
+
+

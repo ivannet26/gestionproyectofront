@@ -1,9 +1,42 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 
 type Placement = "bottom" | "right";
 
-export function usePopup(placement: Placement = "bottom") {
-  const [open, setOpen] = useState(false);
+type PopupOptions = {
+  placement?: Placement;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  ignoreRefs?: Array<RefObject<HTMLElement | null>>;
+};
+
+export function usePopup(options?: Placement | PopupOptions) {
+  const config = typeof options === "string" ? { placement: options } : options;
+  const placement = config?.placement ?? "bottom";
+  const controlled = typeof config?.open === "boolean";
+  const onOpenChange = config?.onOpenChange;
+  const ignoreRefs = config?.ignoreRefs;
+
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlled ? (config?.open as boolean) : localOpen;
+  const openRef = useRef(open);
+  const controlledRef = useRef(controlled);
+  const onOpenChangeRef = useRef(onOpenChange);
+  const ignoreRefsRef = useRef(ignoreRefs);
+
+  useEffect(() => {
+    openRef.current = open;
+    controlledRef.current = controlled;
+    onOpenChangeRef.current = onOpenChange;
+    ignoreRefsRef.current = ignoreRefs;
+  });
+
+  const setOpen = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(openRef.current) : next;
+    if (!controlledRef.current) setLocalOpen(value);
+    onOpenChangeRef.current?.(value);
+  }, []);
+
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -53,29 +86,26 @@ export function usePopup(placement: Placement = "bottom") {
 
   useEffect(() => {
     if (!open) return;
-
-    function outside(event: MouseEvent) {
-      const target = event.target as Node;
-      if (!panel.current?.contains(target) && !trigger.current?.contains(target)) {
-        setOpen(false);
+    function handleClick(e: MouseEvent) {
+      const target = e.target as Node;
+      if (trigger.current?.contains(target) || panel.current?.contains(target)) {
+        return;
       }
-    }
-
-    function escape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-        trigger.current?.focus();
+      if (ignoreRefsRef.current?.some((ref) => ref.current?.contains(target))) {
+        return;
       }
+      setOpen(false);
     }
-
-    document.addEventListener("mousedown", outside);
-    document.addEventListener("keydown", escape);
-
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener("mousedown", outside);
-      document.removeEventListener("keydown", escape);
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   return { open, setOpen, trigger, panel };
 }

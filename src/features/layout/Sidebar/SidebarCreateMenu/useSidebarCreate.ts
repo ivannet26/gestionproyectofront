@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useLocation } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,7 +17,7 @@ import {
 import { useToast } from "../../../../hooks/useToast";
 import { errorText } from "../../../../core/api/httpClient";
 import type { IconProps } from "../../../../shared/icons/types";
-import { useHomeNav } from "../SectionNav/HomeNav/useHomeNav";
+import { useHomeNav } from "../../SectionNav/HomeNav/useHomeNav";
 import { useProject } from "../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../home/hooks/useProjectCatalogs";
 import { usePublicationOptions } from "../../../publications/hooks/usePublicationOptions";
@@ -130,10 +130,6 @@ export function useSidebarCreate(canManage: boolean) {
     },
   });
 
-  useEffect(() => {
-    if (!open) setSearch("");
-  }, [open]);
-
   const query = search.trim().toLocaleLowerCase("es");
   const createItems: CreateItem[] = useMemo(
     () => [
@@ -214,16 +210,20 @@ export function useSidebarCreate(canManage: boolean) {
       if (!item || item.disabled) return;
       event.preventDefault();
       setOpen(false);
+      setSearch("");
       item.onSelect();
     }
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [createItems]);
+  }, [createItems, setOpen]);
 
   return {
     open,
-    toggle: () => setOpen((prev) => !prev),
-    close: () => setOpen(false),
+    toggle: () => {
+      if (open) setSearch("");
+      setOpen((prev) => !prev);
+    },
+    close: () => { setOpen(false); setSearch(""); },
     search,
     setSearch,
     trigger,
@@ -244,3 +244,5 @@ export function useSidebarCreate(canManage: boolean) {
       areaMutation.isPending || specialtyMutation.isPending || teamMutation.isPending,
   };
 }
+
+

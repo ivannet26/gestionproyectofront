@@ -25,6 +25,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --color-neutral-150: oklch(94.6% 0 none);
   --color-neutral-950: oklch(18% 0 none);
 
   --text-xs: 11px;

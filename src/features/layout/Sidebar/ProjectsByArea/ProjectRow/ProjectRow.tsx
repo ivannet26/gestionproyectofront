@@ -13,12 +13,12 @@ import TrashIcon from "../../../../../shared/icons/actions/TrashIcon";
 import Avatar from "../../../../../shared/components/Avatar/Avatar";
 import Input from "../../../../../shared/components/Input/Input";
 import Button from "../../../../../shared/components/Button/Button";
-
-import { useProjectRow, type ProjectRowState } from "./useProjectRow";
+import ConfirmModal from "../../../../../shared/components/ConfirmModal/ConfirmModal";
 import type { ProjectSummary } from "../../../../../core/interfaces/project.interface";
+
 import { useProject } from "../../../../home/hooks/useProject";
 import ShareProjectModal from "../../../../home/components/ShareProjectModal/ShareProjectModal";
-import ConfirmModal from "../../../../../shared/components/ConfirmModal/ConfirmModal";
+import { useProjectRow, type ProjectRowState } from "./useProjectRow";
 
 function RenameRow({
   project,
@@ -105,14 +105,6 @@ export default function ProjectRow({
   } = useProjectRow(project, currentPath, state);
 
   useLayoutEffect(() => {
-    if (!open || !triggerRef.current || !menuRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const menu = menuRef.current;
-    menu.style.left = `${Math.min(rect.right - 8, window.innerWidth - menu.offsetWidth - 8)}px`;
-    menu.style.top = `${Math.max(8, Math.min(rect.top - 100, window.innerHeight - menu.offsetHeight - 8))}px`;
-  }, [open, triggerRef, menuRef]);
-
-  useLayoutEffect(() => {
     if (!moveOpen || !moveTriggerRef.current || !subMenuRef.current) return;
     const triggerRect = moveTriggerRef.current.getBoundingClientRect();
     const menuRect = menuRef.current?.getBoundingClientRect();
@@ -154,7 +146,7 @@ export default function ProjectRow({
           <button
             ref={triggerRef}
             type="button"
-            onClick={() => state.setMenuId(open ? null : project.id)}
+            onClick={() => (open ? close() : state.setMenuId(project.id))}
             className={`nav-action shrink-0 rounded-md p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700 ${
               open ? "block" : "hidden group-hover:block"
             }`}
@@ -166,7 +158,7 @@ export default function ProjectRow({
             createPortal(
               <div
                 ref={menuRef}
-                className="shadow-main fixed flex max-h-96 flex-col gap-1 overflow-y-auto"
+                className="popup shadow-main fixed flex max-h-96 flex-col gap-1 overflow-y-auto"
               >
                 {state.canRename && (
                   <button
@@ -249,7 +241,7 @@ export default function ProjectRow({
                 ref={subMenuRef}
                 onMouseEnter={openMoveMenu}
                 onMouseLeave={scheduleCloseMoveMenu}
-                className="shadow-main fixed flex w-56 max-h-64 flex-col gap-1 overflow-y-auto"
+                className="popup shadow-main fixed flex max-h-64 w-56 flex-col gap-1 overflow-y-auto"
               >
                 {state.areas.length === 0 ? (
                   <span className="px-2 py-1.5 text-xs text-neutral-400 dark:text-neutral-500">

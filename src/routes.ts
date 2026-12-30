@@ -16,16 +16,14 @@ import UserCheckIcon from "./shared/icons/user/UserCheckIcon";
 import CalendarIcon from "./shared/icons/CalendarIcon";
 import HomeRedirect from "./features/home/HomeRedirect";
 import HomePage from "./features/home/pages/HomePage";
-import MyTasksPage from "./features/home/pages/MyTasksPage";
+import MyTasksPage from "./features/myTasks/pages/MyTasksPage";
 import PublicationsPage from "./features/publications/PublicationsPage";
 import TeamsPage from "./features/teams/TeamsPage";
 import TeamDetailPage from "./features/teams/TeamDetailPage";
 import AreaProjectsPage from "./features/organization/pages/AreaProjectsPage";
-import AccountsPage from "./features/organization/pages/AccountsPage";
+import AccountsPage from "./features/accounts/pages/AccountsPage";
 import RecoveryRequestsPage from "./features/organization/pages/RecoveryRequestsPage";
 import DashboardPage from "./features/home/views/Dashboard/DashboardPage";
-
-export const homeDashboardPath = "/dashboard";
 
 export interface NavChildRoute {
   title: string;
@@ -58,14 +56,6 @@ export const appModules: NavModule[] = [
     Icon: HomeIcon,
     path: "/",
     subRoutes: [
-      {
-        title: "Dashboard general",
-        path: homeDashboardPath,
-        Icon: ActivityIcon,
-        Component: DashboardPage,
-        requiresAdmin: true,
-        hidden: true,
-      },
       {
         title: "Ver publicaciones",
         path: "/publicaciones",
@@ -171,16 +161,16 @@ export const appModules: NavModule[] = [
         Component: AccountsPage,
       },
       {
-        title: "Recuperaciones",
-        path: "/organizacion/recuperaciones",
-        Icon: KeyIcon,
-        Component: RecoveryRequestsPage,
-      },
-      {
         title: "Dashboard general",
         path: "/organizacion/dashboard",
         Icon: ActivityIcon,
         Component: DashboardPage,
+      },
+      {
+        title: "Recuperaciones",
+        path: "/organizacion/recuperaciones",
+        Icon: KeyIcon,
+        Component: RecoveryRequestsPage,
       },
       {
         title: "Proyectos del área",

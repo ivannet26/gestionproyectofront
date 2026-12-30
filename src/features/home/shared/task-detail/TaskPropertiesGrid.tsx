@@ -1,4 +1,4 @@
-import StatePopup from "../task-popups/StatePopup/StatePopup";
+﻿import StatePopup from "../task-popups/StatePopup/StatePopup";
 import PriorityPopup from "../task-popups/PriorityPopup/PriorityPopup";
 import AssigneeSelector from "../task-popups/AssigneePopup/AssigneeSelector";
 import DatePicker from "../DatePicker";
@@ -50,12 +50,16 @@ export default function TaskPropertiesGrid({
     catalogs.priorities.find((item) => item.code === task.priority)?.name ??
     "Sin prioridad";
   const assignees = task.assignees ?? [];
+  const canEdit = task.permissions.edit;
+  const canChangeState = task.permissions.state;
+  const canAssign = task.permissions.assign;
 
   return (
     <div className="grid grid-cols-2 gap-x-6 gap-y-1 px-2">
       <TaskPropertyField
         icon={<StatusIcon className="size-4" />}
         label="Estado"
+        readOnly={!canChangeState}
         value={
           selectedState ? (
             <TaskStateBadge
@@ -88,6 +92,7 @@ export default function TaskPropertiesGrid({
       <TaskPropertyField
         icon={<UserIcon className="size-4" />}
         label="Asignados"
+        readOnly={!canAssign}
         value={
           assignees.length === 0 ? (
             empty
@@ -124,6 +129,7 @@ export default function TaskPropertiesGrid({
       <TaskPropertyField
         icon={<FlagIcon className="size-4" />}
         label="Prioridad"
+        readOnly={!canEdit}
         value={
           task.priority == null ? (
             empty
@@ -144,6 +150,7 @@ export default function TaskPropertiesGrid({
       <TaskPropertyField
         icon={<CalendarIcon className="size-4" />}
         label="Fecha Inicio"
+        readOnly={!canEdit}
         value={
           task.start_date ? (
             <span className="flex min-w-0 items-center gap-2">
@@ -173,6 +180,7 @@ export default function TaskPropertiesGrid({
       <TaskPropertyField
         icon={<CalendarIcon className="size-4" />}
         label="Fecha Límite"
+        readOnly={!canEdit}
         value={
           task.due_date ? (
             <span className="flex min-w-0 items-center gap-2">
@@ -205,6 +213,7 @@ export default function TaskPropertiesGrid({
       <TaskPropertyField
         icon={<HashIcon className="size-4" />}
         label="Etiquetas"
+        readOnly={!canEdit}
         value={
           task.labels.length === 0 ? (
             empty

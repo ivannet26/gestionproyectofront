@@ -1,3 +1,4 @@
+﻿import { createElement } from "react";
 import { getIcon } from "../../../../shared/icons/icon-catalog";
 import { STATUS_COLORS } from "../../../../utils/statusColors";
 import { usePopup } from "../../shared/task-popups/usePopup";
@@ -9,7 +10,6 @@ interface Props {
 }
 
 export default function StatusColorPicker({ color, icon, onChange }: Props) {
-  const Icon = getIcon(icon);
   const { open, setOpen, trigger, panel } = usePopup();
 
   return (
@@ -21,7 +21,7 @@ export default function StatusColorPicker({ color, icon, onChange }: Props) {
         style={{ color }}
         className="group inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md"
       >
-        <Icon className="size-4 group-hover:brightness-150" fill />
+        {createElement(getIcon(icon), { className: "size-4 group-hover:brightness-150", fill: true })}
       </button>
       {open && (
         <div
@@ -55,3 +55,4 @@ export default function StatusColorPicker({ color, icon, onChange }: Props) {
     </div>
   );
 }
+

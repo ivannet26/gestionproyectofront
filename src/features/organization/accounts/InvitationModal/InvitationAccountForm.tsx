@@ -1,5 +1,4 @@
-import type { FormEvent } from "react";
-import Button from "../../../../shared/components/Button/Button";
+﻿import type { FormEvent } from "react";
 import Form from "../../../../shared/components/Form/Form";
 import Input from "../../../../shared/components/Input/Input";
 import Select from "../../../../shared/components/Select/Select";
@@ -97,3 +96,4 @@ export default function InvitationAccountForm({
     </Form>
   );
 }
+

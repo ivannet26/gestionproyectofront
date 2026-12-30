@@ -1,14 +1,15 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import InviteButton from "./InviteButton/InviteButton";
 import SidebarCreateMenu from "./SidebarCreateMenu/SidebarCreateMenu";
 import LogoutIcon from "../../../shared/icons/LogoutIcon";
 import SettingsIcon from "../../../shared/icons/SettingsIcon";
+import FileIcon from "../../../shared/icons/FileIcon";
 import type { NavModule } from "../../../routes";
 import SettingsModal from "../../SettingsModal/SettingsModal";
 import ConfirmModal from "../../../shared/components/ConfirmModal/ConfirmModal";
-import gmLogoSmall from "../../../assets/gm-logo-small.png";
+import gmLogoSmall from "../../../assets/gm-logo-small.webp";
 
 interface SidebarProps {
   modules: NavModule[];
@@ -28,7 +29,7 @@ export default function Sidebar({
   const canManage = user?.permissions.manage_accounts ?? false;
 
   return (
-    <aside className="flex w-13 shrink-0 flex-col items-center gap-1.5 py-1.5 max-md:w-full max-md:flex-row max-md:justify-between">
+    <aside className="flex w-12 shrink-0 flex-col items-center gap-1.5 py-1.5 max-md:w-full max-md:flex-row max-md:justify-between">
       <Link
         to={"/"}
         className="mb-1 flex shrink-0 items-center justify-center rounded-xl bg-neutral-200 p-1 dark:bg-neutral-800"
@@ -47,7 +48,7 @@ export default function Sidebar({
       <SidebarCreateMenu canManage={canManage} />
 
       <nav className="flex w-full min-h-0 flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto max-md:flex-row max-md:justify-center">
-        {modules.map(({ Icon, label, path, requiresAdmin }) => {
+        {modules.map(({ Icon, path, requiresAdmin }) => {
           const active = activePath === path;
           const disabled = !!requiresAdmin && !canManage;
           const cls = `sidebar-item ${
@@ -69,6 +70,18 @@ export default function Sidebar({
       </nav>
 
       <InviteButton canManage={canManage} />
+
+      <Link
+        to="/manual"
+        aria-label="Manual de usuario"
+        className={`sidebar-item ${
+          activePath === ""
+            ? "border-neutral-200 bg-white text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
+            : ""
+        }`}
+      >
+        <FileIcon className="size-4.5 shrink-0" />
+      </Link>
 
       <button
         type="button"
@@ -104,3 +117,4 @@ export default function Sidebar({
     </aside>
   );
 }
+

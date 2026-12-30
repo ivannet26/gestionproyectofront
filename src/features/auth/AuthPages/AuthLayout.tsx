@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import gmLogoSmall from "../../../assets/gm-logo-small.png";
+import gmLogoSmall from "../../../assets/gm-logo-small.webp";
 
 interface AuthLayoutProps {
   title: string;

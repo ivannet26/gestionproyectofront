@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+﻿import { useId, useLayoutEffect, useRef, useState } from "react";
 
 export function useTaskProperty(
   id: string,
@@ -25,9 +25,6 @@ export function useTaskProperty(
       const below = height + top - box.bottom - 12;
       const above = box.top - top - 12;
       const sideWhenClipped = placement === "side-when-clipped";
-      const scrollArea = sideWhenClipped
-        ? node.querySelector<HTMLElement>("[data-popover-scroll-area]")
-        : null;
       const desiredHeight = node.scrollHeight;
       const panelWidth = node.offsetWidth;
       const beside = sideWhenClipped && desiredHeight > Math.max(below, above);
@@ -78,3 +75,4 @@ export function useTaskProperty(
   }
   return { id, panelId, panel, trigger, open, setOpen, close };
 }
+

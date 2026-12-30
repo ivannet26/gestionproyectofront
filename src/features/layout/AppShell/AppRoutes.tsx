@@ -1,11 +1,13 @@
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { allRoutes } from "../../../routes";
 import NotAvailable from "../NotAvailable/NotAvailable";
+import ManualPage from "../../manual/ManualPage";
 
 export default function AppRoutes({ canManage }: { canManage: boolean }) {
   const { search, hash } = useLocation();
   return (
     <Routes>
+      <Route path="/manual" element={<ManualPage />} />
       <Route
         path="/mytasks"
         element={

@@ -1,8 +1,7 @@
-import Avatar from "../../../../shared/components/Avatar/Avatar";
-import BuildingIcon from "../../../../shared/icons/BuildingIcon";
+﻿import Avatar from "../../../../shared/components/Avatar/Avatar";
 import FolderIcon from "../../../../shared/icons/FolderIcon";
 import XIcon from "../../../../shared/icons/actions/XIcon";
-import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
+import VectorIcon from "../../../../shared/icons/VectorIcon";
 import SlashIcon from "../../../../shared/icons/nav/SlashIcon";
 
 interface TaskHeaderProps {
@@ -44,7 +43,7 @@ export default function TaskHeader({
         </span>
         {parentName && (
           <>
-            <ChevronIcon className="size-4 shrink-0 -rotate-90 text-neutral-400" />
+            <VectorIcon className="size-4 shrink-0 text-neutral-400" />
             <button
               type="button"
               onClick={onNavigateParent}
@@ -66,3 +65,4 @@ export default function TaskHeader({
     </header>
   );
 }
+

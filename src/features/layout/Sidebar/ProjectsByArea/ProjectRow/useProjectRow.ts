@@ -8,6 +8,7 @@ import {
   updateProject,
 } from "../../../../../core/services/projectService";
 import { useToast } from "../../../../../hooks/useToast";
+import { usePopup } from "../../../../home/shared/task-popups/usePopup";
 import type {
   ProjectArea,
   ProjectSummary,
@@ -33,8 +34,6 @@ export function useProjectRow(
   const renaming = state.renamingId === project.id;
   const path = projectPath(project.id);
   const active = currentPath === path || currentPath.startsWith(`${path}/`);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const moveTriggerRef = useRef<HTMLButtonElement>(null);
   const subMenuRef = useRef<HTMLDivElement>(null);
   const closeMoveTimerRef = useRef<number | null>(null);
@@ -69,6 +68,15 @@ export function useProjectRow(
     rename(null);
   }, [clearMoveTimer, setMenuId, rename]);
 
+  const { trigger: triggerRef, panel: menuRef } = usePopup({
+    placement: "right",
+    open,
+    onOpenChange: (next) => {
+      if (!next) close();
+    },
+    ignoreRefs: [subMenuRef],
+  });
+
   const openMoveMenu = useCallback(() => {
     clearMoveTimer();
     setMoveOpen(true);
@@ -82,22 +90,6 @@ export function useProjectRow(
   }, [clearMoveTimer]);
 
   useEffect(() => clearMoveTimer, [clearMoveTimer]);
-
-  useEffect(() => {
-    if (!open) return;
-    function handleMouseDown(event: MouseEvent) {
-      const target = event.target as Node;
-      if (
-        menuRef.current?.contains(target) ||
-        subMenuRef.current?.contains(target) ||
-        triggerRef.current?.contains(target)
-      )
-        return;
-      close();
-    }
-    document.addEventListener("mousedown", handleMouseDown);
-    return () => document.removeEventListener("mousedown", handleMouseDown);
-  }, [open, close]);
 
   function requestDelete() {
     close();

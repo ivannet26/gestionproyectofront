@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import UserPlusIcon from "../../../../shared/icons/user/UserPlusIcon";
-import { useActiveAreas } from "../../../organization/accounts/useAccounts";
-import InvitationModal from "../../../organization/accounts/InvitationModal/InvitationModal";
+import InvitationModal from "../../../accounts/components/InvitationModal/InvitationModal";
 
 interface InviteButtonProps {
   canManage?: boolean;
@@ -10,7 +9,6 @@ interface InviteButtonProps {
 
 export default function InviteButton({ canManage = false }: InviteButtonProps) {
   const [open, setOpen] = useState(false);
-  const { data: areas = [], refetch } = useActiveAreas();
   const queryClient = useQueryClient();
 
   return (
@@ -20,7 +18,6 @@ export default function InviteButton({ canManage = false }: InviteButtonProps) {
         disabled={!canManage}
         onClick={() => {
           if (!canManage) return;
-          void refetch();
           setOpen(true);
         }}
         className={`sidebar-item ${
@@ -32,7 +29,6 @@ export default function InviteButton({ canManage = false }: InviteButtonProps) {
 
       {open && canManage && (
         <InvitationModal
-          areas={areas}
           onClose={() => setOpen(false)}
           onUpdate={() =>
             queryClient.invalidateQueries({ queryKey: ["accounts"] })

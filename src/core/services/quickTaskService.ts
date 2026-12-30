@@ -6,6 +6,14 @@ export interface Favorite {
   project_id: number;
   task_id: number | null;
   name: string;
+  state_code?: string | null;
+  state_name?: string | null;
+  state_category?: string | null;
+  state_color?: string | null;
+  state_tema?: {
+    icono?: string | null;
+    color?: string | null;
+  } | null;
 }
 export interface Receipt {
   action: "unschedule" | "archive";

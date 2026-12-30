@@ -24,11 +24,9 @@ export default function TaskDetailModal({ model }: { model: TaskDetailModel }) {
     catalogs,
     task,
     parent,
-    subtasks,
     subtasksSummary,
     activities,
     patchTask,
-    onSubtaskCreated,
     onPatch,
     onState,
     onNavigate,
@@ -99,11 +97,7 @@ export default function TaskDetailModal({ model }: { model: TaskDetailModel }) {
               key={target.taskId}
               className="flex-3 min-w-0 space-y-4 overflow-y-auto px-8 py-6"
             >
-              <TaskTitle
-                task={task}
-                subtasksCount={subtasksSummary.total}
-                onPatch={patchTask}
-              />
+              <TaskTitle task={task} subtasksCount={subtasksSummary.total} />
 
               <TaskPropertiesGrid
                 task={task}
@@ -126,42 +120,9 @@ export default function TaskDetailModal({ model }: { model: TaskDetailModel }) {
                 className="w-full resize-none rounded-lg border border-neutral-200 bg-transparent px-2 py-2 text-sm text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:text-neutral-100 dark:focus:border-neutral-700"
               />
 
-              <TaskSubtasksList
-                tasks={subtasks}
-                summary={subtasksSummary}
-                projectId={target.projectId}
-                project={project}
-                catalogs={catalogs}
-                parent={task}
-                onNavigate={onNavigate}
-                onSubtaskCreated={onSubtaskCreated}
-              />
+              <TaskSubtasksList summary={subtasksSummary} />
 
-              {model.moreChildren && (
-                <button
-                  type="button"
-                  disabled={model.loadingChildren}
-                  className="text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
-                  onClick={() => void model.loadChildren()}
-                >
-                  Cargar más subtareas
-                </button>
-              )}
-
-              {model.gantt && (
-                <TaskRelations
-                  target={target}
-                  task={task}
-                  page={model.relations.value}
-                  loading={model.relations.loading}
-                  error={model.relations.error}
-                  retry={model.relations.refresh}
-                  moreBusy={model.relations.moreBusy}
-                  loadMore={model.relations.loadMore}
-                  onChanged={model.relationsChanged}
-                  onNavigate={onNavigate}
-                />
-              )}
+              {model.gantt && <TaskRelations />}
             </div>
 
             <div className="flex-2 flex min-w-0 flex-col max-md:max-h-72">

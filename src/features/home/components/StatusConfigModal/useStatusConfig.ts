@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, errorText } from "../../../../core/api/httpClient";
 import type { CategoriaEstado, ProyectoEstado } from "../../../../core/interfaces/project.interface";
@@ -72,6 +72,7 @@ export function useStatusConfig(
   useEffect(() => {
     if (!query.data) return;
     const items = [...query.data].sort((a, b) => a.orden - b.orden || a.id - b.id);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync server states into editable draft
     setSource(items);
     setDraft(toDraft(items));
     setTemplateId(detectTemplate(items));
@@ -284,3 +285,4 @@ export function useStatusConfig(
     save,
   };
 }
+

@@ -45,7 +45,7 @@ function ToastItem({
   return (
     <div
       role="status"
-      className="pointer-events-auto border border-neutral-200 bg-white p-3 shadow-main dark:border-neutral-800 dark:bg-neutral-900 rounded-xl"
+      className="pointer-events-auto border border-neutral-200 bg-white p-3 shadow-md shadow-black/40 dark:border-neutral-800 dark:bg-neutral-900 rounded-xl"
     >
       <div className="flex items-center gap-2">
         <Icon className={`size-4 ${color}`} fill={true} />
