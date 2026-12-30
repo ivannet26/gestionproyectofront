@@ -136,6 +136,7 @@ export function createTaskSync(projectId: number, epoch: number) {
     observeMany,
     confirm,
     confirmMany,
+    hasPendingDates: () => pending.size > 0,
     hasPendingCalendar: (taskId: number) =>
       [...pending.keys()].some((key) => key.startsWith(String(taskId) + ":")),
     current: (task: Task) => reconcileTask(task, tasks.get(task.id) ?? task),

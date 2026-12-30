@@ -95,6 +95,12 @@ export function useGanttCalendar(
     snapshot,
     syncRevision,
     pending: sync.hasPendingCalendar,
+    hasPendingChanges: () =>
+      Boolean(preview) ||
+      sync.hasPendingDates() ||
+      [...operations.getSnapshot().values()].some(
+        (entry) => entry.status !== "success",
+      ),
     revision: operations.getVersion(),
     paint,
     preview,

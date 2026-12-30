@@ -39,6 +39,7 @@ import { ganttDependencyCounts } from "./ganttQuery";
 import { useGanttLayout } from "./useGanttLayout";
 import { useTaskGantt } from "./useTaskGantt";
 import TaskGanttToolbar from "./TaskGanttToolbar";
+import GanttExportButton from "./GanttExportButton";
 import TaskGanttScene from "./TaskGanttScene";
 import GanttSplitter from "./GanttSplitter";
 import GanttDependencyOperation from "./GanttDependencyOperation";
@@ -501,6 +502,16 @@ export default function TaskGantt(props: TaskGanttProps) {
             </button>
           )}
           {chartOnly && fieldsButton}
+          <GanttExportButton
+            key={props.project.id}
+            project={props.project}
+            hasChanges={() =>
+              Boolean(
+                props.actionsDisabled || linkBusy || linkCreate || linkOperation ||
+                range || cell || dialog || calendar.hasPendingChanges()
+              )
+            }
+          />
         </TaskGanttToolbar>
         {controls.rows.length === 0 && tasks.length > 0 && !props.loading && (
           <p

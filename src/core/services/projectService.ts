@@ -18,6 +18,18 @@ import type {
 } from "../interfaces/task.interface";
 import type { ProjectChartsResponse } from "../interfaces/projectOverview.interface";
 
+export async function getGanttPdf(projectId: number, signal: AbortSignal) {
+  const { data, headers } = await httpClient.get<Blob>(
+    `projects/${projectId}/gantt/export/pdf/`,
+    { responseType: "blob", signal, headers: { Accept: "application/pdf" } },
+  );
+  const disposition: unknown = headers["content-disposition"];
+  return {
+    file: data,
+    disposition: typeof disposition === "string" ? disposition : "",
+  };
+}
+
 export function isProjectNotice(project: ProjectSummary): boolean {
   return project.lifecycle_state === "available";
 }

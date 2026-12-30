@@ -57,7 +57,7 @@ export default function TaskGanttToolbar({
           Ajuste automático
         </button>
       </div>
-      <div className="gm-gantt-toolbar-actions ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
+      <div className="gm-gantt-toolbar-actions ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-sm:gap-x-0">
         {children}
         <GanttIconButton
           label={
