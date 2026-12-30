@@ -5,7 +5,7 @@ import ProjectsByArea from "../../Sidebar/ProjectsByArea/ProjectsByArea";
 import { useHomeNav } from "./useHomeNav";
 import { useProject } from "../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../home/hooks/useProjectCatalogs";
-import type { SubRoute } from "../../../../routes";
+import { homeDashboard, type SubRoute } from "../../../../routes";
 import EditIcon from "../../../../shared/icons/actions/EditIcon";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import FormArea from "../../../organization/components/FormArea/FormArea";
@@ -29,6 +29,9 @@ export default function HomeNav({ items, pathname }: HomeNavProps) {
   return (
     <>
       <div className="mb-1 flex flex-col gap-1">
+        {canManage && user?.role === "ADMINISTRADOR" && (
+          <NavLinks items={[homeDashboard]} pathname={pathname} />
+        )}
         <button
           type="button"
           disabled={!activeProject?.permissions.create_tasks}

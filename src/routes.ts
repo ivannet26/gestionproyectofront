@@ -50,12 +50,22 @@ export interface NavModule {
   subRoutes: SubRoute[];
 }
 
+export const homeDashboard: SubRoute = {
+  title: "Dashboard general",
+  path: "/dashboard",
+  Icon: ActivityIcon,
+  Component: DashboardPage,
+  requiresAdmin: true,
+  hidden: true,
+};
+
 export const appModules: NavModule[] = [
   {
     label: "Inicio",
     Icon: HomeIcon,
     path: "/",
     subRoutes: [
+      homeDashboard,
       {
         title: "Ver publicaciones",
         path: "/publicaciones",
